@@ -13,6 +13,7 @@ from app.services.change_detection import ChangeInput, apply_snapshot, content_s
 from app.services.hermes import HermesClient, HermesTimeout, HermesUnavailable
 from app.core.config import Settings, get_settings
 from app.services.hermes_notify import prepare_notification
+from app.services.trendradar import with_sources
 from app.services.quality import record_quality_decisions
 from app.services.topics import link_item_topics
 from app.services.personalization import recalculate
@@ -80,10 +81,11 @@ class RunService:
                 task.heartbeat_at = datetime.now(timezone.utc)
                 self.db.commit()
 
+            prompt = with_sources(task.subscription)
             if "heartbeat" in inspect.signature(self.hermes_client.execute).parameters:
-                result = await self.hermes_client.execute(task.subscription.prompt, heartbeat=heartbeat)
+                result = await self.hermes_client.execute(prompt, heartbeat=heartbeat)
             else:
-                result = await self.hermes_client.execute(task.subscription.prompt)
+                result = await self.hermes_client.execute(prompt)
             task.hermes_run_id = result.run_id
             task.raw_output = result.raw_output
             task.stage = "publishing"

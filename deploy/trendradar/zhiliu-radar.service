@@ -1,0 +1,9 @@
+[Unit]
+Description=TrendRadar RSS for Zhiliu
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/zhiliu/deploy/trendradar/collect.sh
+TimeoutStartSec=10min
+ExecStopPost=-/usr/bin/docker stop zhiliu-trendradar
