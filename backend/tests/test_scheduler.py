@@ -211,3 +211,21 @@ def test_scheduler_snapshot_exposes_only_runtime_state(monkeypatch) -> None:
     assert snapshot["job_count"] == 0
     assert "error_message" not in snapshot
 
+
+
+def test_restart_coalesces_missed_runs(db_session, subscription):
+    from datetime import datetime, timezone, timedelta
+    from app.services.scheduler import schedule_due
+    from app.models import TaskRun
+
+    now = datetime.now(timezone.utc)
+    subscription.next_run_at = now - timedelta(days=3)
+    db_session.commit()
+    schedule_due(db_session, subscription, now)
+    db_session.refresh(subscription)
+    assert subscription.next_run_at.replace(tzinfo=timezone.utc) > now
+    task = db_session.query(TaskRun).one()
+    task.status = "success"
+    db_session.commit()
+    schedule_due(db_session, subscription, now)
+    assert db_session.query(TaskRun).count() == 1

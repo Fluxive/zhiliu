@@ -26,7 +26,8 @@ export function TaskDetail() {
   const query = useQuery({
     queryKey: ["task-run", id],
     queryFn: () => api.get<TaskRun>(`/api/runs/${id}`),
-    refetchInterval: (current) => current.state.data?.status === "queued" || current.state.data?.status === "running" ? 5000 : false,
+    refetchInterval: (current) => current.state.data?.status === "queued" || current.state.data?.status === "running" ||
+      ["pending", "sending"].includes(current.state.data?.notificationStatus ?? "") ? 5000 : false,
   });
   const retry = useMutation({
     mutationFn: () => api.post<TaskRun>(`/api/runs/${id}/retry`),
@@ -62,7 +63,7 @@ export function TaskDetail() {
   const StageIcon = stageIcon[run.stage] || Clock3;
   const from = encodeURIComponent(`/tasks/${run.id}`);
   const requestLabel = run.origin === "weixin-hermes" ? "微信请求" : run.origin === "web-report" ? "报告要求" : "订阅任务";
-  const notificationLabel: Record<string, string> = { pending: "等待发送", sent: "已发送到微信", session_not_ready: "微信会话未就绪", not_configured: "未配置微信推送", failed: "微信发送失败", unknown: "发送结果未确认", cancelled: "订阅已关闭微信推送" };
+  const notificationLabel: Record<string, string> = { pending: "等待发送", sending: "正在发送", sent: "已发送到微信", session_not_ready: "微信会话未就绪", not_configured: "未配置微信推送", failed: "微信发送失败", unknown: "发送结果未确认", cancelled: "订阅已关闭微信推送" };
 
   return (
     <article className="task-detail detail-page">
@@ -116,6 +117,7 @@ export function TaskDetail() {
               {retry.isError && <p className="form-error" role="alert">重新执行失败，请稍后重试。</p>}
             </div>
             : <p>结果尚未写入。任务完成后，这里会出现处理链路和报告入口。</p>}
+        {notify.isError && <p role="alert" className="form-error">{notify.error.message}</p>}
       </section>
     </article>
   );

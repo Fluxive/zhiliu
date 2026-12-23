@@ -17,6 +17,7 @@ from app.models import IntelligenceItem, Subscription
 @pytest.mark.asyncio
 async def test_official_client_discovers_and_calls_zhiliu_tools(
     db_session: Session,
+    subscription: Subscription,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     token = "test-mcp-token-that-is-at-least-32-characters"
@@ -58,6 +59,8 @@ async def test_official_client_discovers_and_calls_zhiliu_tools(
                         "zhiliu_publish",
                         "zhiliu_report_failure",
                         "zhiliu_create_monitor",
+                        "zhiliu_list_monitors",
+                        "zhiliu_set_monitor",
                         "zhiliu_search",
                         "zhiliu_prepare_daily_attention",
                         "zhiliu_get_preferences",
@@ -65,6 +68,17 @@ async def test_official_client_discovers_and_calls_zhiliu_tools(
                         "zhiliu_remove_preference",
                         "zhiliu_update_item",
                     }
+                    listed = await session.call_tool("zhiliu_list_monitors", arguments={})
+                    assert not listed.isError
+                    assert subscription.name in listed.content[0].text
+                    for options in ({"enabled": False, "notify_wechat": True}, {"enabled": True}):
+                        changed = await session.call_tool(
+                            "zhiliu_set_monitor", arguments={"subscription_id": subscription.id, **options},
+                        )
+                        assert not changed.isError
+                        db_session.refresh(subscription)
+                        assert subscription.enabled is options["enabled"]
+                        assert subscription.notify_wechat is True
                     result = await session.call_tool(
                         "zhiliu_publish",
                         arguments={

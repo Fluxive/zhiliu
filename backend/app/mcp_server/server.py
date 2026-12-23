@@ -3,6 +3,9 @@ from contextlib import AbstractContextManager
 
 from mcp.server.fastmcp import FastMCP
 from sqlalchemy.orm import Session
+from sqlalchemy import select
+from app.models import Subscription
+from app.mcp_server.service import AUTO_SUBSCRIPTION_IDS
 
 from app.db import SessionLocal
 from app.mcp_server.auth import StaticBearerAuth
@@ -134,6 +137,33 @@ def build_mcp_server(
         )
         with session_factory() as db:
             return TaskFeedbackService(db, public_base_url=public_base_url).fail(payload)
+
+    @server.tool(name="zhiliu_list_monitors")
+    def list_monitors() -> list[dict]:
+        """列出订阅ID、名称、北京时间Cron、启用和微信推送状态。"""
+        with session_factory() as db:
+            rows = db.scalars(select(Subscription).where(
+                Subscription.id.not_in(list(AUTO_SUBSCRIPTION_IDS.values()))
+            ).order_by(Subscription.id))
+            return [{"id": row.id, "name": row.name, "schedule": row.schedule,
+                     "enabled": row.enabled, "notifyWechat": row.notify_wechat} for row in rows]
+
+    @server.tool(name="zhiliu_set_monitor")
+    def set_monitor(subscription_id: int, enabled: bool | None = None,
+                    notify_wechat: bool | None = None) -> dict:
+        """仅按用户明确要求暂停、恢复或切换微信推送。先查列表确认唯一ID。"""
+        with session_factory() as db:
+            row = db.get(Subscription, subscription_id)
+            if row is None or subscription_id in AUTO_SUBSCRIPTION_IDS.values():
+                raise ValueError("订阅不存在")
+            if enabled is not None and enabled != row.enabled:
+                row.enabled = enabled
+                row.next_run_at = None
+            if notify_wechat is not None:
+                row.notify_wechat = notify_wechat
+            db.commit()
+            return {"id": row.id, "name": row.name, "enabled": row.enabled,
+                    "notifyWechat": row.notify_wechat}
 
     @server.tool(name="zhiliu_create_monitor")
     def zhiliu_create_monitor(

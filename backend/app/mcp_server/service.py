@@ -593,6 +593,8 @@ class MonitorService:
             )
             if existing is not None:
                 existing.keywords_json = keywords_json
+                if not existing.enabled:
+                    existing.next_run_at = None
                 existing.enabled = True
                 if payload.notify_wechat is not None:
                     existing.notify_wechat = payload.notify_wechat

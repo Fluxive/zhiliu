@@ -1,3 +1,4 @@
+import sys
 import sqlite3
 import subprocess
 from pathlib import Path
@@ -11,8 +12,8 @@ BACKEND_ROOT = Path(__file__).resolve().parents[1]
 def upgrade(database_path: Path) -> None:
     result = subprocess.run(
         [
-            "uv",
-            "run",
+            sys.executable,
+            "-m",
             "alembic",
             "-c",
             "alembic.ini",

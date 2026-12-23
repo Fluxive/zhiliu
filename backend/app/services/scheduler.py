@@ -1,7 +1,8 @@
 from datetime import datetime, timedelta, timezone
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
-from apscheduler.triggers.cron import CronTrigger
+from croniter import croniter
+from zoneinfo import ZoneInfo
 from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session
 
@@ -10,7 +11,7 @@ from app.db import SessionLocal
 from app.models import Subscription, TaskRun
 from app.services.hermes import HermesBriefing, HermesItem, HermesResult, HermesUnavailable
 from app.core.crypto import SecretDecryptionError
-from app.cron_utils import normalize_weekday_for_apscheduler
+
 from app.services.hermes_integration import HermesIntegrationService
 from app.services.run_service import RunService
 from app.services.report_service import ReportService
@@ -50,12 +51,6 @@ def queue_subscription(db: Session, subscription_id: int) -> TaskRun:
     db.commit()
     db.refresh(task)
     return task
-
-
-def queue_subscription_by_id(subscription_id: int) -> None:
-    with SessionLocal() as db:
-        if db.get(Subscription, subscription_id) is not None:
-            queue_subscription(db, subscription_id)
 
 
 class DemoHermesClient:
@@ -193,56 +188,39 @@ def sweep_lost_tasks() -> int:
         return _last_sweep_lost_count
 
 
-def refresh_subscription_jobs() -> None:
+def schedule_due(db: Session, sub: Subscription, now: datetime) -> None:
+    due = sub.next_run_at
+    if due and due.replace(tzinfo=timezone.utc) > now:
+        return
+    try:
+        local = now.astimezone(ZoneInfo("Asia/Shanghai"))
+        following = croniter(sub.schedule, local).get_next(datetime).astimezone(timezone.utc)
+    except ValueError:
+        return
+    # Advance the cursor and enqueue in one transaction, even across restarts.
+    claimed = db.execute(update(Subscription).where(
+        Subscription.id == sub.id, Subscription.enabled.is_(True),
+        Subscription.schedule == sub.schedule, Subscription.next_run_at == due,
+    ).values(next_run_at=following, updated_at=Subscription.updated_at)
+      .execution_options(synchronize_session=False))
+    if claimed.rowcount == 1 and due is not None:
+        queue_subscription(db, sub.id)
+    db.commit()
+
+
+def refresh_subscription_job(subscription_id: int | None = None) -> None:
     if _scheduler is None:
         return
-    for job in _scheduler.get_jobs():
-        if job.id.startswith("subscription:"):
-            _scheduler.remove_job(job.id)
-
+    now = datetime.now(timezone.utc)
+    query = select(Subscription).where(
+        Subscription.enabled.is_(True),
+        or_(Subscription.next_run_at.is_(None), Subscription.next_run_at <= now),
+    )
+    if subscription_id is not None:
+        query = query.where(Subscription.id == subscription_id)
     with SessionLocal() as db:
-        subscriptions = db.scalars(select(Subscription).where(Subscription.enabled.is_(True))).all()
-        for subscription in subscriptions:
-            try:
-                trigger = CronTrigger.from_crontab(normalize_weekday_for_apscheduler(subscription.schedule), timezone="Asia/Shanghai")
-            except ValueError:
-                continue
-            _scheduler.add_job(
-                queue_subscription_by_id,
-                trigger,
-                args=[subscription.id],
-                id=f"subscription:{subscription.id}",
-                replace_existing=True,
-                max_instances=1,
-                coalesce=True,
-            )
-
-
-def refresh_subscription_job(subscription_id: int) -> None:
-    if _scheduler is None:
-        return
-    job_id = f"subscription:{subscription_id}"
-    with SessionLocal() as db:
-        subscription = db.get(Subscription, subscription_id)
-        if subscription is None or not subscription.enabled:
-            if _scheduler.get_job(job_id) is not None:
-                _scheduler.remove_job(job_id)
-            return
-        try:
-            trigger = CronTrigger.from_crontab(normalize_weekday_for_apscheduler(subscription.schedule), timezone="Asia/Shanghai")
-        except ValueError:
-            if _scheduler.get_job(job_id) is not None:
-                _scheduler.remove_job(job_id)
-            return
-        _scheduler.add_job(
-            queue_subscription_by_id,
-            trigger,
-            args=[subscription.id],
-            id=job_id,
-            replace_existing=True,
-            max_instances=1,
-            coalesce=True,
-        )
+        for sub in db.scalars(query).all():
+            schedule_due(db, sub, now)
 
 
 def start_scheduler() -> AsyncIOScheduler:
@@ -259,14 +237,14 @@ def start_scheduler() -> AsyncIOScheduler:
         coalesce=True,
     )
     _scheduler.add_job(
-        refresh_subscription_jobs,
+        refresh_subscription_job,
         "interval",
-        seconds=60,
+        seconds=15,
         id="subscription-refresh",
         max_instances=1,
         coalesce=True,
     )
-    refresh_subscription_jobs()
+    refresh_subscription_job()
     _scheduler.start()
     return _scheduler
 

@@ -1,6 +1,6 @@
 ---
 name: zhiliu-publisher
-description: 通过微信自然语言搜索、整理和维护知流内容，或按用户明确要求创建长期监测。用户提到知流并要求查询、整理、保存、呈现、修正、持续关注或设置长期偏好时使用；普通聊天和仅询问知流概念时不使用。
+description: 通过微信自然语言搜索、整理和维护知流内容，或按用户明确要求创建、查看、暂停和恢复订阅及管理微信推送。用户提到知流并要求查询、整理、保存、呈现、修正、持续关注或设置长期偏好时使用；普通聊天和仅询问知流概念时不使用。
 ---
 
 # 写入知流
@@ -9,7 +9,8 @@ description: 通过微信自然语言搜索、整理和维护知流内容，或�
 
 - 用户要求把本次结果整理、保存或呈现在知流时，调用`zhiliu_publish`。
 - 用户询问知流里已有的情报或报告时，调用`zhiliu_search`；先用用户原话搜索，结果不足再提炼关键词重试一次。不要为了回答已有内容而重新联网检索。
-- 用户明确要求持续关注、每天整理或定期监测时，调用`zhiliu_create_monitor`。
+- 查看订阅先调用`zhiliu_list_monitors`，将Cron转成北京时间自然语言。暂停、恢复或开关推送先查列表，匹配不唯一则询问。唯一匹配后调用`zhiliu_set_monitor`，只传subscription_id和用户明确要改的enabled或notify_wechat。暂停不取消正在执行的任务。不要为管理操作创建新任务。
+- 用户明确要求持续关注、每天整理或定期监测时，调用`zhiliu_create_monitor`。用户明确要求微信推送时传notify_wechat=true。
 - 用户要求生成或查看“今日关注”“每日关注摘要”时，先调用`zhiliu_prepare_daily_attention`。没有候选时不要生成空摘要；有候选时按返回的`instruction`整理，并将返回的`idempotencyKey`同时用作`zhiliu_publish`的`idempotencyKey`和`traceId`，确保同一日期、同一范围只生成一次。
 - 用户用“以后”“今后”“默认”“一直”等措辞表达长期偏好时，调用`zhiliu_save_preference`；只针对本次任务的要求不要保存。执行知流检索或写入前调用`zhiliu_get_preferences`，遵循适用的来源、主题和输出偏好。该工具返回的是压缩后的有效规则，不需要也不得索取原始反馈历史。
 - 用户要求删除某项长期偏好时，先查询偏好，再用对应ID调用`zhiliu_remove_preference`。

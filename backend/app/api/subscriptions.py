@@ -131,10 +131,13 @@ def update_subscription(
     record.name = payload.name
     record.kind = payload.kind
     record.keywords_json = json.dumps(payload.keywords, ensure_ascii=False)
+    if record.schedule != payload.schedule or record.enabled != payload.enabled:
+        record.next_run_at = None
     record.schedule = payload.schedule
     record.prompt = payload.prompt
     record.enabled = payload.enabled
-    record.notify_wechat = payload.notify_wechat
+    if "notify_wechat" in payload.model_fields_set:
+        record.notify_wechat = payload.notify_wechat
     db.commit()
     db.refresh(record)
     refresh_subscription_job(record.id)
