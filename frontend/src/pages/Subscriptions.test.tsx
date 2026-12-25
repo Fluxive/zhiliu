@@ -316,7 +316,7 @@ it("用独立视图切换订阅管理和Hermes运行设置", async () => {
   expect(await screen.findByText("Agent论文周报")).toBeVisible();
 });
 
-it("数据迁移使用独立设置视图", async () => {
+it("设置页不展示数据迁移入口", async () => {
   get.mockImplementation((url: string) => {
     if (url.includes("/api/topics")) return Promise.resolve({ items: [], total: 0, limit: 100, offset: 0 });
     if (url.includes("/api/import/batches")) return Promise.resolve({ items: [] });
@@ -327,9 +327,8 @@ it("数据迁移使用独立设置视图", async () => {
       <Subscriptions />
     </QueryClientProvider>,
   );
-  await userEvent.click(screen.getByRole("link", { name: "数据迁移" }));
-  expect(window.location.search).toBe("?view=data");
-  expect(screen.getByRole("heading", { name: "导入内容" })).toBeVisible();
-  expect(screen.getByRole("heading", { name: "数据导出" })).toBeVisible();
-  expect(screen.queryByRole("button", { name: "新建订阅" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "数据迁移" })).toBeNull();
+  expect(screen.queryByRole("heading", { name: "导入内容" })).toBeNull();
+  expect(screen.queryByRole("heading", { name: "数据导出" })).toBeNull();
+  expect(screen.getByRole("button", { name: "新建订阅" })).toBeVisible();
 });

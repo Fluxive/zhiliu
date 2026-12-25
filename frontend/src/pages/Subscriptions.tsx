@@ -5,8 +5,6 @@ import { Link, useSearchParams } from "wouter";
 
 import { api } from "../api";
 import { EmptyState } from "../components/EmptyState";
-import { DataExport } from "../components/DataExport";
-import { DataImportMigration } from "../components/DataImportMigration";
 import { HermesConnection } from "../components/HermesConnection";
 import { HermesPreferences } from "../components/HermesPreferences";
 import { SubscriptionHealth } from "../components/SubscriptionHealth";
@@ -77,7 +75,7 @@ function configScore(form: SubscriptionInput, keywords: string) {
 export function Subscriptions() {
   const [searchParams] = useSearchParams();
   const requestedView = searchParams.get("view");
-  const view = requestedView === "runtime" || requestedView === "data" ? requestedView : "subscriptions";
+  const view = requestedView === "runtime" ? "runtime" : "subscriptions";
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: ["subscriptions"], queryFn: () => api.get<Subscription[]>("/api/subscriptions") });
   const [editing, setEditing] = useState<Subscription | null>(null);
@@ -312,7 +310,6 @@ export function Subscriptions() {
         <nav className="segmented settings-view-tabs" aria-label="设置内容">
           <Link href="/settings" className={view === "subscriptions" ? "active" : ""} aria-current={view === "subscriptions" ? "page" : undefined}>订阅</Link>
           <Link href="/settings?view=runtime" className={view === "runtime" ? "active" : ""} aria-current={view === "runtime" ? "page" : undefined}>Hermes与运行</Link>
-          <Link href="/settings?view=data" className={view === "data" ? "active" : ""} aria-current={view === "data" ? "page" : undefined}>数据迁移</Link>
         </nav>
         <div className="settings-toolbar">
           {view === "subscriptions" && <button className="primary-compact" onClick={(event) => openNew(event.currentTarget)}><Plus size={17} />新建订阅</button>}
@@ -351,7 +348,6 @@ export function Subscriptions() {
         <HermesPreferences />
         <SubscriptionHealth />
       </section>}
-      {view === "data" && <div className="data-migration-grid"><DataImportMigration /><DataExport /></div>}
       {dialogOpen && <div className="dialog-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && closeDialog()}>
         <section ref={dialogRef} className="dialog-panel" role="dialog" aria-modal="true" aria-labelledby="subscription-dialog-title" aria-describedby={confirmingDelete ? "subscription-delete-description" : undefined}>
           <div className="dialog-heading">
