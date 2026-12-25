@@ -17,7 +17,8 @@ const categories = [
   { value: "job", label: "招聘" },
 ];
 const sortOptions = [
-  { value: "importance", label: "综合" },
+  { value: "importance", label: "推荐" },
+  { value: "newest", label: "发布时间" },
   { value: "newest", label: "最新" },
   { value: "oldest", label: "最早" },
   { value: "title", label: "标题" },
@@ -47,7 +48,7 @@ export function Feed() {
   const [searchParams, setSearchParams] = useSearchParams();
   const rawKind = searchParams.get("kind") ?? "";
   const rawStates = searchParams.getAll("state");
-  const rawSort = searchParams.get("sort") ?? "importance";
+  const rawSort = searchParams.get("sort") ?? "newest";
   const rawDays = searchParams.get("days") ?? "";
   const source = (searchParams.get("source") ?? "").slice(0, 120);
   const rawPage = Number(searchParams.get("page") ?? "1");
@@ -56,7 +57,7 @@ export function Feed() {
   const validStates = [...new Set(rawStates.filter((value) => allowedStates.has(value)))];
   const states = rawStates.includes("all") ? [] : validStates.length ? validStates : ["unread"];
   const tags = [...new Set(searchParams.getAll("tag").map((value) => value.slice(0, 40)).filter(Boolean))];
-  const sort = allowedSorts.has(rawSort) ? rawSort : "importance";
+  const sort = allowedSorts.has(rawSort) ? rawSort : "newest";
   const days = allowedDays.has(rawDays) ? rawDays : "";
   const page = Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1;
   const supplementReportId = Number.isSafeInteger(rawReportId) && rawReportId > 0 ? rawReportId : null;
@@ -262,7 +263,7 @@ export function Feed() {
 
   function clearFilters() {
     setSearchDraft("");
-    setView({ kind: "", states: ["unread"], tags: [], sort: "importance", days: "", source: "", q: "", page: 1 });
+    setView({ kind: "", states: ["unread"], tags: [], sort: "newest", days: "", source: "", q: "", page: 1 });
   }
 
   function requestProtectedAction(action: BulkItemAction) {
@@ -351,3 +352,5 @@ export function Feed() {
     </section>
   );
 }
+
+
