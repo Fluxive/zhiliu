@@ -18,7 +18,7 @@ function renderApp(path: string) {
 
 test("直接显示应用，即使地址为/login", () => {
   renderApp("/login");
-  expect(screen.getByRole("heading", { name: "今日研究" })).toBeVisible();
+  expect(screen.getByRole("heading", { name: "最新动态" })).toBeVisible();
   expect(screen.queryByText("登录")).not.toBeInTheDocument();
 });
 
@@ -43,14 +43,14 @@ test.each(["/items/1", "/reports/1", "/traces/1"])("详情页隐藏会覆盖内�
 
 test("筛选参数不影响顶栏和页签标题", () => {
   renderApp("/feed?state=saved&q=Agent");
-  expect(screen.getByRole("heading", { name: "阅读" })).toBeVisible();
-  expect(document.title).toBe("阅读 · 知流");
+  expect(screen.getByRole("heading", { name: "情报库" })).toBeVisible();
+  expect(document.title).toBe("情报库 · 知流");
 });
 
 test("报告页使用涵盖微信整理和订阅产出的通用标题", () => {
   renderApp("/reports");
-  expect(screen.getByRole("heading", { name: "报告" })).toBeVisible();
-  expect(document.title).toBe("报告 · 知流");
+  expect(screen.getByRole("heading", { name: "简报" })).toBeVisible();
+  expect(document.title).toBe("简报 · 知流");
 });
 
 test("Hermes运行视图使用对应顶栏标题", () => {
@@ -81,7 +81,7 @@ test.each([["/tasks", "任务收件箱"], ["/quality", "内容质量"]])("管理
   expect(screen.getByRole("heading", { name: title, level: 1 })).toBeVisible();
 });
 
-test.each([["/feed", "阅读"], ["/reports", "简报"]])("手机主导航高亮当前阅读入口 %s", (path, name) => {
+test.each([["/", "最新动态"], ["/feed", "情报库"], ["/reports", "简报"]])("手机主导航高亮当前阅读入口 %s", (path, name) => {
   renderApp(path);
   const link = within(screen.getByRole("navigation", { name: "主导航" })).getByRole("link", { name });
   expect(link).toHaveAttribute("href", path);
@@ -90,7 +90,7 @@ test.each([["/feed", "阅读"], ["/reports", "简报"]])("手机主导航高亮�
 
 test("路由切换后把键盘焦点移到主要内容", async () => {
   renderApp("/");
-  await userEvent.click(within(screen.getByRole("navigation", { name: "桌面导航" })).getByRole("link", { name: "历史简报" }));
+  await userEvent.click(within(screen.getByRole("navigation", { name: "桌面导航" })).getByRole("link", { name: "简报" }));
   await waitFor(() => expect(document.getElementById("main-content")).toHaveFocus());
 });
 
@@ -99,14 +99,14 @@ test("桌面品牌可返回首页", () => {
   expect(screen.getByRole("link", { name: "知流首页" })).toHaveAttribute("href", "/");
 });
 
-test("聚焦历史简报时只预读一次，点击复用相同查询", async () => {
+test("聚焦简报时只预读一次，点击复用相同查询", async () => {
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: false } } });
   const read = vi.spyOn((await import("./api")).api, "get").mockImplementation(async path =>
     path.startsWith("/api/briefings?") ? {items: [], total: 0} : {items: []});
   try {
     window.history.pushState({}, "", "/");
     render(<QueryClientProvider client={client}><App /></QueryClientProvider>);
-    const link = screen.getByRole("link", { name: "历史简报" });
+    const link = within(screen.getByRole("navigation", { name: "桌面导航" })).getByRole("link", { name: "简报" });
     link.focus();
     const calls = () => read.mock.calls.filter(([url]) => url.startsWith("/api/briefings?"));
     expect(calls()).toHaveLength(1);

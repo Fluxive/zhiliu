@@ -1152,7 +1152,9 @@ body,.main-column {background:#fff;color:#172328}
 }
 @media(pointer:coarse){.story button,.story-links a {min-height:44px}.story-meta button {width:44px}}
 .archive {max-width:900px;margin:auto}
-.archive>h2 {margin:6px 0 0;font-size:clamp(26px,3vw,34px)}
+.reading-hint {margin:6px 0 0;color:#627078;font-size:14px;line-height:1.6}
+.feed-tools .reading-hint {margin:0 0 12px}
+.archive>header h2 {margin:6px 0 0;font-size:clamp(26px,3vw,34px)}
 .archive .briefing-list {grid-template-columns:minmax(0,1fr);gap:0}
 .archive .briefing-card {border:0;border-top:1px solid #dde6e3;border-radius:0}
 .archive .briefing-card-link {padding:22px 0}

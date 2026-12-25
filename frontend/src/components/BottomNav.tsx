@@ -2,8 +2,8 @@ import { BookOpenText, Tags, House, ListFilter, Settings2 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 const entries = [
-  { to: "/", label: "今日", icon: House, end: true },
-  { to: "/feed", label: "阅读", icon: ListFilter },
+  { to: "/", label: "最新动态", icon: House, end: true },
+  { to: "/feed", label: "情报库", icon: ListFilter },
   { to: "/reports", label: "简报", icon: BookOpenText },
   { to: "/topics", label: "主题", icon: Tags },
 
@@ -23,4 +23,3 @@ export function BottomNav() {
     </nav>
   );
 }
-

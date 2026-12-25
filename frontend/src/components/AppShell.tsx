@@ -53,9 +53,9 @@ class RouteErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
 }
 
 const pageNames: Record<string, string> = {
-  "/": "今日研究",
-  "/feed": "阅读",
-  "/reports": "报告",
+  "/": "最新动态",
+  "/feed": "情报库",
+  "/reports": "简报",
   "/settings": "设置",
   "/tasks": "任务收件箱",
   "/search": "搜索知流",
@@ -64,9 +64,9 @@ const pageNames: Record<string, string> = {
 };
 
 const desktopNav = [
-  { to: "/", label: "今日研究", icon: House, end: true },
-  { to: "/feed", label: "阅读", icon: ListFilter },
-  { to: "/reports", label: "历史简报", icon: BookOpenText },
+  { to: "/", label: "最新动态", icon: House, end: true },
+  { to: "/feed", label: "情报库", icon: ListFilter },
+  { to: "/reports", label: "简报", icon: BookOpenText },
   { to: "/topics", label: "研究主题", icon: Tags },
   { to: "/settings", label: "设置", icon: Settings2 },
 ];
@@ -77,7 +77,7 @@ function pageName(location: string) {
   if (location.startsWith("/traces/")) return "处理链路";
   if (location.startsWith("/tasks/")) return "任务详情";
   if (location.startsWith("/topics/")) return "主题详情";
-  return pageNames[location] ?? "今日研究";
+  return pageNames[location] ?? "最新动态";
 }
 
 function detailBack(location: string) {
@@ -215,4 +215,3 @@ export function AppShell() {
     </div>
   );
 }
-

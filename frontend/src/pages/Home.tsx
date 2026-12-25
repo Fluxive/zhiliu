@@ -72,7 +72,7 @@ export function Home() {
     return () => window.cancelIdleCallback(idle);
   }, [list.isSuccess, brief]);
   return <div className="edition">
-    <div className="mast"><h2>研究速览</h2><span>{new Date().toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai",year:"numeric",month:"long",day:"numeric",weekday:"long"})}</span></div>
+    <div className="mast"><div><h2>研究速览</h2><p className="reading-hint">按时间展示最近 10 条论文和产业动态</p></div><span>{new Date().toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai",year:"numeric",month:"long",day:"numeric",weekday:"long"})}</span></div>
     <div className="channels" aria-label="研究分类">{filters.map(([key,label,channel])=><button type="button" key={key}
       onPointerEnter={()=>void cache.prefetchQuery(edition(channel))}
       onClick={()=>setParams(channel?{channel}:{},{replace:true})} aria-pressed={key===filter}>{label}</button>)}</div>
@@ -81,7 +81,7 @@ export function Home() {
       {list.isError && <button className="text-button" onClick={()=>list.refetch()}>加载失败，点击重试</button>}
       {items?.length===0 && <p>暂无匹配内容，试试其他分类。</p>}
       {items?.map(i=><Story key={i.id} item={i} from={from}/>)}
-      <Link href={"/feed?state=all&sort=newest&"+filter}>继续阅读 →</Link>
+      <Link href={"/feed?state=all&sort=newest&"+filter}>进入情报库 →</Link>
     </section><aside>
       {brief && <Link className="cover" href={"/reports/"+brief.id+"?from="+from}>
         <div className="cover-content">

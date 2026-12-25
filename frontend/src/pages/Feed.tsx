@@ -268,6 +268,7 @@ export function Feed() {
     <section className="stack-lg">
       {supplementReportId && <div className="supplement-mode" role="status"><span>选择要补充到报告#{supplementReportId}的情报</span><Link href={`/reports/${supplementReportId}`}>取消</Link></div>}
       <div className="feed-tools">
+        <p className="reading-hint">按来源、时间或标签查找单条情报</p>
         <label className="feed-search"><Search size={18} /><input type="search" aria-label="搜索情报" placeholder="搜索标题、摘要、来源或关键词" maxLength={200} value={searchDraft} onChange={(event) => setSearchDraft(event.target.value)} />{searchDraft && <button aria-label="清除搜索" onClick={() => setSearchDraft("")}><X size={17} /></button>}</label>
       </div>
       <div className="filter-bar">
@@ -276,7 +277,7 @@ export function Feed() {
         </div>
         <div className="filter-selects">
           <select aria-label="情报排序" value={sort} onChange={(event) => setView({ sort: event.target.value, page: 1 })}>{sortOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
-          <details className="filter-menu"><summary>状态{states.length ? ` · ${states.length}` : " · 全部"}</summary><div className="filter-menu-panel" aria-label="情报状态">{stateOptions.map((option) => <label key={option.value}><input type="checkbox" checked={states.includes(option.value)} onChange={() => setView({ states: toggleFilter(states, option.value), page: 1 })} />{option.label}</label>)}<button className="text-button" onClick={() => setView({ states: [], page: 1 })}>清除状态</button></div></details>
+          <details className="filter-menu"><summary>{states.length === 1 ? stateOptions.find(option => option.value === states[0])?.label : states.length ? `状态 · ${states.length}` : "全部状态"}</summary><div className="filter-menu-panel" aria-label="情报状态">{stateOptions.map((option) => <label key={option.value}><input type="checkbox" checked={states.includes(option.value)} onChange={() => setView({ states: toggleFilter(states, option.value), page: 1 })} />{option.label}</label>)}<button className="text-button" onClick={() => setView({ states: [], page: 1 })}>清除状态</button></div></details>
           <select aria-label="情报时间" value={days} onChange={(event) => setView({ days: event.target.value, page: 1 })}>
             <option value="">不限</option><option value="7">7天</option><option value="30">30天</option><option value="90">90天</option>
           </select>
@@ -341,6 +342,3 @@ export function Feed() {
     </section>
   );
 }
-
-
-
