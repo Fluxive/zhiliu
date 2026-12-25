@@ -3,12 +3,11 @@ import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "wouter";
 
-import { api } from "../api";
+import { reportsQuery, PAGE_SIZE } from "../readingQueries";
 import { BriefingCard } from "../components/BriefingCard";
 import { EmptyState } from "../components/EmptyState";
-import type { BriefingPage, IntelligenceKind } from "../types";
+import type { IntelligenceKind } from "../types";
 
-const PAGE_SIZE = 20;
 const kinds: { value: IntelligenceKind | ""; label: string }[] = [
   { value: "", label: "全部" },
   { value: "news", label: "热点" },
@@ -52,14 +51,7 @@ export function Reports() {
     return () => window.clearTimeout(timer);
   }, [searchDraft, q, kind, period]);
 
-  const requestParams = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String((page - 1) * PAGE_SIZE) });
-  if (kind) requestParams.set("kind", kind);
-  if (period) requestParams.set("days", period);
-  if (q) requestParams.set("q", q);
-  const query = useQuery({
-    queryKey: ["briefings", kind, period, q, page],
-    queryFn: () => api.get<BriefingPage>(`/api/briefings?${requestParams.toString()}`),
-  });
+  const query = useQuery(reportsQuery(kind, period, q, page));
   const totalPages = Math.max(1, Math.ceil((query.data?.total ?? 0) / PAGE_SIZE));
   useEffect(() => {
     if (query.data && page > totalPages) setView({ page: totalPages });

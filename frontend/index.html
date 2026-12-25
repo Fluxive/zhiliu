@@ -4,6 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#f7f8f5" />
+    <script>
+      // Start the first read alongside the application bundle. Match api.get credentials.
+      const detail = location.pathname.match(/^\/(items|reports)\/(\d+)$/);
+      const channel = new URLSearchParams(location.search).get("channel");
+      if (location.pathname === "/" || detail) {
+        const link = document.createElement("link");
+        link.rel = "preload";
+        link.as = "fetch";
+        link.crossOrigin = "use-credentials";
+        link.href = detail
+          ? "/api/" + (detail[1] === "reports" ? "briefings" : "items") + "/" + detail[2]
+          : "/api/edition" + (["paper", "news", "infra"].includes(channel) ? "?channel=" + channel : "");
+        document.head.append(link);
+      }
+    </script>
     <title>知流</title>
   </head>
   <body>

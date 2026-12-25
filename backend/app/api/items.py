@@ -108,6 +108,49 @@ def serialize_change(record: ItemChange) -> ItemChangeResponse:
     )
 
 
+def _matches_text(search: str):
+    escaped = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    pattern = f"%{escaped}%"
+    return or_(
+        IntelligenceItem.title.ilike(pattern, escape="\\"),
+        IntelligenceItem.summary.ilike(pattern, escape="\\"),
+        IntelligenceItem.source.ilike(pattern, escape="\\"),
+        IntelligenceItem.reason.ilike(pattern, escape="\\"),
+        IntelligenceItem.keywords_json.ilike(pattern, escape="\\"),
+        IntelligenceItem.url.ilike(pattern, escape="\\"),
+    )
+
+
+@router.get("/edition")
+def edition(
+    channel: Literal["all", "paper", "news", "infra"] = "all",
+    db: Session = Depends(get_db),
+):
+    # Select only what the front page displays, without totals or relationship loads.
+    item = IntelligenceItem
+    query = select(
+        item.id, item.kind, item.title, item.summary, item.url, item.source,
+        item.published_at.label("publishedAt"), item.created_at.label("createdAt"),
+        item.is_saved.label("isSaved"), item.source_unavailable.label("sourceUnavailable"),
+    ).where(
+        item.kind.in_(("paper", "news")), item.is_invalid.is_(False),
+        item.is_ignored.is_(False), item.merged_into_id.is_(None),
+    )
+    if channel == "infra":
+        query = query.where(_matches_text("AI Infra"))
+    elif channel != "all":
+        query = query.where(item.kind == channel)
+    query = query.order_by(func.coalesce(item.published_at, item.created_at).desc(), item.id.desc()).limit(10)
+    latest = db.execute(
+        select(Briefing.id, Briefing.title, Briefing.created_at.label("createdAt"))
+        .order_by(Briefing.created_at.desc(), Briefing.id.desc()).limit(1)
+    ).mappings().first()
+    return {
+        "items": [dict(row) for row in db.execute(query).mappings()],
+        "latestBriefing": dict(latest) if latest else None,
+    }
+
+
 @router.get("/items", response_model=ItemPage)
 def list_items(
     db: Session = Depends(get_db),
@@ -130,16 +173,7 @@ def list_items(
         filters.append(IntelligenceItem.subscription_id == subscription_id)
     search = (q or "").strip()
     if search:
-        escaped = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        pattern = f"%{escaped}%"
-        filters.append(or_(
-            IntelligenceItem.title.ilike(pattern, escape="\\"),
-            IntelligenceItem.summary.ilike(pattern, escape="\\"),
-            IntelligenceItem.source.ilike(pattern, escape="\\"),
-            IntelligenceItem.reason.ilike(pattern, escape="\\"),
-            IntelligenceItem.keywords_json.ilike(pattern, escape="\\"),
-            IntelligenceItem.url.ilike(pattern, escape="\\"),
-        ))
+        filters.append(_matches_text(search))
     source_filter = (source or "").strip()
     if source_filter:
         filters.append(func.lower(IntelligenceItem.source) == source_filter.casefold())

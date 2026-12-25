@@ -9,9 +9,10 @@ const { get } = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock("../api", () => ({ api: { get } }));
 afterEach(cleanup);
 beforeEach(() => {
-  get.mockReset().mockImplementation(async (url: string) => url === "/api/dashboard"
-    ? {latestBriefing:{id:707,title:"研究日报",createdAt:"2026-12-25T01:00:00Z"}}
-    : {items:[{id:1,title:"KVSteer",kind:"paper",source:"arXiv",createdAt:"2026-12-25T01:00:00Z"}]});
+  get.mockReset().mockResolvedValue({
+    latestBriefing:{id:707,title:"研究日报",createdAt:"2026-12-25T01:00:00Z"},
+    items:[{id:1,title:"KVSteer",kind:"paper",source:"arXiv",createdAt:"2026-12-25T01:00:00Z"}]
+  });
 });
 function show() {
   render(<QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><Home/></QueryClientProvider>);
@@ -19,6 +20,7 @@ function show() {
 it("links stories and reports and distinguishes collection dates", async () => {
   show();
   expect((await screen.findByText("KVSteer")).closest("a")?.href).toContain("/items/1");
+  expect(get.mock.calls).toEqual([["/api/edition"]]);
   expect(screen.getByText("研究日报").closest("a")?.href).toContain("/reports/707");
   expect(screen.getByText(/收录/)).toBeTruthy();
   expect(screen.queryByText("异常任务")).toBeNull();
@@ -26,7 +28,7 @@ it("links stories and reports and distinguishes collection dates", async () => {
 it("filters by topic", async () => {
   show();
   await userEvent.click(screen.getByText("AI Infra"));
-  expect(get).toHaveBeenCalledWith(expect.stringContaining("q=AI%20Infra"));
+  expect(get).toHaveBeenCalledWith("/api/edition?channel=infra");
 });
 it("shows an empty edition without losing navigation", async () => {
   get.mockResolvedValue({items:[]});

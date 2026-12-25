@@ -1,3 +1,4 @@
+import { briefingQuery } from "../readingQueries";
 import { ReportBody } from "../components/ReportBody";
 import { formatReport, generatedAt, issueTitle, reportPreview } from "../reportFormat";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -65,10 +66,7 @@ export function BriefingDetail() {
   const [regenerateInstruction, setRegenerateInstruction] = useState("");
   const [regenerateChangesOnly, setRegenerateChangesOnly] = useState(false);
   const regenerateRequestIdRef = useRef("");
-  const query = useQuery({
-    queryKey: ["briefing", id],
-    queryFn: () => api.get<BriefingDetailType>(`/api/briefings/${id}`),
-  });
+  const query = useQuery(briefingQuery(id));
   const backHref = safeBackHref(searchParams.get("from"));
   const regenerate = useMutation({
     mutationFn: () => api.post<TaskRun>(`/api/briefings/${id}/regenerate`, {

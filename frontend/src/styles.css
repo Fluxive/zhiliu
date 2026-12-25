@@ -1033,21 +1033,22 @@ body,.main-column {background:#fff;color:#172328}
 .mast h2 {font-size:clamp(26px,3vw,36px);margin:0;letter-spacing:-.04em}
 .mast span,.story small {font-size:14px;color:#627078}
 .channels {gap:6px;flex-wrap:wrap;border-bottom:1px solid #dce3e5;padding-bottom:20px}
-.channels .MuiChip-root {font:inherit;font-size:14px;background:#f2f5f6}
-.channels .MuiChip-label {padding:0 10px}
+.channels button {font:inherit;font-size:14px;background:#f2f5f6;padding:0 10px;border:0;border-radius:16px;height:32px;color:inherit;cursor:pointer}
+.channels button:hover:not([aria-pressed=true]) {background:#e3eaec}
 .channels [aria-pressed=true] {background:#143b39;color:white}
 .columns {display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
 .story {display:block;padding:25px 0;border-bottom:1px solid #e5e9eb}
 .story b {color:#007565;margin-right:14px}
 .story h3 {font-size:20px;line-height:1.38;margin:9px 0;letter-spacing:-.02em}
 .story:first-child h3 {font-size:clamp(23px,2vw,30px)}
-.story .MuiTypography-root {font:inherit;font-size:15px;line-height:1.8;color:#52616a}
+.story p.clamped {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.story p {margin:0;font:inherit;font-size:15px;line-height:1.8;color:#52616a}
 .story:hover h3,.columns aside>a:not(.cover):hover {color:#007565}
 .columns section>a:last-child {display:inline-block;margin-top:24px;color:#007565}
 .columns aside {padding-top:24px;min-width:0}
 .columns aside>a {padding:17px 0;justify-content:space-between;border-bottom:1px solid #e5e9eb;font-size:15px}
 .columns aside .cover {padding:0;background:#103c3c;color:white;border-radius:16px;overflow:hidden;margin-bottom:12px}
-.cover .MuiCardContent-root {padding:24px;width:100%}
+.cover-content {display:flex;flex-direction:column;gap:4px;padding:24px;width:100%}
 .cover small {color:#a3ebda;letter-spacing:.04em}
 .cover h3 {font-size:21px;line-height:1.52;margin:14px 0 0}
 .cover svg[viewBox="0 0 320 120"] {width:calc(100% + 48px);margin:0 -24px}
@@ -1091,9 +1092,9 @@ body,.main-column {background:#fff;color:#172328}
 .cover:hover span svg,.story-links a:hover svg {transform:translate(2px,-2px)}
 }
 @media(prefers-reduced-motion:no-preference){
-.story button,.story-links a,.story h3,.sidebar nav a,.columns section,.channels .MuiChip-root {transition:background-color .16s,color .16s,opacity .18s,transform .16s}
+.story button,.story-links a,.story h3,.sidebar nav a,.columns section,.channels button {transition:background-color .16s,color .16s,opacity .18s,transform .16s}
 .story svg,.cover svg {transition:transform .28s ease-out}
-.story button:active,.channels .MuiChip-root:active {transform:scale(.95)}
+.story button:active,.channels button:active {transform:scale(.95)}
 .story-meta button[aria-pressed=true] svg {animation:marked .25s ease-out}
 @keyframes marked {50% {transform:scale(1.24)}}
 }

@@ -666,3 +666,18 @@ def test_item_detail_exposes_revision_history_and_merge_target(
     assert response.json()["mergedInto"] == {"id": target.id, "title": "保留情报"}
     assert response.json()["revisions"][0]["action"] == "merged"
 
+
+def test_edition_returns_only_visible_stories(client: TestClient, db_session: Session, seeded_item):
+    seeded_item.keywords_json = '["ai infra"]'
+    db_session.commit()
+    result = client.get("/api/edition").json()
+    assert result["latestBriefing"] is None
+    assert len(result["items"]) == 1
+    assert result["items"][0]["id"] == seeded_item.id
+    assert "topics" not in result["items"][0]
+    assert client.get("/api/edition?channel=infra").json() == result
+    assert client.get("/api/edition?channel=paper").json()["items"] == []
+    assert client.get("/api/edition?channel=job").status_code == 422
+    seeded_item.is_ignored = True
+    db_session.commit()
+    assert client.get("/api/edition").json()["items"] == []

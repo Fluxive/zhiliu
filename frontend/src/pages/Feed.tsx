@@ -6,10 +6,10 @@ import { Link, useLocation, useSearchParams } from "wouter";
 import { api, ApiError } from "../api";
 import { EmptyState } from "../components/EmptyState";
 import { ItemCard } from "../components/ItemCard";
-import type { BulkItemAction, IntelligenceItem, ItemBulkResult, ItemPage, SavedView, TaskRun } from "../types";
+import type { BulkItemAction, IntelligenceItem, ItemBulkResult, SavedView, TaskRun } from "../types";
 import { useModalDialog } from "../useModalDialog";
+import { feedQuery, PAGE_SIZE } from "../readingQueries";
 
-const PAGE_SIZE = 20;
 const categories = [
   { value: "", label: "全部" },
   { value: "news", label: "热点" },
@@ -115,21 +115,8 @@ export function Feed() {
     setNotice(null);
   }, [kind, states.join("|"), tags.join("|"), sort, days, source, q, page]);
 
-  const itemQuery = new URLSearchParams();
-  states.forEach((value) => itemQuery.append("state", value));
-  tags.forEach((value) => itemQuery.append("tag", value));
-  itemQuery.set("sort", sort);
-  itemQuery.set("limit", String(PAGE_SIZE));
-  itemQuery.set("offset", String((page - 1) * PAGE_SIZE));
-  if (q) itemQuery.set("q", q);
-  if (kind) itemQuery.set("kind", kind);
-  if (days) itemQuery.set("days", days);
-  if (source) itemQuery.set("source", source);
   const returnHref = `/feed${searchParams.toString() ? `?${searchParams.toString()}` : ""}`;
-  const query = useQuery({
-    queryKey: ["items", kind, states, tags, sort, days, source, q, page],
-    queryFn: () => api.get<ItemPage>(`/api/items?${itemQuery.toString()}`),
-  });
+  const query = useQuery(feedQuery(kind, states, tags, sort, days, source, q, page));
   const sourceQuery = useQuery({ queryKey: ["item-sources"], queryFn: () => api.get<string[]>("/api/items/sources") });
   const tagQuery = useQuery({ queryKey: ["item-tags"], queryFn: () => api.get<string[]>("/api/tags") });
   const savedViewsQuery = useQuery({ queryKey: ["saved-views"], queryFn: () => api.get<SavedView[]>("/api/saved-views") });
@@ -146,6 +133,7 @@ export function Feed() {
           ? patch.isSaved ? "已收藏" : "已取消收藏"
           : patch.isIgnored ? "已忽略，可随时撤销" : "已取消忽略";
       setNotice({ tone: "success", text, undoIgnoredId: patch.isIgnored ? id : undefined });
+      queryClient.invalidateQueries({ queryKey: ["item", String(id)] });
       queryClient.invalidateQueries({ queryKey: ["items"] });
     },
     onError: () => setNotice({ tone: "error", text: "操作未完成，请重试" }),
@@ -170,6 +158,7 @@ export function Feed() {
         } : undefined,
       });
       queryClient.invalidateQueries({ queryKey: ["items"] });
+      queryClient.invalidateQueries({ queryKey: ["item"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       queryClient.invalidateQueries({ queryKey: ["item-tags"] });
     },

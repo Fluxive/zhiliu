@@ -1,3 +1,4 @@
+import { itemQuery } from "../readingQueries";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Bookmark, Check, ChevronDown, CircleX, ExternalLink, FileText, GitBranch, History, Link2, Merge, Pencil, RefreshCw, SlidersHorizontal, Tag, Unlink, X } from "lucide-react";
 import { FormEvent, useState } from "react";
@@ -88,10 +89,7 @@ export function ItemDetail() {
   const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
   const [changeEditor, setChangeEditor] = useState<{ id: number; changeType: ChangeType; relatedItemId: string; basis: string } | null>(null);
 
-  const query = useQuery({
-    queryKey: ["item", id],
-    queryFn: () => api.get<IntelligenceItemDetail>(`/api/items/${id}`),
-  });
+  const query = useQuery(itemQuery(id));
   const candidates = useQuery({
     queryKey: ["item", id, "merge-candidates"],
     queryFn: () => api.get<MergeCandidate[]>(`/api/items/${id}/merge-candidates`),

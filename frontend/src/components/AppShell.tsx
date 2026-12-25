@@ -1,3 +1,5 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { briefingQuery, feedQuery, itemQuery, reportsQuery } from "../readingQueries";
 import { ArrowLeft, BookOpenText, House, ListFilter, Radio, Search, Settings2, Tags } from "lucide-react";
 import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Link, Route, Switch, useLocation, useSearchParams } from "wouter";
@@ -95,6 +97,37 @@ function detailBack(location: string) {
 }
 
 export function AppShell() {
+  const cache = useQueryClient();
+  const hoverTimer = useRef<number | undefined>(undefined);
+  const cancelHover = () => window.clearTimeout(hoverTimer.current);
+  useEffect(() => cancelHover, []);
+
+  function prepareLink(target: EventTarget, hover = false) {
+    cancelHover();
+    const link = target instanceof Element ? target.closest<HTMLAnchorElement>("a[href]") : null;
+    if (!link || link.origin !== window.location.origin || link.target === "_blank") return;
+    if (hover) {
+      if ((navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData) return;
+      hoverTimer.current = window.setTimeout(() => prepareLink(link), 90);
+      return;
+    }
+    const detail = link.pathname.match(/^\/(reports|items)\/(\d+)$/);
+    if (detail?.[1] === "reports") {
+      void import("../pages/BriefingDetail").catch(() => {});
+      void cache.prefetchQuery(briefingQuery(detail[2]));
+    } else if (detail) {
+      void import("../pages/ItemDetail").catch(() => {});
+      void cache.prefetchQuery(itemQuery(detail[2]));
+    } else if (link.pathname === "/feed") {
+      void import("../pages/Feed").catch(() => {});
+      if (!link.search) void cache.prefetchQuery(feedQuery());
+      if (link.search === "?state=saved") void cache.prefetchQuery(feedQuery("", ["saved"]));
+    } else if (link.pathname === "/reports") {
+      void import("../pages/Reports").catch(() => {});
+      if (!link.search) void cache.prefetchQuery(reportsQuery());
+    }
+  }
+
   const [location] = useLocation();
   const [searchParams] = useSearchParams();
   const pathname = location.split(/[?#]/, 1)[0];
@@ -129,7 +162,12 @@ export function AppShell() {
   }, [title]);
 
   return (
-    <div className={`app-layout ${hidesBottomNav ? "detail-layout" : ""}`}>
+    <div className={`app-layout ${hidesBottomNav ? "detail-layout" : ""}`}
+      onPointerOver={e => { if (e.pointerType === "mouse") prepareLink(e.target, true); }}
+      onPointerOut={cancelHover}
+      onPointerDown={e => prepareLink(e.target)}
+      onFocus={e => prepareLink(e.target)}
+    >
       <a className="skip-link" href="#main-content">跳到主要内容</a>
       <aside className="sidebar">
         <Link className="sidebar-brand" href="/" aria-label="知流首页"><Radio size={20} /><strong>知流</strong></Link>
