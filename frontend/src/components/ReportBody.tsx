@@ -15,9 +15,10 @@ function annotate(sources: SourceItem[]) {
       if (node.type === "element") {
         if (["code", "pre", "a"].includes(node.tagName)) return SKIP;
         const first = node.children[0];
-        if (node.tagName === "p" && index === 0 && tree.children.length > 1 &&
-            first?.type === "text" && /^统计范围[：:]/.test(first.value)) {
-          node.properties.className = ["scope-note"];
+        if (node.tagName === "p" && index === 0 && parent?.type === "root" &&
+            first?.type === "text" && /^(?:统计范围|本期覆盖|本期检索窗口)[：:]/.test(first.value.trim())) {
+          parent.children.splice(index, 1);
+          return SKIP;
         }
         if (/^h[1-6]$/.test(node.tagName)) {
           node.properties.id = "chapter-" + ++section;
@@ -77,9 +78,7 @@ export function ReportBody({content, sources}: {content:string; sources:SourceIt
   const article = useMemo(() => (
     <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={[annotate(sources)]}
       components={{
-        p: ({className,children}) => className === "scope-note"
-          ? <details className="scope-note"><summary>统计范围与核验说明</summary><p>{children}</p></details>
-          : <p>{children}</p>,
+        p: ({children}) => <p>{children}</p>,
         img: ({alt}) => alt || null,
         a: ({node, href, children, ...props}) => {
           if (href?.startsWith("#source-") && props.className === "inline-citation")
