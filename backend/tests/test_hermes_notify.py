@@ -28,6 +28,15 @@ def test_notification_outbox_claim_and_acknowledge() -> None:
         settings = Settings(app_env="test", _env_file=None, weixin_push_enabled=True)
         claimed = claim_notification(db, settings)
         assert claimed and claimed["message"] == "简报内容"
+        from datetime import datetime, timezone
+        assert acknowledge_notification(db, task.id, claimed["token"], "session_not_ready")
+        assert claim_notification(db, settings) is None
+        updated = datetime.now(timezone.utc).timestamp()
+        retry = claim_notification(db, settings, updated)
+        assert retry and retry["token"] != claimed["token"]
+        assert acknowledge_notification(db, task.id, retry["token"], "session_not_ready")
+        assert claim_notification(db, settings, updated) is None
+        claimed = claim_notification(db, settings, datetime.now(timezone.utc).timestamp())
         assert acknowledge_notification(db, claimed["taskId"], claimed["token"], "sent") is True
         db.refresh(task)
         assert task.notification_status == "sent"

@@ -55,8 +55,15 @@ def send(message: str) -> str:
     return "failed"
 
 
+def session_update() -> float | None:
+    # Only use file metadata. Multiple accounts cannot be attributed safely.
+    root = Path(os.environ.get("HERMES_HOME", "/root/.hermes"))
+    files = list((root / "weixin/accounts").glob("*.context-tokens.json"))
+    return files[0].stat().st_mtime if len(files) == 1 else None
+
+
 def deliver_one() -> bool:
-    job = outbox("claim")
+    job = outbox("claim", {"sessionUpdate": session_update()})
     if job is None:
         return False
     status = send(job["message"])

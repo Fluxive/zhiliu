@@ -11,7 +11,8 @@ def main() -> None:
     action = sys.argv[1] if len(sys.argv) == 2 else ""
     with SessionLocal() as db:
         if action == "claim":
-            result = claim_notification(db, get_settings())
+            payload = json.loads(sys.stdin.read() or "{}")
+            result = claim_notification(db, get_settings(), payload.get("sessionUpdate"))
         elif action == "ack":
             payload = json.load(sys.stdin)
             result = {"acknowledged": acknowledge_notification(

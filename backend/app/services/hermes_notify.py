@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 from urllib.parse import urlsplit
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
@@ -61,7 +61,7 @@ def requeue_notification(db: Session, task: TaskRun, settings: Settings) -> None
     db.refresh(task)
 
 
-def claim_notification(db: Session, settings: Settings) -> dict | None:
+def claim_notification(db: Session, settings: Settings, session_update: float | None = None) -> dict | None:
     now = datetime.now(timezone.utc)
     # An expired lease might have sent before the worker died. Never replay it
     # automatically: Hermes send does not provide delivery idempotency keys.
@@ -73,6 +73,21 @@ def claim_notification(db: Session, settings: Settings) -> dict | None:
         db.commit()
         return None
     enabled = select(Subscription.id).where(Subscription.notify_wechat.is_(True))
+    if session_update and now.timestamp() - 86400 < session_update <= now.timestamp():
+        # Only the latest successful issue per subscription, once per new session signal.
+        midnight = now.astimezone(timezone(timedelta(hours=8))).replace(
+            hour=0, minute=0, second=0, microsecond=0
+        ).astimezone(timezone.utc)
+        latest = select(func.max(TaskRun.id)).where(
+            TaskRun.started_at >= midnight, TaskRun.origin == "subscription-hermes",
+            TaskRun.status == "success",
+        ).group_by(TaskRun.subscription_id)
+        db.execute(update(TaskRun).where(
+            TaskRun.id.in_(latest),
+            TaskRun.subscription_id.in_(enabled.where(Subscription.enabled.is_(True))),
+            TaskRun.notification_status == "session_not_ready",
+            TaskRun.notification_claimed_at < datetime.fromtimestamp(session_update, timezone.utc),
+        ).values(notification_status="pending", notification_error=None, notification_token=None))
     db.execute(update(TaskRun).where(
         TaskRun.notification_status == "pending", TaskRun.subscription_id.not_in(enabled),
     ).values(notification_status="cancelled", notification_error=DELIVERY_ERRORS["cancelled"]))
