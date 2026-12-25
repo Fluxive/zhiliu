@@ -27,17 +27,40 @@ def plain_message(message: str) -> str:
     return re.sub(r"\[\[[^]\n]*\]\]", "", message)
 
 
-def prepare_notification(task: TaskRun, briefing: Briefing, items: list[IntelligenceItem], settings: Settings) -> None:
+def prepare_notification(task: TaskRun, briefing: Briefing, items: list[IntelligenceItem], settings: Settings,
+                         short_copy: dict[str, tuple[str | None, str | None]] | None = None) -> None:
     if not task.subscription.notify_wechat:
         return
     base = settings.public_base_url.rstrip("/")
     parsed = urlsplit(base)
-    footer = f"\n查看完整报告：{base}/reports/{briefing.id}" if parsed.scheme in {"http", "https"} and parsed.hostname else ""
-    message = f"知流订阅：{task.subscription.name}\n{briefing.title[:160]}\n\n{briefing.content.strip()[:600]}"
-    for item in items[:3]:
-        line = f"\n\n{item.title[:90]}\n{item.url}"
+    footer = f"\n\n完整简报 · {len(items)} 条\n{base}/reports/{briefing.id}" if parsed.scheme in {"http", "https"} and parsed.hostname else ""
+    beijing = timezone(timedelta(hours=8))
+    message = f"{task.subscription.name}  ·  {datetime.now(beijing):%m月%d日}"
+    count = 0
+    for item in items:
+        headline, takeaway = (short_copy or {}).get(item.url, (None, None))
+        title = " ".join((headline or item.title).split())
+        if len(title) > 48:
+            title = item.source
+        sentences = re.split(r"(?<=[。！？])", " ".join(item.summary.split()))
+        text = next((v.strip() for v in (takeaway, *sentences, item.reason)
+                     if v and v.strip() and len(v) <= 120), "")
+        stamp = item.published_at
+        if stamp and stamp.tzinfo is None:
+            stamp = stamp.replace(tzinfo=timezone.utc)
+        date = stamp.astimezone(beijing).strftime("%m/%d") if stamp else "发布日期未知"
+        source = item.source if title != item.source else ""
+        line = f"\n\n{count + 1:02}  {title}\n"
+        if text:
+            line += " ".join(text.split()) + "\n"
+        line += f"{date}  {source}\n{item.url}"
         if len(message + line + footer) <= 1800:
             message += line
+            count += 1
+            if count == 3:
+                break
+    if not count:
+        message += f"\n\n{briefing.title}"
     task.notification_message = plain_message(message + footer)
     task.notification_status = "pending" if settings.weixin_push_enabled else "not_configured"
     task.notification_error = None if settings.weixin_push_enabled else DELIVERY_ERRORS["not_configured"]

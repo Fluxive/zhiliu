@@ -27,6 +27,8 @@ zhiliu_begin_task和zhiliu_publish；不要创建、修改或启动长期监测�
     "kind": "news|paper|job",
     "title": "标题",
     "summary": "中文摘要",
+    "wechatHeadline": "中文短标题，点明具体变化，限24字",
+    "wechatTakeaway": "用一句完整中文说明关键结果和意义，注明测试条件或证据局限，限80字",
     "url": "原始链接",
     "source": "来源",
     "publishedAt": "ISO 8601时间或null",
@@ -89,6 +91,8 @@ class HermesInvalidOutput(HermesError):
 
 
 class HermesItem(ApiModel):
+    wechat_headline: str | None = None
+    wechat_takeaway: str | None = None
     kind: IntelligenceKind
     title: str
     summary: str

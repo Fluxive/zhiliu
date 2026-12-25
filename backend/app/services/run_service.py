@@ -94,12 +94,14 @@ class RunService:
             resolved_items: list[tuple[IntelligenceItem, bool]] = []
             change_events: list[ItemChange] = []
             seen_item_ids: set[int] = set()
+            short_copy = {}
             for item in result.items:
                 fingerprint = item_fingerprint(item.title, item.url)
                 existing = self.db.scalar(
                     select(IntelligenceItem).where(IntelligenceItem.fingerprint == fingerprint)
                 )
                 normalized_url = normalize_url(item.url)
+                short_copy[normalized_url] = (getattr(item, "wechat_headline", None), getattr(item, "wechat_takeaway", None))
                 if existing is None:
                     existing = self.db.scalar(select(IntelligenceItem).where(IntelligenceItem.url == normalized_url, IntelligenceItem.merged_into_id.is_(None)).order_by(IntelligenceItem.id.desc()))
                 if existing is not None:
@@ -188,7 +190,7 @@ class RunService:
                 f"新增{inserted}条情报，更新{sum(event.change_type == 'important_update' for event in change_events)}条，复用{sum(event.change_type == 'duplicate_message' for event in change_events)}条，"
                 f"生成报告《{briefing.title}》"
             )
-            prepare_notification(task, briefing, [item for item, _ in resolved_items], self.settings)
+            prepare_notification(task, briefing, [item for item, _ in resolved_items], self.settings, short_copy)
         except (HermesUnavailable, HermesTimeout) as exc:
             self.db.rollback()
             task = self.db.get(TaskRun, task_id)

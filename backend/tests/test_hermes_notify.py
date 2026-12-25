@@ -8,6 +8,20 @@ from app.models import Subscription, TaskRun
 from app.services.hermes_notify import acknowledge_notification, claim_notification, prepare_notification
 
 
+def test_short_digest_keeps_each_conclusion_with_its_source():
+    from app.models import Briefing, IntelligenceItem
+    task = TaskRun(subscription=Subscription(name="前沿研究", notify_wechat=True))
+    report = Briefing(id=707, title="日报", content="统计范围" * 500)
+    items = [IntelligenceItem(title="Long title" * 20, summary="完整一句。其他细节。",
+                              source="arXiv", url=f"https://example.org/{i}") for i in range(4)]
+    prepare_notification(task, report, items, Settings(app_env="test", public_base_url="https://example.org"),
+                         {items[0].url: ("推理加速", "测试结果仅适用于单卡。")})
+    msg = task.notification_message
+    assert "推理加速\n测试结果仅适用于单卡。\n发布日期未知  arXiv\nhttps://example.org/0" in msg
+    assert "统计范围" not in msg and "Long title" not in msg
+    assert "/3" not in msg and msg.endswith("/reports/707")
+
+
 def test_notification_outbox_claim_and_acknowledge() -> None:
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     Base.metadata.create_all(engine)
