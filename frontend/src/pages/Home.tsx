@@ -60,13 +60,27 @@ export function Home() {
       setCopyState("error");
     }
   }
-  const metrics = [
-    { label: "待阅读", value: data.unreadCount, icon: Radio, tone: "green", href: "/feed?state=unread" },
-    { label: "已收藏", value: data.savedCount, icon: Bookmark, tone: "blue", href: "/feed?state=saved" },
-    { label: "运行订阅", value: data.activeSubscriptions, icon: Activity, tone: "amber", href: "/settings" },
-    { label: "异常任务", value: data.failedRuns, icon: TriangleAlert, tone: "coral", href: "/tasks?status=failed" },
-  ];
   return (
+    <div className="research-home">
+      <section className="research-intro">
+        <p className="eyebrow">今日研究 · {new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", weekday: "long" }).format(new Date())}</p>
+        <h2>今天，研究界发生了什么？</h2>
+        <p>知流从你关注的主题中筛出值得花时间读的变化。</p>
+      </section>
+      {data.failedRuns > 0 && <Link className="research-alert" href="/tasks?status=failed">有 {data.failedRuns} 个任务需要检查</Link>}
+      <div className="research-grid">
+        <section className="research-main-column">
+          <div className="research-section-head"><h3>重点发现</h3><Link href="/feed">进入阅读</Link></div>
+          {data.topItems.length > 0 ? <div className="research-lead-list">{data.topItems.slice(0, 4).map((item, index) => <article className={index === 0 ? "research-lead featured" : "research-lead"} key={item.id}><ItemCard item={item} detailHref={`/items/${item.id}?from=${encodeURIComponent("/")}`} compact /></article>)}</div> : <div className="research-empty">今天还没有重点发现。配置研究主题后，知流会在这里整理新进展。</div>}
+        </section>
+        <aside className="research-side-column">
+          <section className="research-brief-panel"><div className="research-section-head"><h3>最新简报</h3><Link href="/reports">全部</Link></div>{data.latestBriefing ? <BriefingCard briefing={data.latestBriefing} detailHref={`/reports/${data.latestBriefing.id}?from=${encodeURIComponent("/")}`} /> : <div className="research-empty">简报会在完成整理后出现在这里。</div>}</section>
+          <section className="research-start-panel"><span>想看什么？</span><p>直接告诉 Hermes 你的研究方向，它会记住并持续整理。</p><Link href="/settings">管理研究主题 →</Link></section>
+        </aside>
+      </div>
+    </div>
+  );
+/*
     <div className="stack-xl home-stack">
       <section className="metric-grid" aria-label="情报概览">
         {metrics.map(({ label, value, icon: Icon, tone, href }) => <Link className={`metric ${tone}`} href={href} key={label}><Icon size={19} /><div><strong>{value}</strong><span>{label}</span></div></Link>)}
@@ -121,6 +135,7 @@ export function Home() {
         </div>
       </div>}
       <DailyAttention />
-    </div>
+    </div> */
   );
 }
+
