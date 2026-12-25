@@ -73,7 +73,7 @@ function summarySections(value: string) {
   const markers = ["影响范围", "适用场景", "风险与限制"].map((label) => ({ label, at: text.indexOf(`${label}：`) })).filter((part) => part.at >= 0).sort((a, b) => a.at - b.at);
   if (!markers.length) return [{ label: "摘要", text }];
   const result: { label: string; text: string }[] = [];
-  const intro = text.slice(0, markers[0].at).replace(/^【[^】]*】\s*/, "").trim();
+  const intro = text.slice(0, markers[0].at).replace(/^【[^】]*】\s*/, "").replace(/^已核验事实（[^）]*）\s*/, "").trim();
   if (intro) result.push({ label: "核心信息", text: intro });
   markers.forEach((part, index) => {
     const start = part.at + part.label.length + 1;
