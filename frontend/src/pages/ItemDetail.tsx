@@ -68,6 +68,21 @@ function publicationSummary(value: string) {
   return firstSentence.length > 96 ? `${firstSentence.slice(0, 96)}…` : firstSentence;
 }
 
+function summarySections(value: string) {
+  const text = value.replace(/\s+/g, " ").trim();
+  const markers = ["影响范围", "适用场景", "风险与限制"].map((label) => ({ label, at: text.indexOf(`${label}：`) })).filter((part) => part.at >= 0).sort((a, b) => a.at - b.at);
+  if (!markers.length) return [{ label: "摘要", text }];
+  const result: { label: string; text: string }[] = [];
+  const intro = text.slice(0, markers[0].at).replace(/^[【】]/g, "").trim();
+  if (intro) result.push({ label: "核心信息", text: intro });
+  markers.forEach((part, index) => {
+    const start = part.at + part.label.length + 1;
+    const end = markers[index + 1]?.at ?? text.length;
+    result.push({ label: part.label, text: text.slice(start, end).replace(/[；。]$/, "").trim() });
+  });
+  return result;
+}
+
 function revisionChanges(revision: ItemRevision) {
   if (revision.action === "invalidated") return "该情报已从正常列表移除";
   if (revision.action === "restored") return "该情报已恢复到正常列表";
@@ -241,7 +256,9 @@ export function ItemDetail() {
           <span>{Math.round((item.personalizedScore ?? item.importance) * 100)}分</span>
         </div>
         <h2>{item.title}</h2>
-        <p className="detail-summary">{item.summary || "暂无摘要"}</p>
+        <div className="detail-summary" aria-label="情报摘要">
+          {summarySections(item.summary || "暂无摘要").map((section) => <section className="summary-section" key={section.label}><h3>{section.label}</h3><p>{section.text}</p></section>)}
+        </div>
         <section className="detail-reason" aria-labelledby="reason-heading">
           <h3 id="reason-heading">值得关注</h3>
           <p>{item.reason || "暂无补充判断"}</p>

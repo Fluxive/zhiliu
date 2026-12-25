@@ -503,8 +503,12 @@ button:disabled { cursor: wait; }
 .detail-meta { gap: 9px; font-size: 13px; }
 .detail-meta > span:not(.kind-tag):not(.invalid-tag):not(.stale-tag):not(.source-failed-tag)::before { content: "·"; margin-right: 9px; color: #a3b0ad; }
 .detail-meta .detail-source { color: var(--ink-soft); font-weight: 700; }
-.detail-copy h2 { max-width: 900px; margin: 19px 0 17px; font-size: clamp(30px, 4.1vw, 46px); line-height: 1.2; letter-spacing: -.035em; }
-.detail-summary { max-width: 78ch; color: #34453f; font-size: 18px; line-height: 1.9; }
+.detail-copy h2 { max-width: 900px; margin: 19px 0 22px; font-size: clamp(28px, 3.5vw, 40px); line-height: 1.25; letter-spacing: -.03em; }
+.detail-summary { max-width: 900px; display: grid; gap: 14px; color: #34453f; }
+.summary-section { padding: 15px 18px; border: 1px solid #e1e9e7; border-radius: 10px; background: #fbfdfc; }
+.summary-section:first-child { border-color: #d8ebe0; background: #f5fbf7; }
+.summary-section h3 { margin: 0 0 7px; color: var(--signal); font-size: 13px; letter-spacing: .04em; }
+.summary-section p { margin: 0; font-size: 16px; line-height: 1.78; white-space: pre-wrap; overflow-wrap: anywhere; }
 .detail-reason { max-width: 78ch; margin-top: 27px; padding: 20px 22px; border: 1px solid #dcebe2; border-radius: 12px; background: #f5fbf7; }
 .detail-reason h3 { color: var(--signal); font-size: 14px; letter-spacing: .04em; }
 .detail-reason p { color: #34453f; font-size: 15px; }
@@ -523,8 +527,9 @@ button:disabled { cursor: wait; }
 @media (max-width: 700px) {
   .detail-copy { padding: 27px 22px 25px; border-radius: 14px; }
   .detail-copy::before { border-radius: 14px 0 0 14px; }
-  .detail-copy h2 { font-size: 30px; line-height: 1.23; }
-  .detail-summary { font-size: 16px; line-height: 1.8; }
+  .detail-copy h2 { font-size: 29px; line-height: 1.25; }
+  .summary-section { padding: 14px; }
+  .summary-section p { font-size: 15px; line-height: 1.75; }
   .detail-reason { padding: 16px; }
   .lineage-section { padding: 19px 16px; }
   .publication-row { display: grid; gap: 8px; }
