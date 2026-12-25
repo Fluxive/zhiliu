@@ -1098,3 +1098,12 @@ body,.main-column {background:#fff;color:#172328}
 @keyframes marked {50% {transform:scale(1.24)}}
 }
 @media(pointer:coarse){.story button,.story-links a {min-height:44px}.story-meta button {width:44px}}
+.archive {max-width:900px;margin:auto}
+.archive>h2 {margin:6px 0 0;font-size:clamp(26px,3vw,34px)}
+.archive .briefing-list {grid-template-columns:minmax(0,1fr);gap:0}
+.archive .briefing-card {border:0;border-top:1px solid #dde6e3;border-radius:0}
+.archive .briefing-card-link {padding:22px 0}
+.archive .briefing-meta {font-size:13px;gap:13px}
+.archive .briefing-card h2 {font-size:clamp(18px,2vw,22px);line-height:1.5;margin:12px 0 6px}
+.archive .briefing-summary {line-height:1.8;font-size:15px;color:#526463}
+.archive .card-detail-cue {display:inline-flex;margin-top:10px;color:#007365;font-size:13px}

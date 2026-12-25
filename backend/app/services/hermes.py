@@ -9,6 +9,13 @@ from pydantic import Field, ValidationError
 
 from app.schemas import ApiModel, IntelligenceKind, SubscriptionDraft, SubscriptionDraftResponse
 
+REPORT_STYLE = r"""
+仅在 JSON 的 content 字符串内用 Markdown 排版，换行写成转义的 \n。不要重复报告标题。
+开头用一两句话概括最重要的变化，随后用「## 具体发现」形式的短标题分节（用真实主题替换具体发现）。
+每节用短段落或分行的无序列表说明结果、影响和局限。用 **粗体** 标出少量关键结论。
+仅当指标和测试条件可比时才使用表格。保留来源、原始日期与证据边界，不要写检索过程或凑数说明。
+""".strip()
+
 OUTPUT_INSTRUCTIONS = """
 这是知流后台的定时订阅执行。你只负责检索、核验和生成结果；可以使用只读的网页搜索和浏览工具获取资料。
 禁止调用或尝试调用任何zhiliu_* MCP工具，包括zhiliu_create_monitor、
@@ -38,7 +45,7 @@ zhiliu_begin_task和zhiliu_publish；不要创建、修改或启动长期监测�
   }]
 }
 importance必须介于0和1之间，链接必须指向原始来源。
-""".strip()
+""".strip() + "\n" + REPORT_STYLE
 
 REPORT_OUTPUT_INSTRUCTIONS = """
 这是知流后台的报告生成。你只负责根据输入资料写报告，禁止调用任何工具，
@@ -50,7 +57,7 @@ REPORT_OUTPUT_INSTRUCTIONS = """
   "content": "带来源编号的完整中文报告正文"
 }
 正文中的事实必须使用输入资料对应的编号引用，例如[1]或[1][2]。不得捏造编号，不得引用输入之外的来源。
-""".strip()
+""".strip() + "\n" + REPORT_STYLE
 
 SUBSCRIPTION_DRAFT_INSTRUCTIONS = """
 你是知流订阅配置助手。本轮只生成配置草稿，不执行监测，不创建订阅，不发布内容，

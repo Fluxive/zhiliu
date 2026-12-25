@@ -72,7 +72,7 @@ export function Reports() {
     setView({ kind: "", period: "", q: "", page: 1 });
   }
 
-  return <section className="stack-lg">
+  return <section className="stack-lg archive"><h2>历史简报</h2>
     <div className="report-tools">
       <label className="feed-search"><Search size={18} /><input type="search" aria-label="搜索报告" placeholder="搜索报告" maxLength={200} value={searchDraft} onChange={(event) => setSearchDraft(event.target.value)} />{searchDraft && <button aria-label="清除报告搜索" onClick={() => setSearchDraft("")}><X size={17} /></button>}</label>
       <select aria-label="报告时间" value={period} onChange={(event) => setView({ period: event.target.value, page: 1 })}><option value="">不限</option><option value="7">近7天</option><option value="30">近30天</option></select>

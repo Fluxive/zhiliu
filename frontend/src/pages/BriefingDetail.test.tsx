@@ -222,3 +222,26 @@ it("引用不完整时可以展开查看具体来源", async () => {
   await userEvent.click(warning);
   expect(screen.getByText("来源[2]未在正文中引用")).toBeVisible();
 });
+
+it("旧简报按原有主线分节，正文和多位数字保留", async () => {
+  get.mockResolvedValue({...briefing, content:"统计范围：过去一周。\n\n本期主线有两条。一、推理效率：吞吐量提升 3.2 倍。二、评测结果：已复现[1]。"});
+  renderPage();
+  expect(await screen.findByRole("heading",{name:"推理效率"})).toBeVisible();
+  expect(screen.getByText("3.2 倍")).toHaveClass("measure");
+  expect(screen.getByRole("navigation",{name:"报告目录"})).toBeInTheDocument();
+  expect(screen.getByRole("link",{name:"查看来源1"})).toHaveAttribute("href","#source-1");
+});
+
+it("渲染表格、重点、连续引用，禁止远程图片与脚本链接", async () => {
+  get.mockResolvedValue({...briefing, content:[
+    "## 速度", "**对比**[1][2]", "", "|指标|数字|","|---|---|","|时延|20 ms|","",
+    "示例 `[1]`", "", "![封面](https://example.com/pic.jpg) [链接](javascript:alert(1))"
+  ].join("\n")});
+  renderPage();
+  expect(await screen.findByRole("table")).toHaveTextContent("20 ms");
+  expect(screen.getByText("对比").tagName).toBe("STRONG");
+  expect(screen.getAllByRole("link",{name:"查看来源1"})).toHaveLength(1);
+  expect(screen.queryByRole("link",{name:"查看来源2"})).toBeNull();
+  expect(screen.queryByRole("img",{name:"封面"})).toBeNull();
+  expect(screen.queryByRole("link",{name:"链接"})).toBeNull();
+});

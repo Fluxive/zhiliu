@@ -1,3 +1,4 @@
+import { generatedAt, reportPreview } from "../reportFormat";
 import { Link } from "wouter";
 
 import type { Briefing } from "../types";
@@ -11,19 +12,19 @@ export function BriefingCard({
   briefing: Briefing;
   detailHref?: string;
 }) {
-  const summary = briefing.content.replace(/\s+/g, " ").trim() || "暂无摘要";
+  const summary = reportPreview(briefing.content) || "暂无摘要";
 
   return (
     <article className="briefing-card">
       <Link className="briefing-card-link" href={detailHref}>
         <div className="briefing-meta">
           <span className={`kind-tag ${briefing.kind}`}>{kindLabels[briefing.kind]}</span>
-          <time dateTime={briefing.createdAt}>{new Date(briefing.createdAt).toLocaleDateString("zh-CN")}</time>
+          <time dateTime={briefing.createdAt}>{generatedAt(briefing.createdAt, false)}</time>
           <span>引用{briefing.itemCount}条情报</span>
         </div>
         <h2>{briefing.title}</h2>
         <p className="briefing-summary">{summary}</p>
-        <span className="card-detail-cue">查看报告</span>
+        <span className="card-detail-cue">阅读全文 ↗</span>
       </Link>
     </article>
   );

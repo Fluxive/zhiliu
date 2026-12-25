@@ -1,3 +1,5 @@
+import { ReportBody } from "../components/ReportBody";
+import { formatReport, generatedAt, issueTitle, reportPreview } from "../reportFormat";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { AlertTriangle, ArrowLeft, CheckCircle2, Copy, Download, ExternalLink, GitBranch, RefreshCw, X } from "lucide-react";
 import { useRef, useState } from "react";
@@ -11,7 +13,7 @@ import { useModalDialog } from "../useModalDialog";
 const kindLabels = { news: "热点", paper: "论文", job: "招聘" };
 
 function reportSummary(content: string) {
-  const normalized = content.replace(/\s+/g, " ").trim();
+  const normalized = reportPreview(content);
   return normalized.length > 240 ? `${normalized.slice(0, 240)}…` : normalized;
 }
 
@@ -28,17 +30,6 @@ function markdownText(value: string) {
   return value.replace(/([\\\[\]])/g, "\\$1");
 }
 
-function reportContent(content: string, sourceCount: number) {
-  return content.split(/(\[\d+])/g).map((part, index) => {
-    const match = /^\[(\d+)]$/.exec(part);
-    if (!match) return part;
-    const citation = Number(match[1]);
-    return citation >= 1 && citation <= sourceCount
-      ? <a aria-label={`查看来源${citation}`} className="inline-citation" href={`#source-${citation}`} key={`${part}-${index}`}>{part}</a>
-      : part;
-  });
-}
-
 function reportMarkdown(report: BriefingDetailType) {
   const sources = report.sourceItems.length
     ? report.sourceItems.map((item, index) => {
@@ -50,7 +41,7 @@ function reportMarkdown(report: BriefingDetailType) {
           : `${index + 1}. ${title} — ${source}（${item.evidenceMessage}）`;
       }).join("\n")
     : "暂无可追溯来源";
-  return `# ${report.title}\n\n- 类型：${kindLabels[report.kind]}\n- 生成时间：${new Date(report.createdAt).toLocaleString("zh-CN")}\n- 来源情报：${report.sourceItems.length}条\n\n${report.content.trim()}\n\n## 来源情报\n\n${sources}\n`;
+  return `# ${report.title}\n\n- 类型：${kindLabels[report.kind]}\n- 生成时间：${generatedAt(report.createdAt)}\n- 来源情报：${report.sourceItems.length}条\n\n${formatReport(report.content).trim()}\n\n## 来源情报\n\n${sources}\n`;
 }
 
 function safeBackHref(value: string | null) {
@@ -115,6 +106,7 @@ export function BriefingDetail() {
   if (query.isError) return <div className="inline-error" role="alert">报告加载失败。<button onClick={() => query.refetch()}>重新加载</button></div>;
 
   const report = query.data;
+  const {series, headline} = issueTitle(report.title);
 
   async function copySummary() {
     try {
@@ -141,16 +133,16 @@ export function BriefingDetail() {
   }
 
   return (
-    <article className="detail-page">
+    <article className="detail-page report-reader">
       <Link className="detail-back" href={backHref}><ArrowLeft size={17} />返回报告列表</Link>
       <div className="detail-copy">
         <div className="detail-meta">
           <span className={`kind-tag ${report.kind}`}>{kindLabels[report.kind]}</span>
-          <time dateTime={report.createdAt}>{new Date(report.createdAt).toLocaleString("zh-CN")}</time>
-          <span>报告收录{report.itemCount}条情报</span>
+          <time dateTime={report.createdAt} title="生成时间（北京时间）">{generatedAt(report.createdAt)}</time>
+          <a href="#sources-heading">{report.itemCount} 条情报</a><span>约 {Math.max(1,Math.ceil(report.content.length / 420))} 分钟读完</span>
           {report.seriesId && <span>v{report.versionNumber ?? 1}</span>}
         </div>
-        <h2>{report.title}</h2>
+        <h2 aria-label={report.title}>{series && <span className="issue-series">{series}</span>}{headline}</h2>
         {(report.periodStart || report.periodEnd) && (
           <p className="report-period">覆盖时间：{report.periodStart ? new Date(report.periodStart).toLocaleDateString("zh-CN") : "未指定"}—{report.periodEnd ? new Date(report.periodEnd).toLocaleDateString("zh-CN") : "未指定"}</p>
         )}
@@ -158,7 +150,7 @@ export function BriefingDetail() {
         {actionNotice && <div className={`report-action-notice ${actionNotice.tone}`} role={actionNotice.tone === "error" ? "alert" : "status"}>{actionNotice.text}</div>}
         {report.citationStatus === "valid" && <div className="citation-state valid"><CheckCircle2 size={17} />引用编号完整且可追溯，不代表事实已外部核验</div>}
         {report.citationStatus === "warning" && <details className="citation-warning-details"><summary><AlertTriangle size={17} />有{report.citationWarnings?.length ?? 0}条来源未在正文中引用</summary><ul>{report.citationWarnings?.map((warning) => <li key={warning}>{warning}</li>)}</ul></details>}
-        <p className="report-body">{reportContent(report.content, report.sourceItems.length)}</p>
+        <ReportBody key={report.id} content={report.content} sources={report.sourceItems} />
       </div>
       <FeedbackPanel targetType="briefing" targetId={report.id} />
       {(report.versions?.length ?? 0) > 1 && <nav className="report-versions" aria-label="报告版本"><span>版本</span>{report.versions?.map((version) => version.id === report.id ? <strong key={version.id}>v{version.versionNumber ?? 1}</strong> : <Link key={version.id} href={`/reports/${version.id}`}>v{version.versionNumber ?? 1}</Link>)}</nav>}
