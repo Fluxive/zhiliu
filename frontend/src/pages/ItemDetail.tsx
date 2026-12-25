@@ -1,6 +1,6 @@
 import { itemQuery } from "../readingQueries";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Bookmark, Check, ChevronDown, CircleX, ExternalLink, FileText, GitBranch, History, Link2, Merge, Pencil, RefreshCw, SlidersHorizontal, Tag, Unlink, X } from "lucide-react";
+import { ArrowLeft, Bookmark, Check, ChevronDown, CircleX, ExternalLink, GitBranch, History, Link2, Merge, Pencil, RefreshCw, SlidersHorizontal, Tag, Unlink, X } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { Link, useParams, useSearchParams } from "wouter";
 
@@ -59,13 +59,6 @@ function safeExternalUrl(value: string) {
 
 function preferenceSource(value: string) {
   return value.split("·", 1)[0].trim() || value.trim();
-}
-
-function publicationSummary(value: string) {
-  const normalized = value.replace(/\s+/g, " ").trim();
-  if (!normalized) return "知流收录";
-  const firstSentence = normalized.split(/[。！？.!?]/, 1)[0]?.trim() || normalized;
-  return firstSentence.length > 96 ? `${firstSentence.slice(0, 96)}…` : firstSentence;
 }
 
 function summarySections(value: string) {
@@ -294,31 +287,6 @@ export function ItemDetail() {
           {notice?.text ?? errorText(updateTags.error ?? validity.error ?? rerun.error ?? avoidSource.error ?? sourceAvailability.error)}
         </div>
       )}
-
-      <section className="lineage-section" aria-labelledby="lineage-heading">
-        <div className="lineage-heading"><GitBranch size={19} /><h2 id="lineage-heading">写入记录</h2></div>
-        {item.traceAvailable ? (
-          <div className="publication-list">
-            {item.publications.map((publication, index) => (
-              <div className="publication-row" key={publication.id}>
-                <div className="publication-row-main">
-                  <strong>{publicationSummary(publication.requestSummary)}</strong>
-                  {publication.requestSummary.length > 96 && <details className="publication-request"><summary>查看原始请求</summary><p>{publication.requestSummary}</p></details>}
-                  <div className="lineage-meta">
-                    <span>{index === 0 && publication.wasInserted ? "首次写入" : "再次引用"}</span>
-                    <span>{publication.origin === "weixin-hermes" ? "微信Hermes" : "定时订阅"}</span>
-                    <time dateTime={publication.createdAt}>{new Date(publication.createdAt).toLocaleString("zh-CN")}</time>
-                  </div>
-                </div>
-                <div className="lineage-links">
-                  {publication.briefingId && publication.briefingTitle && <Link href={`/reports/${publication.briefingId}`}><FileText size={16} />{publication.briefingTitle}</Link>}
-                  <Link href={`/traces/${publication.id}?from=${encodeURIComponent(`/items/${item.id}`)}`}>查看完整链路</Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : <p className="trace-empty">历史数据，暂无完整追踪信息</p>}
-      </section>
 
       <section className="lineage-section" aria-labelledby="change-heading">
         <div className="lineage-heading"><GitBranch size={19} /><h2 id="change-heading">变化依据</h2></div>

@@ -108,14 +108,11 @@ it("可以把当前来源记为Hermes长期偏好", async () => {
   expect(await screen.findByText("已记住：以后减少来自Example的热点")).toBeVisible();
 });
 
-it("展示Hermes写入记录和完整链路入口", async () => {
+it("详情页不展示内部写入审计记录", async () => {
   renderPage();
-
-  expect(await screen.findByRole("heading", { name: "写入记录" })).toBeVisible();
-  expect(screen.getByText("整理Agent更新并放进知流")).toBeVisible();
-  expect(screen.getByText("首次写入")).toBeVisible();
-  expect(screen.getByRole("link", { name: "查看完整链路" })).toHaveAttribute("href", "/traces/7?from=%2Fitems%2F1");
-  expect(screen.getByRole("link", { name: "Agent更新报告" })).toHaveAttribute("href", "/reports/3");
+  await screen.findByText("完整摘要。");
+  expect(screen.queryByRole("heading", { name: "写入记录" })).not.toBeInTheDocument();
+  expect(screen.queryByText("首次写入")).not.toBeInTheDocument();
 });
 
 it("可以编辑标题摘要和分类", async () => {
@@ -213,11 +210,11 @@ it("订阅来源可以重新整理", async () => {
   expect(post).toHaveBeenCalledWith("/api/subscriptions/1/run");
 });
 
-it("历史情报明确显示暂无追踪", async () => {
+it("历史情报也不展示内部追踪区块", async () => {
   get.mockResolvedValue({ ...item, traceAvailable: false, publications: [] });
   renderPage();
-
-  expect(await screen.findByText("历史数据，暂无完整追踪信息")).toBeVisible();
+  await screen.findByText("完整摘要。");
+  expect(screen.queryByRole("heading", { name: "写入记录" })).not.toBeInTheDocument();
 });
 
 it("404时显示详情不存在", async () => {
