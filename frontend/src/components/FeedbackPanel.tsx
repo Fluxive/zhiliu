@@ -129,3 +129,23 @@ export function FeedbackPanel({ targetType, targetId }: { targetType: TargetType
     </details>
   </section>;
 }
+
+export function SimpleComment({ targetId }: { targetId: number }) {
+  const queryClient = useQueryClient();
+  const [note, setNote] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
+  const create = useMutation({
+    mutationFn: () => api.post<ContentFeedback>("/api/feedback", {
+      targetType: "item", targetId, feedbackType: "useful", note: note.trim(), applyLongTerm: false,
+      idempotencyKey: crypto.randomUUID(),
+    }),
+    onSuccess: () => { setNote(""); setNotice("评论已保存"); queryClient.invalidateQueries({ queryKey: ["feedback", "item", targetId] }); },
+  });
+  return <section className="simple-comment" aria-labelledby={`comment-heading-${targetId}`}>
+    <h2 id={`comment-heading-${targetId}`}>我的评论</h2>
+    <form onSubmit={(event) => { event.preventDefault(); if (note.trim()) create.mutate(); }}>
+      <textarea aria-label="写评论" rows={3} maxLength={1000} placeholder="记下你的判断、疑问或后续要关注的点" value={note} onChange={(event) => setNote(event.target.value)} />
+      <div><button className="primary-compact" disabled={!note.trim() || create.isPending}>{create.isPending ? "保存中" : "保存评论"}</button>{notice && <span role="status">{notice}</span>}</div>
+    </form>
+  </section>;
+}

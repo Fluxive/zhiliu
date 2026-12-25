@@ -6,7 +6,7 @@ import { Link, useParams, useSearchParams } from "wouter";
 
 import { api, ApiError } from "../api";
 import { EmptyState } from "../components/EmptyState";
-import { FeedbackPanel } from "../components/FeedbackPanel";
+import { SimpleComment } from "../components/FeedbackPanel";
 import type { ChangeType, HermesPreference, IntelligenceItem, IntelligenceItemDetail, IntelligenceKind, ItemChange, ItemRevision, MergeCandidate } from "../types";
 import { useModalDialog } from "../useModalDialog";
 
@@ -260,7 +260,7 @@ export function ItemDetail() {
         <div className="keyword-row">{item.topics?.map((topic) => <Link key={topic.id} href={`/topics/${topic.id}`}>{topic.name}</Link>)}{item.tags.map((tag) => <span className="item-tag" key={tag}>{tag}</span>)}</div>
       </div>
 
-      <FeedbackPanel targetType="item" targetId={item.id} />
+      <SimpleComment targetId={item.id} />
 
       <section className="maintenance-section" aria-labelledby="maintenance-heading">
         <div className="lineage-heading"><Pencil size={19} /><h2 id="maintenance-heading">内容维护</h2></div>
