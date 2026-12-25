@@ -57,13 +57,10 @@ it("显示完整情报并返回来源列表", async () => {
   expect(screen.getByText("更多维护").closest("details")).not.toHaveAttribute("open");
 });
 
-it("展示变化依据并允许解除精确关联", async () => {
-  patch.mockResolvedValue({ ...item.changes[0], relatedItemId: null, status: "unlinked" });
+it("详情页不展示内部变化依据", async () => {
   renderPage();
-  expect(await screen.findByRole("heading", { name: "变化依据" })).toBeVisible();
-  expect(screen.getByText("官方更新日志新增工具能力")).toBeVisible();
-  await userEvent.click(screen.getByRole("button", { name: "解除关联" }));
-  expect(patch).toHaveBeenCalledWith("/api/items/1/changes/21", { unlink: true });
+  await screen.findByText("完整摘要。");
+  expect(screen.queryByRole("heading", { name: "变化依据" })).not.toBeInTheDocument();
 });
 
 it("可以在详情收藏", async () => {
