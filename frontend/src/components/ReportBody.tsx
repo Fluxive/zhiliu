@@ -22,6 +22,17 @@ function annotate(sources: SourceItem[]) {
         if (/^h[1-6]$/.test(node.tagName)) {
           node.properties.id = "chapter-" + ++section;
           node.tagName = /h[12]/.test(node.tagName) ? "h3" : "h4";
+          // Keep a long editorial note readable in the body while keeping the
+          // table of contents focused on the actual section name.
+          if (node.children.length === 1 && node.children[0].type === "text") {
+            const match = /^(.*?)[（(](本期[^）)]{2,80})[）)]$/.exec(node.children[0].value.trim());
+            if (match) {
+              node.children = [
+                {type: "text", value: match[1].trim()},
+                {type: "element", tagName: "span", properties: {className: ["heading-note"]}, children: [{type: "text", value: `（${match[2]}）`}]},
+              ];
+            }
+          }
         }
       }
       if (node.type !== "text" || index == null || !parent || parent.type !== "element") return;
@@ -85,9 +96,9 @@ export function ReportBody({content, sources}: {content:string; sources:SourceIt
     {sections.length > 1 && <nav className="contents" aria-label="报告目录">
       <button aria-expanded={expanded} onClick={()=>toggle(!expanded)}>本期目录 · {sections.length} 节 <span>{expanded?"收起":"展开"}</span></button>
       <strong>本期目录</strong>
-      <div>{sections.map((h,index)=><a key={h.id} href={"#"+h.id}
+        <div>{sections.map((h,index)=><a key={h.id} href={"#"+h.id}
         aria-current={active===h.id?"location":undefined}
-        onClick={()=>toggle(false)}><span>{String(index+1).padStart(2,"0")}</span>{h.textContent}</a>)}
+        onClick={()=>toggle(false)}><span>{String(index+1).padStart(2,"0")}</span>{h.querySelector(".heading-note") ? h.firstChild?.textContent : h.textContent}</a>)}
         {sources.length>0 && <a href="#sources-heading" onClick={()=>toggle(false)}>参考来源 · {sources.length}</a>}
       </div>
     </nav>}

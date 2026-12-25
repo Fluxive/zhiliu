@@ -31,6 +31,10 @@ function markdownText(value: string) {
   return value.replace(/([\\\[\]])/g, "\\$1");
 }
 
+function withoutRepeatedPeriod(value: string) {
+  return value.replace(/\s*[（(]\d{1,2}月\d{1,2}日[—至-]\d{1,2}月\d{1,2}日[）)]\s*$/, "");
+}
+
 function reportMarkdown(report: BriefingDetailType) {
   const sources = report.sourceItems.length
     ? report.sourceItems.map((item, index) => {
@@ -105,6 +109,7 @@ export function BriefingDetail() {
 
   const report = query.data;
   const {series, headline} = issueTitle(report.title);
+  const displayHeadline = withoutRepeatedPeriod(headline);
 
   async function copySummary() {
     try {
@@ -140,9 +145,9 @@ export function BriefingDetail() {
           <a href="#sources-heading">{report.itemCount} 条情报</a><span>约 {Math.max(1,Math.ceil(report.content.length / 420))} 分钟读完</span>
           {report.seriesId && <span>v{report.versionNumber ?? 1}</span>}
         </div>
-        <h2 aria-label={report.title}>{series && <span className="issue-series">{series}</span>}{headline}</h2>
+        <h2 aria-label={report.title}>{series && <span className="issue-series">{series}</span>}{displayHeadline}</h2>
         {(report.periodStart || report.periodEnd) && (
-          <p className="report-period">覆盖时间：{report.periodStart ? new Date(report.periodStart).toLocaleDateString("zh-CN") : "未指定"}—{report.periodEnd ? new Date(report.periodEnd).toLocaleDateString("zh-CN") : "未指定"}</p>
+          <p className="report-period"><span>覆盖</span>{report.periodStart ? new Date(report.periodStart).toLocaleDateString("zh-CN") : "未指定"}—{report.periodEnd ? new Date(report.periodEnd).toLocaleDateString("zh-CN") : "未指定"}</p>
         )}
         <div className="report-actions"><button onClick={copySummary}><Copy size={17} />复制摘要</button><button aria-label="导出Markdown" onClick={downloadMarkdown}><Download size={17} /><span className="report-action-full">导出Markdown</span><span className="report-action-short">导出MD</span></button>{report.traceAvailable && <><Link className="report-add-sources" href={`/feed?report=${report.id}`}>补充来源</Link><button className="report-regenerate" onClick={(event) => openRegenerateDialog(event.currentTarget)}><RefreshCw size={17} />重新生成</button></>}</div>
         {actionNotice && <div className={`report-action-notice ${actionNotice.tone}`} role={actionNotice.tone === "error" ? "alert" : "status"}>{actionNotice.text}</div>}
