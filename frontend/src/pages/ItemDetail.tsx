@@ -246,7 +246,6 @@ export function ItemDetail() {
           {item.sourceUnavailable && <span className="source-failed-tag">原文失效</span>}
           <span className="detail-source">{sourceLabel}</span>
           <time dateTime={date}>{new Date(date).toLocaleString("zh-CN")}</time>
-          <span>{Math.round((item.personalizedScore ?? item.importance) * 100)}分</span>
         </div>
         <h2>{item.title}</h2>
         <div className="detail-summary" aria-label="情报摘要">

@@ -498,7 +498,7 @@ button:disabled { cursor: wait; }
 .lineage-links a, .source-title, .source-external { color: var(--signal); font-weight: 750; text-decoration: none; }
 .lineage-links a { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
 .detail-page { max-width: 1080px; gap: 20px; }
-.detail-page > .maintenance-section, .detail-page > .lineage-section, .detail-page > .detail-actions { display: none; }
+.detail-page > .maintenance-section, .detail-page > .lineage-section { display: none; }
 .simple-comment, .reader-tools { padding: 20px 24px; border: 1px solid #dce5e8; border-radius: 14px; background: var(--paper); box-shadow: 0 5px 22px rgba(25, 58, 54, .035); }
 .simple-comment h2, .reader-tools h2 { margin: 0 0 14px; font-size: 17px; }
 .simple-comment textarea { width: 100%; resize: vertical; padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; line-height: 1.6; }
