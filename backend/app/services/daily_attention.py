@@ -115,7 +115,7 @@ def build_snapshot(db: Session, *, day: date | None = None) -> DailyAttentionSna
     candidate_ids = list(reasons)
     items = list(db.scalars(
         select(IntelligenceItem).where(IntelligenceItem.id.in_(candidate_ids)).order_by(
-            effective_score.desc(), IntelligenceItem.created_at.desc(), IntelligenceItem.id.desc()
+            effective_score.desc(), event_at.desc(), IntelligenceItem.id.desc()
         ).limit(20)
     ).all()) if candidate_ids else []
     selected_ids = {item.id for item in items}
@@ -180,3 +180,4 @@ def _consecutive_failure_count(db: Session) -> int:
     for subscription_id, status in rows:
         grouped[subscription_id].append(status)
     return sum(len(statuses) >= 2 and statuses[0] == statuses[1] == "failed" for statuses in grouped.values())
+

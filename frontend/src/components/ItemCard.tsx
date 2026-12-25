@@ -57,7 +57,7 @@ export function ItemCard({
           {item.sourceUnavailable && <span className="source-failed-tag">原文失效</span>}
           {item.latestChangeType && item.latestChangeType !== "duplicate_message" && <span className={`change-marker ${item.latestChangeType}`}>{changeLabels[item.latestChangeType]}</span>}
           <span>{sourceLabel}</span>
-          <time dateTime={date}>{new Intl.DateTimeFormat("zh-CN", { month: "numeric", day: "numeric" }).format(new Date(date))}</time>
+          <time dateTime={date} title={new Intl.DateTimeFormat("zh-CN", { dateStyle: "full", timeStyle: "short" }).format(new Date(date))}>{new Intl.DateTimeFormat("zh-CN", { month: "numeric", day: "numeric", year: "numeric" }).format(new Date(date))}</time>
           {item.isRead && <span className="read-state">已读</span>}
           <span className="importance" aria-label={`${priority}，重要性${importance}分`}>{priority}</span>
         </div>
@@ -82,3 +82,4 @@ export function ItemCard({
     </article>
   );
 }
+
