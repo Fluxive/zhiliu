@@ -1,3 +1,4 @@
+import asyncio
 from datetime import datetime, timedelta, timezone
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -115,11 +116,13 @@ async def process_queued_tasks() -> None:
             )
 
         settings = get_settings()
-        for task_id in task_ids:
+        async def run_one(task_id: int) -> None:
+            # Each task owns its session. The bounded gather keeps one slow Hermes
+            # run from blocking every other subscription while preserving SQLite safety.
             with SessionLocal() as db:
                 task = db.get(TaskRun, task_id)
                 if task is None or task.status != "queued":
-                    continue
+                    return
                 claimed = db.execute(
                     update(TaskRun)
                     .where(TaskRun.id == task_id, TaskRun.status == "queued")
@@ -131,7 +134,7 @@ async def process_queued_tasks() -> None:
                     db.rollback()
                     raise
                 if claimed.rowcount != 1:
-                    continue
+                    return
                 db.refresh(task)
                 try:
                     client = HermesIntegrationService(db, settings).resolve_client(task.subscription, DemoHermesClient)
@@ -147,11 +150,13 @@ async def process_queued_tasks() -> None:
                     except Exception:
                         db.rollback()
                         raise
-                    continue
+                    return
                 if task.origin == "web-report":
                     await ReportService(db, client).execute_task(task.id)
                 else:
                     await RunService(db, client, settings=settings).execute_task(task.id)
+
+        await asyncio.gather(*(run_one(task_id) for task_id in task_ids))
     except Exception:
         _last_queue_poll_failed = True
         raise

@@ -2,7 +2,7 @@ import hashlib
 import inspect
 import json
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit, urlunsplit
 
 from sqlalchemy import select
@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Briefing, HermesPublication, IntelligenceItem, ItemChange, PublicationItem, TaskRun
 from app.services.change_detection import ChangeInput, apply_snapshot, content_snapshot, incoming_snapshot, meaningful_change, record_automatic_revision, record_change
-from app.services.hermes import HermesClient, HermesTimeout, HermesUnavailable
+from app.services.hermes import HermesClient, HermesInvalidOutput, HermesTimeout, HermesUnavailable
 from app.core.config import Settings, get_settings
 from app.services.hermes_notify import prepare_notification
 from app.services.trendradar import with_sources
@@ -96,6 +96,15 @@ class RunService:
             seen_item_ids: set[int] = set()
             short_copy = {}
             for item in result.items:
+                # A model may invent a publication date or return a future date
+                # when the source did not expose one. Such dates must not define
+                # the report window or appear as confirmed chronology.
+                if item.published_at is not None:
+                    published_at = item.published_at
+                    if published_at.tzinfo is None:
+                        published_at = published_at.replace(tzinfo=timezone.utc)
+                    if published_at > datetime.now(timezone.utc) + timedelta(days=1):
+                        item.published_at = None
                 fingerprint = item_fingerprint(item.title, item.url)
                 existing = self.db.scalar(
                     select(IntelligenceItem).where(IntelligenceItem.fingerprint == fingerprint)
@@ -139,14 +148,17 @@ class RunService:
                 resolved_items.append((record, True))
                 seen_item_ids.add(record.id)
 
+            published_dates = [item.published_at for item, _ in resolved_items if item.published_at]
             briefing = Briefing(
                 subscription_id=task.subscription_id,
                 title=result.briefing.title,
                 kind=result.briefing.kind,
                 content=result.briefing.content,
                 item_count=len(resolved_items),
-                period_start=result.briefing.period_start,
-                period_end=result.briefing.period_end,
+                # Never trust a model-generated coverage window. Derive it from
+                # the timestamps attached to the persisted source items.
+                period_start=min(published_dates) if published_dates else None,
+                period_end=max(published_dates) if published_dates else None,
             )
             self.db.add(briefing)
             self.db.flush()
@@ -191,7 +203,7 @@ class RunService:
                 f"生成报告《{briefing.title}》"
             )
             prepare_notification(task, briefing, [item for item, _ in resolved_items], self.settings, short_copy)
-        except (HermesUnavailable, HermesTimeout) as exc:
+        except (HermesUnavailable, HermesTimeout, HermesInvalidOutput) as exc:
             self.db.rollback()
             task = self.db.get(TaskRun, task_id)
             if task is None:

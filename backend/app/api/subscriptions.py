@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 from croniter import croniter
 from fastapi import APIRouter, Depends, HTTPException, Response, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
@@ -20,6 +20,17 @@ from app.services.preferences import PreferenceService
 from app.services.scheduler import refresh_subscription_job
 
 router = APIRouter(prefix="/api/subscriptions", tags=["subscriptions"])
+
+
+def _duplicate_subscription(db: Session, payload: SubscriptionPayload, exclude_id: int | None = None) -> bool:
+    query = select(Subscription.id).where(
+        func.lower(func.trim(Subscription.name)) == payload.name.strip().lower(),
+        Subscription.kind == payload.kind,
+        Subscription.schedule == payload.schedule,
+    )
+    if exclude_id is not None:
+        query = query.where(Subscription.id != exclude_id)
+    return db.scalar(query.limit(1)) is not None
 
 
 def serialize_subscription(record: Subscription) -> SubscriptionResponse:
@@ -53,6 +64,8 @@ def create_subscription(
     payload: SubscriptionPayload,
     db: Session = Depends(get_db),
 ) -> SubscriptionResponse:
+    if _duplicate_subscription(db, payload):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="已有相同名称、类型和频率的订阅")
     record = Subscription(
         name=payload.name,
         kind=payload.kind,
@@ -128,6 +141,8 @@ def update_subscription(
     db: Session = Depends(get_db),
 ) -> SubscriptionResponse:
     record = get_subscription_or_404(db, subscription_id)
+    if _duplicate_subscription(db, payload, subscription_id):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="已有相同名称、类型和频率的订阅")
     record.name = payload.name
     record.kind = payload.kind
     record.keywords_json = json.dumps(payload.keywords, ensure_ascii=False)
