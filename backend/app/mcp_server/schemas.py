@@ -159,6 +159,40 @@ class PreferenceListReceipt(McpModel):
     preferences: list[PreferenceReceipt]
 
 
+class ResearchContextWatch(McpModel):
+    name: str
+    kind: IntelligenceKind
+    keywords: list[str]
+    prompt: str
+
+
+class ResearchContextSignal(McpModel):
+    item_id: int
+    kind: IntelligenceKind
+    title: str
+    summary: str
+    source: str
+    source_url: str
+    importance: float
+    created_at: datetime
+
+
+class ResearchContextBriefing(McpModel):
+    briefing_id: int
+    kind: IntelligenceKind
+    title: str
+    summary: str
+    created_at: datetime
+
+
+class ResearchContextReceipt(McpModel):
+    as_of: datetime
+    preferences: list[PreferenceReceipt]
+    watches: list[ResearchContextWatch]
+    recent_signals: list[ResearchContextSignal]
+    recent_briefings: list[ResearchContextBriefing]
+    instruction: str
+
 class PreferenceRemoveReceipt(McpModel):
     preference_id: int
     removed: bool
@@ -269,3 +303,4 @@ class MonitorPayload(McpModel):
 class MonitorReceipt(McpModel):
     subscription_id: int
     created: bool
+

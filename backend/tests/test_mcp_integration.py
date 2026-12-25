@@ -63,7 +63,7 @@ async def test_official_client_discovers_and_calls_zhiliu_tools(
                         "zhiliu_set_monitor",
                         "zhiliu_search",
                         "zhiliu_prepare_daily_attention",
-                        "zhiliu_get_preferences",
+                        "zhiliu_get_preferences",`r`n                        "zhiliu_get_research_context",
                         "zhiliu_save_preference",
                         "zhiliu_remove_preference",
                         "zhiliu_update_item",
@@ -189,3 +189,4 @@ async def test_official_client_discovers_and_calls_zhiliu_tools(
         select(Subscription).where(Subscription.name == "微信整理·情报")
     )
     assert category is not None
+

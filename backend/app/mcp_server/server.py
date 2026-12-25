@@ -1,10 +1,12 @@
 from collections.abc import Callable
+from datetime import datetime, timedelta, timezone
+import json
 from contextlib import AbstractContextManager
 
 from mcp.server.fastmcp import FastMCP
 from sqlalchemy.orm import Session
 from sqlalchemy import select
-from app.models import Subscription
+from app.models import Subscription, IntelligenceItem, Briefing, HermesPreference
 from app.mcp_server.service import AUTO_SUBSCRIPTION_IDS
 
 from app.db import SessionLocal
@@ -19,6 +21,7 @@ from app.mcp_server.schemas import (
     PublishPayload,
     PublishReceipt,
     PreferenceListReceipt,
+    ResearchContextReceipt, ResearchContextWatch, ResearchContextSignal, ResearchContextBriefing,
     PreferenceEffect,
     PreferenceKind,
     PreferencePayload,
@@ -278,6 +281,30 @@ def build_mcp_server(
                 ]
             )
 
+    @server.tool(name="zhiliu_get_research_context")
+    def zhiliu_get_research_context(kind: IntelligenceKind | None = None, days: int = 7, limit: int = 20) -> ResearchContextReceipt:
+        """读取研究偏好、长期关注主题和近期高价值情报。"""
+        days = max(1, min(days, 30)); limit = max(1, min(limit, 50))
+        since = datetime.now(timezone.utc) - timedelta(days=days)
+        with session_factory() as db:
+            pq = select(HermesPreference).where(HermesPreference.active.is_(True)).order_by(HermesPreference.updated_at.desc())
+            if kind: pq = pq.where(HermesPreference.kind.in_(["all", kind]))
+            prefs = db.scalars(pq.limit(50)).all()
+            wq = select(Subscription).where(Subscription.enabled.is_(True), Subscription.id.not_in(list(AUTO_SUBSCRIPTION_IDS.values()))).order_by(Subscription.updated_at.desc())
+            if kind: wq = wq.where(Subscription.kind == kind)
+            watches = db.scalars(wq.limit(30)).all()
+            iq = select(IntelligenceItem).where(IntelligenceItem.created_at >= since, IntelligenceItem.is_invalid.is_(False), IntelligenceItem.is_ignored.is_(False), IntelligenceItem.merged_into_id.is_(None)).order_by(IntelligenceItem.importance.desc(), IntelligenceItem.created_at.desc())
+            if kind: iq = iq.where(IntelligenceItem.kind == kind)
+            items = db.scalars(iq.limit(limit)).all()
+            bq = select(Briefing).where(Briefing.created_at >= since).order_by(Briefing.created_at.desc()).limit(5)
+            if kind: bq = bq.where(Briefing.kind == kind)
+            briefs = db.scalars(bq).all()
+            return ResearchContextReceipt(as_of=datetime.now(timezone.utc),
+                preferences=[PreferenceReceipt(preference_id=x.id, scope=x.scope, effect=x.effect, value=x.value, kind=x.kind, note=x.note, active=x.active, created=False) for x in prefs],
+                watches=[ResearchContextWatch(name=x.name, kind=x.kind, keywords=json.loads(x.keywords_json or "[]"), prompt=x.prompt) for x in watches],
+                recent_signals=[ResearchContextSignal(item_id=x.id, kind=x.kind, title=x.title, summary=x.summary, source=x.source, source_url=x.url, importance=x.personalized_score if x.personalized_score is not None else x.importance, created_at=x.created_at) for x in items],
+                recent_briefings=[ResearchContextBriefing(briefing_id=x.id, kind=x.kind, title=x.title, summary=x.content[:800], created_at=x.created_at) for x in briefs],
+                instruction="上下文用于理解研究方向和避免重复。回答最新问题仍需检索并引用新来源，不要把内部字段原样复述给用户。")
     @server.tool(name="zhiliu_save_preference")
     def zhiliu_save_preference(
         scope: PreferenceScope,
@@ -379,3 +406,4 @@ def build_mcp_asgi(
     server = build_mcp_server(session_factory, public_base_url=public_base_url)
     app = StaticBearerAuth(server.streamable_http_app(), token)
     return server, app
+

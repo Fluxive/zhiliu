@@ -13,8 +13,10 @@ mcp_servers:
         - zhiliu_search
         - zhiliu_prepare_daily_attention
         - zhiliu_get_preferences
+        - zhiliu_get_research_context
         - zhiliu_save_preference
         - zhiliu_remove_preference
         - zhiliu_update_item
         - zhiliu_list_monitors
         - zhiliu_set_monitor
+
