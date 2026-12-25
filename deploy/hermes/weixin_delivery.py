@@ -60,6 +60,8 @@ def deliver_one() -> bool:
     if job is None:
         return False
     status = send(job["message"])
+    if status == "session_not_ready":
+        LOG.warning("task=%s 微信会话未就绪，请给机器人发消息或重新配对后手动重试", job["taskId"])
     receipt = {"taskId": job["taskId"], "token": job["token"], "status": status}
     # Retry only the receipt if the backend restarts after a successful send.
     for attempt in range(3):

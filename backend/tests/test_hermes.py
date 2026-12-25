@@ -5,6 +5,24 @@ import httpx
 import pytest
 
 
+@pytest.mark.asyncio
+async def test_repair_once_without_new_sources():
+    from unittest.mock import AsyncMock
+    from app.services.hermes import HermesClient, HermesInvalidOutput
+    client = HermesClient(base_url="http://localhost", api_key="", timeout_seconds=5)
+    good = json.dumps(_result_payload())
+    wrapped = "结果如下\n```JSON\n" + good + "\n```\n完毕"
+    assert client._parse_result("run", wrapped).raw_output == wrapped
+    for source in ("https://arxiv.org/abs/2608.00001", "https://other.example"):
+        client._execute_raw = AsyncMock(side_effect=[("run", source), ("repair", good)])
+        if "arxiv" in source:
+            assert (await client.execute("test")).run_id == "run"
+        else:
+            with pytest.raises(HermesInvalidOutput):
+                await client.execute("test")
+        assert client._execute_raw.await_count == 2
+
+
 def _result_payload() -> dict:
     return {
         "briefing": {
