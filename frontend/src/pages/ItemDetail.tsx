@@ -61,6 +61,13 @@ function preferenceSource(value: string) {
   return value.split("·", 1)[0].trim() || value.trim();
 }
 
+function publicationSummary(value: string) {
+  const normalized = value.replace(/\s+/g, " ").trim();
+  if (!normalized) return "知流收录";
+  const firstSentence = normalized.split(/[。！？.!?]/, 1)[0]?.trim() || normalized;
+  return firstSentence.length > 96 ? `${firstSentence.slice(0, 96)}…` : firstSentence;
+}
+
 function revisionChanges(revision: ItemRevision) {
   if (revision.action === "invalidated") return "该情报已从正常列表移除";
   if (revision.action === "restored") return "该情报已恢复到正常列表";
@@ -229,7 +236,7 @@ export function ItemDetail() {
           {item.isInvalid && <span className="invalid-tag">无效</span>}
           {item.isStale && !item.isInvalid && !merged && <span className="stale-tag">可能过期</span>}
           {item.sourceUnavailable && <span className="source-failed-tag">原文失效</span>}
-          <span>{sourceLabel}</span>
+          <span className="detail-source">{sourceLabel}</span>
           <time dateTime={date}>{new Date(date).toLocaleString("zh-CN")}</time>
           <span>{Math.round((item.personalizedScore ?? item.importance) * 100)}分</span>
         </div>
@@ -278,7 +285,8 @@ export function ItemDetail() {
             {item.publications.map((publication, index) => (
               <div className="publication-row" key={publication.id}>
                 <div className="publication-row-main">
-                  <strong>{publication.requestSummary}</strong>
+                  <strong>{publicationSummary(publication.requestSummary)}</strong>
+                  {publication.requestSummary.length > 96 && <details className="publication-request"><summary>查看原始请求</summary><p>{publication.requestSummary}</p></details>}
                   <div className="lineage-meta">
                     <span>{index === 0 && publication.wasInserted ? "首次写入" : "再次引用"}</span>
                     <span>{publication.origin === "weixin-hermes" ? "微信Hermes" : "定时订阅"}</span>
