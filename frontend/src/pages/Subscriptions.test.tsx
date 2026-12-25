@@ -204,7 +204,7 @@ it("立即执行后宣布任务已提交", async () => {
   await userEvent.click(screen.getByRole("button", { name: "立即执行Agent论文周报" }));
 
   expect(await screen.findByText("Agent论文周报已加入任务队列")).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "查看任务进度" })).toHaveAttribute("href", "/tasks");
+  expect(screen.queryByRole("link", { name: "查看任务进度" })).toBeNull();
 });
 
 it("搜索筛选订阅并展示下次执行时间", async () => {

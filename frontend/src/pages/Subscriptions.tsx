@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Clock3, History, Lightbulb, MoreHorizontal, Play, Plus, Search, Sparkles, X } from "lucide-react";
+import { Check, Clock3, Lightbulb, MoreHorizontal, Play, Plus, Search, Sparkles, X } from "lucide-react";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "wouter";
 
@@ -135,7 +135,7 @@ export function Subscriptions() {
     mutationFn: (id: number) => api.post(`/api/subscriptions/${id}/run`),
     onSuccess: (_, id) => {
       const name = query.data?.find((record) => record.id === id)?.name ?? "订阅";
-      setNotice({ tone: "success", text: `${name}已加入任务队列`, action: { href: "/tasks", label: "查看任务进度" } });
+      setNotice({ tone: "success", text: `${name}已加入任务队列` });
       queryClient.invalidateQueries({ queryKey: ["runs"] });
     },
     onError: () => setNotice({ tone: "error", text: "任务未能提交，请稍后重试" }),
@@ -315,7 +315,6 @@ export function Subscriptions() {
           <Link href="/settings?view=data" className={view === "data" ? "active" : ""} aria-current={view === "data" ? "page" : undefined}>数据迁移</Link>
         </nav>
         <div className="settings-toolbar">
-          <Link className="secondary-link" href="/tasks"><History size={17} />任务收件箱</Link>
           {view === "subscriptions" && <button className="primary-compact" onClick={(event) => openNew(event.currentTarget)}><Plus size={17} />新建订阅</button>}
         </div>
       </div>
