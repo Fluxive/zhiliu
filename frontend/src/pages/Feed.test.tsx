@@ -88,7 +88,7 @@ it("从URL读取筛选并在修改时更新URL", async () => {
   );
 
   await screen.findByText("Agent框架发布新版本");
-  expect(get).toHaveBeenCalledWith("/api/items?state=saved&sort=importance&limit=20&offset=0&kind=paper");
+  expect(get).toHaveBeenCalledWith("/api/items?state=saved&sort=newest&limit=20&offset=0&kind=paper");
   expect(screen.getByRole("button", { name: "论文" })).toHaveClass("active");
   expect(screen.getByRole("checkbox", { name: "收藏" })).toBeChecked();
 
@@ -105,7 +105,7 @@ it("忽略非法URL筛选且不会注入额外查询参数", async () => {
   );
 
   await screen.findByText("Agent框架发布新版本");
-  expect(get).toHaveBeenCalledWith("/api/items?state=unread&sort=importance&limit=20&offset=0");
+  expect(get).toHaveBeenCalledWith("/api/items?state=unread&sort=newest&limit=20&offset=0");
   expect(screen.getByRole("button", { name: "全部" })).toHaveClass("active");
   expect(screen.getByRole("checkbox", { name: "未读" })).toBeChecked();
 });
@@ -119,7 +119,7 @@ it("可以查看无效情报", async () => {
   );
 
   await screen.findByText("Agent框架发布新版本");
-  expect(get).toHaveBeenCalledWith("/api/items?state=invalid&sort=importance&limit=20&offset=0");
+  expect(get).toHaveBeenCalledWith("/api/items?state=invalid&sort=newest&limit=20&offset=0");
   expect(screen.getByRole("checkbox", { name: "无效" })).toBeChecked();
 });
 
@@ -134,7 +134,7 @@ it("搜索防抖后写入URL并请求最终关键词", async () => {
   await userEvent.type(input, "Agent更新");
 
   await vi.waitFor(() => expect(get).toHaveBeenLastCalledWith(
-    "/api/items?state=unread&sort=importance&limit=20&offset=0&q=Agent%E6%9B%B4%E6%96%B0",
+    "/api/items?state=unread&sort=newest&limit=20&offset=0&q=Agent%E6%9B%B4%E6%96%B0",
   ));
   expect(window.location.search).toContain("q=Agent%E6%9B%B4%E6%96%B0");
 });
@@ -148,10 +148,10 @@ it("可以排序且保留现有筛选", async () => {
   );
 
   await screen.findByText("Agent框架发布新版本");
-  await userEvent.selectOptions(screen.getByRole("combobox", { name: "情报排序" }), "newest");
+  await userEvent.selectOptions(screen.getByRole("combobox", { name: "情报排序" }), "importance");
 
-  expect(window.location.search).toBe("?state=saved&kind=paper&sort=newest");
-  expect(get).toHaveBeenLastCalledWith("/api/items?state=saved&sort=newest&limit=20&offset=0&kind=paper");
+  expect(window.location.search).toBe("?state=saved&kind=paper&sort=importance");
+  expect(get).toHaveBeenLastCalledWith("/api/items?state=saved&sort=importance&limit=20&offset=0&kind=paper");
 });
 
 it("可以组合多个状态并筛选多个标签", async () => {
@@ -164,7 +164,7 @@ it("可以组合多个状态并筛选多个标签", async () => {
 
   await screen.findByText("Agent框架发布新版本");
   expect(get).toHaveBeenCalledWith(
-    "/api/items?state=unread&state=saved&tag=Agent&tag=%E9%87%8D%E7%82%B9&sort=importance&limit=20&offset=0",
+    "/api/items?state=unread&state=saved&tag=Agent&tag=%E9%87%8D%E7%82%B9&sort=newest&limit=20&offset=0",
   );
   expect(screen.getByRole("checkbox", { name: "未读" })).toBeChecked();
   expect(screen.getByRole("checkbox", { name: "收藏" })).toBeChecked();
@@ -204,7 +204,7 @@ it("可以筛选可能过期的情报", async () => {
   );
 
   await screen.findByText("Agent框架发布新版本");
-  expect(get).toHaveBeenCalledWith("/api/items?state=stale&sort=importance&limit=20&offset=0");
+  expect(get).toHaveBeenCalledWith("/api/items?state=stale&sort=newest&limit=20&offset=0");
   expect(screen.getByRole("checkbox", { name: "可能过期" })).toBeChecked();
 });
 
@@ -217,7 +217,7 @@ it("可以筛选低优先级情报", async () => {
   );
 
   await screen.findByText("Agent框架发布新版本");
-  expect(get).toHaveBeenCalledWith("/api/items?state=low&sort=importance&limit=20&offset=0");
+  expect(get).toHaveBeenCalledWith("/api/items?state=low&sort=newest&limit=20&offset=0");
   expect(screen.getByRole("checkbox", { name: "低优先级" })).toBeChecked();
 });
 
@@ -230,7 +230,7 @@ it("可以筛选原文失效情报", async () => {
   );
 
   await screen.findByText("Agent框架发布新版本");
-  expect(get).toHaveBeenCalledWith("/api/items?state=source-unavailable&sort=importance&limit=20&offset=0");
+  expect(get).toHaveBeenCalledWith("/api/items?state=source-unavailable&sort=newest&limit=20&offset=0");
   expect(screen.getByRole("checkbox", { name: "原文失效" })).toBeChecked();
 });
 
@@ -245,7 +245,7 @@ it("按时间范围筛选并保留在URL中", async () => {
   await userEvent.selectOptions(screen.getByRole("combobox", { name: "情报时间" }), "30");
 
   expect(window.location.search).toBe("?state=unread&days=30");
-  expect(get).toHaveBeenLastCalledWith("/api/items?state=unread&sort=importance&limit=20&offset=0&days=30");
+  expect(get).toHaveBeenLastCalledWith("/api/items?state=unread&sort=newest&limit=20&offset=0&days=30");
 });
 
 it("按精确来源筛选并保留在URL中", async () => {
@@ -265,7 +265,7 @@ it("按精确来源筛选并保留在URL中", async () => {
   await userEvent.selectOptions(screen.getByRole("combobox", { name: "情报来源" }), "Example");
 
   expect(window.location.search).toBe("?state=unread&source=Example");
-  expect(get).toHaveBeenCalledWith("/api/items?state=unread&sort=importance&limit=20&offset=0&source=Example");
+  expect(get).toHaveBeenCalledWith("/api/items?state=unread&sort=newest&limit=20&offset=0&source=Example");
 });
 
 it("选择当前页情报并批量收藏", async () => {
@@ -413,5 +413,6 @@ it("可以翻到下一页", async () => {
   await screen.findByText("45条情报");
   await userEvent.click(screen.getByRole("button", { name: "下一页" }));
   expect(window.location.search).toBe("?state=unread&page=2");
-  expect(get).toHaveBeenLastCalledWith("/api/items?state=unread&sort=importance&limit=20&offset=20");
+  expect(get).toHaveBeenLastCalledWith("/api/items?state=unread&sort=newest&limit=20&offset=20");
 });
+

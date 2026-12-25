@@ -19,7 +19,7 @@ const categories = [
 const sortOptions = [
   { value: "importance", label: "推荐" },
   { value: "newest", label: "发布时间" },
-  { value: "newest", label: "最新" },
+
   { value: "oldest", label: "最早" },
   { value: "title", label: "标题" },
 ];
@@ -94,7 +94,7 @@ export function Feed() {
     values.tags.forEach((value) => params.append("tag", value));
     if (values.kind) params.set("kind", values.kind);
     if (values.q) params.set("q", values.q);
-    if (values.sort !== "importance") params.set("sort", values.sort);
+    if (values.sort !== "newest") params.set("sort", values.sort);
     if (values.days) params.set("days", values.days);
     if (values.source) params.set("source", values.source);
     if (values.page > 1) params.set("page", String(values.page));
@@ -352,5 +352,6 @@ export function Feed() {
     </section>
   );
 }
+
 
 

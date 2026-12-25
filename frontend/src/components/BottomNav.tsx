@@ -1,12 +1,12 @@
-import { BookOpenText, CircleCheck, House, Inbox, ListFilter, Settings2 } from "lucide-react";
+import { BookOpenText, Tags, House, ListFilter, Settings2 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 const entries = [
-  { to: "/", label: "首页", icon: House, end: true },
-  { to: "/feed", label: "情报", icon: ListFilter },
-  { to: "/reports", label: "报告", icon: BookOpenText },
-  { to: "/tasks", label: "收件箱", icon: Inbox },
-  { to: "/quality", label: "质量", icon: CircleCheck },
+  { to: "/", label: "今日", icon: House, end: true },
+  { to: "/feed", label: "阅读", icon: ListFilter },
+  { to: "/reports", label: "简报", icon: BookOpenText },
+  { to: "/topics", label: "主题", icon: Tags },
+
   { to: "/settings", label: "设置", icon: Settings2 },
 ];
 
@@ -23,3 +23,4 @@ export function BottomNav() {
     </nav>
   );
 }
+
