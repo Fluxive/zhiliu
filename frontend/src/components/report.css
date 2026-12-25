@@ -132,7 +132,7 @@
   .report-reader .detail-copy > h2 { font-size: clamp(27px, 8vw, 36px); letter-spacing: -.035em; }
   .report-reader .report-text { font-size: 16px; line-height: 1.85; }
   .report-reader .report-actions { gap: 2px; }
-  .report-reader .report-actions :is(button,a) { padding: 0 7px; }
+  .report-reader .report-actions :is(button,a) { min-height: 44px; padding: 0 7px; }
   .report-reader .source-row { grid-template-columns: 1fr; gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
