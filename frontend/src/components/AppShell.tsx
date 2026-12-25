@@ -1,5 +1,5 @@
 import { ArrowLeft, BookOpenText, House, ListFilter, Radio, Search, Settings2, Tags } from "lucide-react";
-import { Component, lazy, Suspense, useEffect, useRef, type ReactNode } from "react";
+import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Link, Route, Switch, useLocation, useSearchParams } from "wouter";
 import { Home } from "../pages/Home";
 import { BottomNav } from "./BottomNav";
@@ -104,11 +104,26 @@ export function AppShell() {
   const hidesBottomNav = isDetailPage;
   const backHref = isDetailPage ? detailBack(pathname) : null;
   const previousTitle = useRef(title);
+  const homeScroll = useRef(0);
+  useLayoutEffect(() => {
+    if (pathname === "/") {
+      if (homeScroll.current) window.scrollTo(0, homeScroll.current);
+      const remember = () => { homeScroll.current = window.scrollY; };
+      window.addEventListener("scroll", remember, {passive:true});
+      window.addEventListener("pointerdown", remember);
+      return () => {
+        window.removeEventListener("scroll", remember);
+        window.removeEventListener("pointerdown", remember);
+      };
+    }
+    if (window.scrollY) window.scrollTo(0, 0);
+    if (!isDetailPage) homeScroll.current = 0;
+  }, [pathname, isDetailPage]);
 
   useEffect(() => {
     document.title = `${title} · 知流`;
     if (previousTitle.current !== title) {
-      window.requestAnimationFrame(() => document.getElementById("main-content")?.focus());
+      window.requestAnimationFrame(() => document.getElementById("main-content")?.focus({preventScroll:true}));
       previousTitle.current = title;
     }
   }, [title]);

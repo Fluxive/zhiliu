@@ -1071,3 +1071,30 @@ body,.main-column {background:#fff;color:#172328}
 .cover h3 {font-size:18px;margin:6px 0 12px}
 .columns {gap:0}
 }
+.story-meta,.story-links,.story button,.story-links a {display:flex;align-items:center;gap:5px}
+.story-meta {justify-content:space-between;margin:-6px 0}
+.story button,.story-links a {border:0;background:none;color:#566974;padding:0 6px;min-height:36px;font:inherit;font-size:13px;border-radius:9px;cursor:pointer}
+.story-meta button {width:36px;justify-content:center}
+.story button[aria-pressed=true],.story button:hover,.story-links a:hover {background:#eaf6f2;color:#006b5d}
+.story-links {margin:8px 0 -10px -6px;gap:12px}
+.story-links:empty {display:none}
+.story [aria-expanded=true] svg {transform:rotate(180deg)}
+.story h3 {margin:10px 0}
+.story:hover h3 {color:inherit}
+.story a:is(:hover,:focus-visible) h3 {color:#007565}
+.columns section {position:relative}
+.columns section[aria-busy=true] {opacity:.64}
+.columns section[aria-busy=true]:before {content:"";position:absolute;top:-2px;width:100%;height:2px;background:#078672}
+@media(hover:hover){
+.sidebar nav a:hover {background:#eff6f4;color:#006b5d}
+.cover:hover svg[viewBox="0 0 320 120"] {transform:scale(1.07)}
+.cover:hover span svg,.story-links a:hover svg {transform:translate(2px,-2px)}
+}
+@media(prefers-reduced-motion:no-preference){
+.story button,.story-links a,.story h3,.sidebar nav a,.columns section,.channels .MuiChip-root {transition:background-color .16s,color .16s,opacity .18s,transform .16s}
+.story svg,.cover svg {transition:transform .28s ease-out}
+.story button:active,.channels .MuiChip-root:active {transform:scale(.95)}
+.story-meta button[aria-pressed=true] svg {animation:marked .25s ease-out}
+@keyframes marked {50% {transform:scale(1.24)}}
+}
+@media(pointer:coarse){.story button,.story-links a {min-height:44px}.story-meta button {width:44px}}
