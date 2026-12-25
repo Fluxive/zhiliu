@@ -72,7 +72,7 @@ export function Home() {
     return () => window.cancelIdleCallback(idle);
   }, [list.isSuccess, brief]);
   return <div className="edition">
-    <div className="mast"><div><h2>研究速览</h2><p className="reading-hint">按时间展示最近 10 条论文和产业动态</p></div><span>{new Date().toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai",year:"numeric",month:"long",day:"numeric",weekday:"long"})}</span></div>
+    <div className="mast"><div><h2>研究速览</h2></div><span>{new Date().toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai",year:"numeric",month:"long",day:"numeric",weekday:"long"})}</span></div>
     <div className="channels" aria-label="研究分类">{filters.map(([key,label,channel])=><button type="button" key={key}
       onPointerEnter={()=>void cache.prefetchQuery(edition(channel))}
       onClick={()=>setParams(channel?{channel}:{},{replace:true})} aria-pressed={key===filter}>{label}</button>)}</div>
