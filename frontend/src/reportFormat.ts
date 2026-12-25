@@ -1,7 +1,12 @@
 // Reflow legacy prose only. Explicit Markdown blocks must retain indentation and line breaks.
 export function formatReport(content: string) {
-  if (/^ {0,3}(?:#{1,6} |~~~|```|> |\||[-*+] |\d+\. )/m.test(content)) return content;
+  if (/^ {0,3}(?:#{1,6} |~~~|```|> |\|)/m.test(content)) return content;
+  // Keep list indentation and continuations intact in mixed Chinese/Markdown reports.
+  if (/^ {0,3}(?:[-*+] |\d+[.)] )/m.test(content)) {
+    return content.replace(/^[一二三四五六七八九十]{1,3}、([^：。！？；\r\n]{2,48})\r?$/gm, "## $1\n");
+  }
   const lines = content.replace(/\r\n?/g, "\n")
+    .replace(/。(?=(?:主要趋势|来源结构|核验说明|精读建议|研究进展|工程进展|局限性|值得关注)：)/g, "。\n")
     .replace(/([。！？；：])\s*(?=(?:第?[一二三四五六七八九十]{1,3}[、是，]|【主线))/g, "$1\n")
     .split("\n");
   return lines.map(line => {
@@ -13,7 +18,7 @@ export function formatReport(content: string) {
     if (/^第?[一二三四五六七八九十]{1,3}[是，]/.test(text)) {
       return paragraphs(text.replace(/^(第?[一二三四五六七八九十]{1,3}[是，])/, "**$1** "));
     }
-    const label = /^([^，。！？；：]{2,28})：(.{80,})$/.exec(text);
+    const label = /^([^，。！？；：]{2,28})：(.{80,}|)$/.exec(text);
     if (label && !/^(统计范围|本期|时间|覆盖|检索)/.test(text)) {
       return "## " + label[1] + "\n\n" + paragraphs(label[2]);
     }

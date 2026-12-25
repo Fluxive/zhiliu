@@ -245,3 +245,11 @@ it("渲染表格、重点、连续引用，禁止远程图片与脚本链接", a
   expect(screen.queryByRole("img",{name:"封面"})).toBeNull();
   expect(screen.queryByRole("link",{name:"链接"})).toBeNull();
 });
+
+it("混排的中文章节和数字列表保留各自层级", async () => {
+  get.mockResolvedValue({...briefing, content:"一、开源动态\n1) 版本发布\n2) 性能对比\n\n二、后续关注\n- 复现结果"});
+  renderPage();
+  expect(await screen.findByRole("heading",{name:"开源动态"})).toBeVisible();
+  expect(screen.getByRole("heading",{name:"后续关注"})).toBeVisible();
+  expect(screen.getAllByRole("listitem")).toHaveLength(3);
+});
