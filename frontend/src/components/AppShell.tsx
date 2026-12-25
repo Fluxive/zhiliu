@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpenText, CircleCheck, House, Inbox, ListFilter, Radio, Search, Settings2, Tags } from "lucide-react";
+import { ArrowLeft, BookOpenText, House, ListFilter, Radio, Search, Settings2, Tags } from "lucide-react";
 import { Component, lazy, Suspense, useEffect, useRef, type ReactNode } from "react";
 import { Link, Route, Switch, useLocation, useSearchParams } from "wouter";
 import { Home } from "../pages/Home";
@@ -62,12 +62,10 @@ const pageNames: Record<string, string> = {
 };
 
 const desktopNav = [
-  { to: "/", label: "首页", icon: House, end: true },
-  { to: "/feed", label: "情报", icon: ListFilter },
-  { to: "/reports", label: "报告", icon: BookOpenText },
-  { to: "/tasks", label: "收件箱", icon: Inbox },
-  { to: "/topics", label: "主题", icon: Tags },
-  { to: "/quality", label: "质量", icon: CircleCheck },
+  { to: "/", label: "今日研究", icon: House, end: true },
+  { to: "/feed", label: "阅读", icon: ListFilter },
+  { to: "/reports", label: "历史简报", icon: BookOpenText },
+  { to: "/topics", label: "研究主题", icon: Tags },
   { to: "/settings", label: "设置", icon: Settings2 },
 ];
 
