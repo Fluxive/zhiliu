@@ -18,7 +18,7 @@ function renderApp(path: string) {
 
 test("直接显示应用，即使地址为/login", () => {
   renderApp("/login");
-  expect(screen.getByRole("heading", { name: "今日情报" })).toBeVisible();
+  expect(screen.getByRole("heading", { name: "今日研究" })).toBeVisible();
   expect(screen.queryByText("登录")).not.toBeInTheDocument();
 });
 
@@ -43,8 +43,8 @@ test.each(["/items/1", "/reports/1", "/traces/1"])("详情页隐藏会覆盖内�
 
 test("筛选参数不影响顶栏和页签标题", () => {
   renderApp("/feed?state=saved&q=Agent");
-  expect(screen.getByRole("heading", { name: "情报流" })).toBeVisible();
-  expect(document.title).toBe("情报流 · 知流");
+  expect(screen.getByRole("heading", { name: "阅读" })).toBeVisible();
+  expect(document.title).toBe("阅读 · 知流");
 });
 
 test("报告页使用涵盖微信整理和订阅产出的通用标题", () => {
@@ -76,16 +76,21 @@ test("提供键盘跳转正文入口", () => {
   expect(document.querySelector("main")).toHaveAttribute("id", "main-content");
 });
 
-test("手机主导航可直接进入任务收件箱", () => {
-  renderApp("/tasks");
-  const inboxLink = within(screen.getByRole("navigation", { name: "主导航" })).getByRole("link", { name: "收件箱" });
-  expect(inboxLink).toHaveAttribute("href", "/tasks");
-  expect(inboxLink).toHaveAttribute("aria-current", "page");
+test.each([["/tasks", "任务收件箱"], ["/quality", "内容质量"]])("管理页仍可直接访问 %s", (path, title) => {
+  renderApp(path);
+  expect(screen.getByRole("heading", { name: title, level: 1 })).toBeVisible();
+});
+
+test.each([["/feed", "阅读"], ["/reports", "简报"]])("手机主导航高亮当前阅读入口 %s", (path, name) => {
+  renderApp(path);
+  const link = within(screen.getByRole("navigation", { name: "主导航" })).getByRole("link", { name });
+  expect(link).toHaveAttribute("href", path);
+  expect(link).toHaveAttribute("aria-current", "page");
 });
 
 test("路由切换后把键盘焦点移到主要内容", async () => {
   renderApp("/");
-  await userEvent.click(within(screen.getByRole("navigation", { name: "桌面导航" })).getByRole("link", { name: "报告" }));
+  await userEvent.click(within(screen.getByRole("navigation", { name: "桌面导航" })).getByRole("link", { name: "历史简报" }));
   await waitFor(() => expect(document.getElementById("main-content")).toHaveFocus());
 });
 
@@ -94,8 +99,21 @@ test("桌面品牌可返回首页", () => {
   expect(screen.getByRole("link", { name: "知流首页" })).toHaveAttribute("href", "/");
 });
 
-test("手机主导航保留内容质量入口", () => {
-  renderApp("/quality");
-  const qualityLink = within(screen.getByRole("navigation", { name: "主导航" })).getByRole("link", { name: "质量" });
-  expect(qualityLink).toHaveAttribute("aria-current", "page");
+test("聚焦历史简报时只预读一次，点击复用相同查询", async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: false } } });
+  const read = vi.spyOn((await import("./api")).api, "get").mockImplementation(async path =>
+    path.startsWith("/api/briefings?") ? {items: [], total: 0} : {items: []});
+  try {
+    window.history.pushState({}, "", "/");
+    render(<QueryClientProvider client={client}><App /></QueryClientProvider>);
+    const link = screen.getByRole("link", { name: "历史简报" });
+    link.focus();
+    const calls = () => read.mock.calls.filter(([url]) => url.startsWith("/api/briefings?"));
+    expect(calls()).toHaveLength(1);
+    await userEvent.click(link);
+    expect(await screen.findByText("0份报告")).toBeVisible();
+    expect(calls()).toHaveLength(1);
+  } finally {
+    read.mockRestore();
+  }
 });
