@@ -43,11 +43,25 @@ EXCLUDED_TITLE = re.compile(
     r"|(?:关卡|战斗|数值|玩法|商业化|系统|任务|主|叙事|武器|技术|氛围|NPC|项目)策划",
     re.I,
 )
+GAME_CONTEXT = re.compile(
+    r"游戏|手游|端游|页游|棋牌|卡牌|开放世界|大世界|射击|搜打撤|动作|关卡|战斗|数值|玩法|商业化|系统|任务|叙事|武器|音乐|NPC|王者|荣耀|三角洲|地下城|天美|工作室|项目组|UE5|UGC|Mod",
+    re.I,
+)
 
 
 def excluded_title(title: str) -> bool:
     """Keep game-planning roles out of the general technical job radar."""
     return bool(EXCLUDED_TITLE.search(title.casefold()))
+
+
+def excluded_job(job: "Job") -> bool:
+    title = job.title.casefold()
+    if "策划" not in title and "企划" not in title:
+        return False
+    if excluded_title(title):
+        return True
+    context = " ".join((job.title, job.company, job.description, job.requirements)).casefold()
+    return bool(GAME_CONTEXT.search(context))
 
 
 def platform_for(name: str) -> str:
@@ -350,7 +364,7 @@ class JobCatalog:
         cities = (city, "remote") if city == "远程" else (city,)
         matches: dict[str, list[tuple[int, Job]]] = {key: [] for key in PLATFORMS}
         for job in self.rows().values():
-            if excluded_title(job.title) or (source and job.source != source) or (paid and not job.disclosed) or not any(place in job.location.casefold() for place in cities):
+            if excluded_job(job) or (source and job.source != source) or (paid and not job.disclosed) or not any(place in job.location.casefold() for place in cities):
                 continue
             title = job.title.casefold()
             title_hits = sum(bool(term.search(title)) for term in terms)

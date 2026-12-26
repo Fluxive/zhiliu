@@ -13,7 +13,7 @@ from app.mcp_server.service import PublicationService, publication_hash
 from app.models import IntelligenceItem, TaskRun
 from app.services import jobs
 from app.services.hermes import HermesClient
-from app.services.jobs import Board, Job, JobCatalog, excluded_title
+from app.services.jobs import Board, Job, JobCatalog, excluded_job, excluded_title
 from app.services.preferences import PreferenceService
 from app.services.report_service import build_report_prompt
 from app.services.run_service import RunService
@@ -131,6 +131,8 @@ def test_general_job_radar_excludes_game_planning_roles(monkeypatch, client):
     assert excluded_title("武器策划")
     assert not excluded_title("游戏引擎开发工程师")
     assert not excluded_title("产品策划经理")
+    assert excluded_job(Job("tencent", "game", "https://example.org/game", "经济安全策划", "某游戏工作室", "上海"))
+    assert not excluded_job(Job("tencent", "product", "https://example.org/product", "产品策划经理", "某科技公司", "上海"))
     catalog = JobCatalog()
     monkeypatch.setattr(jobs_api, "catalog", catalog)
     monkeypatch.setattr(jobs, "BOARDS", {"tencent": ""})
