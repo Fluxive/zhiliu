@@ -13,7 +13,7 @@ from app.mcp_server.service import PublicationService, publication_hash
 from app.models import IntelligenceItem, TaskRun
 from app.services import jobs
 from app.services.hermes import HermesClient
-from app.services.jobs import Board, Job, JobCatalog
+from app.services.jobs import Board, Job, JobCatalog, excluded_title
 from app.services.preferences import PreferenceService
 from app.services.report_service import build_report_prompt
 from app.services.run_service import RunService
@@ -120,6 +120,22 @@ def test_search_uses_only_selected_boards_and_shows_why_a_jd_matched(monkeypatch
     assert all_sources["total"] == 3 and len(all_sources["items"]) == 1
     assert all_sources["partialSources"] == ["猎聘"]
     assert all_sources["fetchedAt"] == now.isoformat()
+
+
+def test_general_job_radar_excludes_game_planning_roles(monkeypatch, client):
+    assert excluded_title("游戏策划")
+    assert excluded_title("手游系统策划")
+    assert not excluded_title("游戏引擎开发工程师")
+    catalog = JobCatalog()
+    monkeypatch.setattr(jobs_api, "catalog", catalog)
+    monkeypatch.setattr(jobs, "BOARDS", {"tencent": ""})
+    now = datetime.now(timezone.utc)
+    catalog.boards = {"tencent": Board([
+        Job("tencent", "plan", "https://example.org/plan", "游戏策划", "示例", "上海"),
+        Job("tencent", "infra", "https://example.org/infra", "AI Infra 工程师", "示例", "上海"),
+    ], time.monotonic(), now)}
+    result = client.get("/api/jobs", params={"q": "", "location": "上海"}).json()
+    assert [item["id"] for item in result["items"]] == ["infra"]
 
 
 @pytest.mark.asyncio

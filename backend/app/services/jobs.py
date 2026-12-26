@@ -35,6 +35,12 @@ TTL = 30 * 60
 MAX_STALE = 6 * 3600
 RETRY_AFTER = 5 * 60
 LOCAL_TIME = ZoneInfo("Asia/Shanghai")
+EXCLUDED_TITLE = re.compile(r"(?:游戏|手游|端游|页游|棋牌).{0,10}(?:策划|企划)|(?:策划|企划).{0,10}(?:游戏|手游|端游|页游|棋牌)", re.I)
+
+
+def excluded_title(title: str) -> bool:
+    """Keep game-planning roles out of the general technical job radar."""
+    return bool(EXCLUDED_TITLE.search(title.casefold()))
 
 
 def platform_for(name: str) -> str:
@@ -337,7 +343,7 @@ class JobCatalog:
         cities = (city, "remote") if city == "远程" else (city,)
         matches: dict[str, list[tuple[int, Job]]] = {key: [] for key in PLATFORMS}
         for job in self.rows().values():
-            if (source and job.source != source) or (paid and not job.disclosed) or not any(place in job.location.casefold() for place in cities):
+            if excluded_title(job.title) or (source and job.source != source) or (paid and not job.disclosed) or not any(place in job.location.casefold() for place in cities):
                 continue
             title = job.title.casefold()
             title_hits = sum(bool(term.search(title)) for term in terms)
