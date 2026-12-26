@@ -106,13 +106,14 @@ export function Jobs() {
   const location = (params.get("location") ?? "").slice(0, 60);
   const source = Object.hasOwn(sources, params.get("source") || "") ? params.get("source")! : "";
   const paid = params.get("paid") === "true";
+  const employmentFilter = params.get("employment") === "intern" || params.get("employment") === "fulltime" ? params.get("employment") as "intern" | "fulltime" : "all";
   const titleOnly = params.get("titleOnly") === "true";
   const page = Math.max(1, Math.min(501, parseInt(params.get("page") || "1", 10) || 1));
   const [draft, setDraft] = useState(keyword);
   const [city, setCity] = useState(location);
   useEffect(() => { setDraft(keyword); setCity(location); }, [keyword, location]);
 
-  const filters = new URLSearchParams({ q: keyword, location, source, paid: String(paid), offset: String((page - 1) * pageSize) });
+  const filters = new URLSearchParams({ q: keyword, location, source, paid: String(paid), employment: employmentFilter, offset: String((page - 1) * pageSize) });
   if (titleOnly) filters.set("titleOnly", "true");
   const results = useQuery({
     queryKey: ["jobs", filters.toString()],
@@ -126,15 +127,17 @@ export function Jobs() {
   const preset = new URLSearchParams({ preset: "job-radar", q: draft.trim(), location: city.trim() });
   if (titleOnly) preset.set("titleOnly", "true");
   if (paid) preset.set("paid", "true");
+  if (employmentFilter !== "all") preset.set("employment", employmentFilter);
   if (source) preset.set("platform", sources[source as keyof typeof sources]);
 
-  function search(patch: Partial<{ q: string; location: string; paid: boolean; titleOnly: boolean; source: string; page: number }> = {}) {
-    const next = { q: draft.trim(), location: city.trim(), paid, titleOnly, source, page: 1, ...patch };
+  function search(patch: Partial<{ q: string; location: string; paid: boolean; titleOnly: boolean; source: string; employment: "all" | "intern" | "fulltime"; page: number }> = {}) {
+    const next = { q: draft.trim(), location: city.trim(), paid, titleOnly, source, employment: employmentFilter, page: 1, ...patch };
     const query = new URLSearchParams();
     if (next.q) query.set("q", next.q);
     if (next.location) query.set("location", next.location);
     if (next.titleOnly) query.set("titleOnly", "true");
     if (next.paid) query.set("paid", "true");
+    if (next.employment !== "all") query.set("employment", next.employment);
     if (next.source) query.set("source", next.source);
     if (next.page > 1) query.set("page", String(next.page));
     setDraft(next.q);
@@ -172,9 +175,14 @@ export function Jobs() {
           {Object.entries(sources).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
         <label><input type="checkbox" checked={paid} onChange={e => search({ paid: e.target.checked })} />只看有薪资</label>
+        <select aria-label="招聘类型" value={employmentFilter} onChange={e => search({ employment: e.target.value as "all" | "intern" | "fulltime" })}>
+          <option value="all">实习与正式</option>
+          <option value="intern">实习岗位</option>
+          <option value="fulltime">正式岗位</option>
+        </select>
         <label><input type="checkbox" checked={titleOnly} onChange={e => search({ titleOnly: e.target.checked })} />只搜职位名</label>
-        {(keyword || location || paid || titleOnly || source || draft || city) &&
-          <button type="button" onClick={() => search({ q: "", location: "", paid: false, titleOnly: false, source: "" })}>清空</button>}
+        {(keyword || location || paid || titleOnly || source || employmentFilter !== "all" || draft || city) &&
+          <button type="button" onClick={() => search({ q: "", location: "", paid: false, titleOnly: false, source: "", employment: "all" })}>清空</button>}
       </div>
       <div className="jobs-portals">
         <span>去其他网站搜</span>

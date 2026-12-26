@@ -58,6 +58,10 @@ SERVICE_ROLE = re.compile(
     r"售\s*后|客\s*服|客户服务|客户支持|客诉|热线专员|呼叫中心|(?:电话|接听|热线)坐席"
     r"|\b(?:after[- ]?sales?|customer (?:support|service|care)|call cent(?:er|re))\b", re.I,
 )
+INTERN_ROLE = re.compile(
+    r"实习|实习生|应届|校招|校园招聘|intern(?:ship)?|graduate program|new grad|campus",
+    re.I,
+)
 FRONTEND_ROLE = re.compile(
     r"前端|前台开发|网页开发|Web开发|UI工程|前端架构|\bfront[- ]?end(?: engineer| developer)?\b",
     re.I,
@@ -101,6 +105,11 @@ def excluded_job(job: "Job") -> bool:
     if re.search(r"《[^》]+》.*(?:策划|主程|开发|客户端|服务器|服务端)", title):
         return True
     return bool(GAME_CONTEXT.search(job.company) or GAME_CONTEXT.search(job.description[:1000]))
+
+
+def employment_kind(job: "Job") -> str:
+    context = " ".join((job.title, job.employment, job.experience, job.education)).casefold()
+    return "intern" if INTERN_ROLE.search(context) else "fulltime"
 
 
 def _role_priority(title: str) -> int:
@@ -411,6 +420,7 @@ class JobCatalog:
                 for job in self.boards[name].jobs}
 
     def search(self, q: str, location: str, source: str, paid: bool, offset: int, limit: int,
+               employment: str = "all",
                *, title_only: bool = False) -> dict:
         terms = [_matcher(term) for term in dict.fromkeys(q.casefold().split())]
         city = location.strip().casefold()
@@ -418,6 +428,8 @@ class JobCatalog:
         matches: dict[str, list[tuple[int, int, Job]]] = {key: [] for key in PLATFORMS}
         for job in self.rows().values():
             if (source and job.source != source) or (paid and not job.disclosed):
+                continue
+            if employment in {"intern", "fulltime"} and employment_kind(job) != employment:
                 continue
             if not any(place in job.location.casefold() for place in cities) or excluded_job(job):
                 continue

@@ -14,12 +14,13 @@ async def search_jobs(
     location: str = Query("", max_length=60),
     source: Literal["", "liepin", "nowcoder", "tencent", "ashby"] = "",
     paid: bool = False,
+    employment: Literal["all", "intern", "fulltime"] = "all",
     title_only: bool = Query(False, alias="titleOnly"),
     offset: int = Query(0, ge=0, le=10000),
     limit: int = Query(20, ge=1, le=50),
 ) -> dict:
     await catalog.refresh(source)
-    return catalog.search(q, location, source, paid, offset, limit, title_only=title_only)
+    return catalog.search(q, location, source, paid, offset, limit, employment, title_only=title_only)
 
 
 @router.get("/{source}/{job_id}")

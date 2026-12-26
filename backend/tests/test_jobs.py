@@ -218,6 +218,21 @@ def test_public_research_terms_expand_and_prioritize_organizations(monkeypatch, 
     assert [item["id"] for item in result["items"]] == ["b", "c"]
 
 
+def test_employment_filter_separates_internships_and_fulltime(monkeypatch, client):
+    catalog = JobCatalog()
+    monkeypatch.setattr(jobs_api, "catalog", catalog)
+    monkeypatch.setattr(jobs, "BOARDS", {"nowcoder-1": ""})
+    rows = [
+        Job("nowcoder", "intern", "https://example.org/intern", "AI 实习生", "A", "深圳"),
+        Job("nowcoder", "campus", "https://example.org/campus", "算法工程师-27届秋招", "B", "深圳", experience="应届"),
+        Job("nowcoder", "full", "https://example.org/full", "AI Infra 工程师", "C", "深圳", employment="全职"),
+    ]
+    catalog.boards = {"nowcoder-1": Board(rows, time.monotonic(), datetime.now(timezone.utc))}
+    assert {row["id"] for row in client.get("/api/jobs", params={"employment": "intern"}).json()["items"]} == {"intern", "campus"}
+    assert [row["id"] for row in client.get("/api/jobs", params={"employment": "fulltime"}).json()["items"]] == ["full"]
+    assert client.get("/api/jobs", params={"employment": "invalid"}).status_code == 422
+
+
 @pytest.mark.asyncio
 async def test_catalog_deduplicates_refresh_and_expires_stale_rows(monkeypatch):
     # The test never uses the host proxy configuration or makes a network request.
