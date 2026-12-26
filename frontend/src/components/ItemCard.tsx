@@ -63,6 +63,10 @@ export function ItemCard({
         </div>
         <h2>{item.title}</h2>
         <p className="item-summary">{item.summary || item.reason || "暂无摘要"}</p>
+        {item.kind === "job" && <div className="job-card-meta">
+          {[item.jobDetails?.company, item.jobDetails?.location].filter(Boolean).join(" · ")}
+          <span className="job-salary">{item.jobDetails?.salary || "薪资未披露"}</span>
+        </div>}
         {effectiveImportance >= .8 && item.recommendationReasons?.[0] && <span className="recommendation-cue">推荐理由：{item.recommendationReasons[0].text}</span>}
         {!selectable && <span className="card-detail-cue">查看详情</span>}
       </Link>

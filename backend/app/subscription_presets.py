@@ -65,6 +65,23 @@ SUBSCRIPTION_PRESETS: tuple[SubscriptionPreset, ...] = (
             "不要把二手评论当作分享者原意。相同单集或文章只保留一条。"
         ),
     ),
+    SubscriptionPreset(
+        id="job-radar",
+        name="AI岗位雷达",
+        kind="job",
+        keywords=("AI工程师", "机器学习", "推理部署", "Agent"),
+        schedule="0 9 * * 1-5",
+        description="多招聘平台和公司官网的AI岗位与薪资",
+        sources=("牛客", "BOSS直聘", "猎聘", "拉勾", "LinkedIn", "Indeed", "公司招聘官网"),
+        prompt=(
+            "检索过去24小时内仍有效的AI、机器学习、Agent、推理部署和AI Infra岗位。"
+            "分别检索牛客、BOSS直聘、猎聘、拉勾、LinkedIn、Indeed以及公司官方招聘页；"
+            "优先使用公开可访问的原始JD页面，禁止猜测或补齐页面没有给出的薪资。"
+            "每条必须输出公司、岗位、地点、薪资原文、经验要求、学历要求、用工类型、技术栈、福利、"
+            "岗位职责、任职要求、发布时间或更新时间、原始JD链接和来源平台；jobDetails.salary未公开时填null，正文写‘未披露’，远程或地点不明确要明确标注。"
+            "同一岗位跨平台重复时合并，保留公司官方页面或信息最完整的一条，并说明去重依据。"
+        ),
+    ),
 )
 
 _PRESETS_BY_ID = {preset.id: preset for preset in SUBSCRIPTION_PRESETS}

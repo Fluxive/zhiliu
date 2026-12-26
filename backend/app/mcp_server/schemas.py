@@ -5,6 +5,8 @@ from croniter import croniter
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
 from pydantic.alias_generators import to_camel
 
+from app.schemas import JobDetails
+
 
 IntelligenceKind = Literal["news", "paper", "job"]
 ChangeType = Literal["first_appearance", "ongoing", "important_update", "duplicate_message", "viewpoint_changed", "information_invalid"]
@@ -42,6 +44,7 @@ class PublishItem(McpModel):
     reason: str = Field(default="", max_length=2000)
     importance: float = Field(ge=0, le=1)
     change: PublishChange | None = None
+    job_details: JobDetails | None = None
 
     @field_validator("url")
     @classmethod

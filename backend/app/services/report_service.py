@@ -28,6 +28,7 @@ def build_report_prompt(items: list[IntelligenceItem], instruction: str) -> str:
             "citation": index,
             "title": item.title,
             "summary": item.summary,
+            **({"jobDetails": json.loads(item.job_details_json or "{}")} if item.kind == "job" else {}),
             "source": item.source,
             "url": item.url,
             "publishedAt": item.published_at.isoformat() if item.published_at else None,

@@ -5,6 +5,7 @@ from typing import Iterable
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
+from app.schemas import job_fields
 from app.models import HermesPublication, HermesQualityDecision, IntelligenceItem, PublicationItem
 from app.services.topics import link_item_topics
 
@@ -70,6 +71,7 @@ def record_quality_decisions(
                 url=normalized_url,
                 source=source,
                 keywords_json=json.dumps(getattr(candidate, "keywords", []), ensure_ascii=False),
+                job_details_json=json.dumps(job_fields(candidate, getattr(candidate, "kind", None) or kind or "news"), ensure_ascii=False),
                 importance=importance,
             )
         )
@@ -111,6 +113,7 @@ def restore_quality_decision(db: Session, decision_id: int) -> HermesQualityDeci
             url=decision.url,
             source=source,
             keywords_json=decision.keywords_json,
+            job_details_json=decision.job_details_json,
             reason="从质量中心恢复：" + decision.reason,
             importance=decision.importance,
             fingerprint=item_fingerprint(decision.title, decision.url),

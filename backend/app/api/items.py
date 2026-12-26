@@ -79,6 +79,7 @@ def serialize_item(record: IntelligenceItem) -> IntelligenceItemResponse:
         source=record.source,
         published_at=record.published_at,
         keywords=json.loads(record.keywords_json),
+        job_details=json.loads(record.job_details_json or "{}"),
         topics=[TopicReference(id=link.topic.id, name=link.topic.name) for link in record.topic_links if link.topic.merged_into_id is None],
         reason=record.reason,
         importance=record.importance,
@@ -117,6 +118,7 @@ def _matches_text(search: str):
         IntelligenceItem.source.ilike(pattern, escape="\\"),
         IntelligenceItem.reason.ilike(pattern, escape="\\"),
         IntelligenceItem.keywords_json.ilike(pattern, escape="\\"),
+        IntelligenceItem.job_details_json.ilike(pattern, escape="\\"),
         IntelligenceItem.url.ilike(pattern, escape="\\"),
     )
 

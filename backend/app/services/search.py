@@ -88,7 +88,7 @@ class SearchService:
         normalized = query.strip()[:200]
         terms = _terms(normalized)
         expression = _fts_expression(terms)
-        if expression:
+        if expression and kind != "job":
             try:
                 return self._search_fts(normalized, expression, kind=kind, days=days, limit=limit)
             except DatabaseError:
@@ -205,6 +205,7 @@ class SearchService:
                     IntelligenceItem.summary,
                     IntelligenceItem.source,
                     IntelligenceItem.keywords_json,
+                    IntelligenceItem.job_details_json,
                     IntelligenceItem.reason,
                 )
             )

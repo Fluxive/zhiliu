@@ -5,6 +5,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.schemas import job_fields
 from app.models import IntelligenceItem, ItemChange, ItemRevision
 
 CHANGE_TYPES = {
@@ -26,21 +27,23 @@ def content_snapshot(item: IntelligenceItem) -> dict[str, Any]:
         "title": item.title, "summary": item.summary, "kind": item.kind,
         "source": item.source, "url": item.url, "publishedAt": item.published_at.isoformat() if item.published_at else None,
         "keywords": json.loads(item.keywords_json), "reason": item.reason, "importance": item.importance,
+        **({"jobDetails": json.loads(item.job_details_json or "{}")} if item.kind == "job" else {}),
     }
 
 
-def incoming_snapshot(item: Any, *, kind: str, url: str, source: str | None = None, importance: float | None = None) -> dict[str, Any]:
+def incoming_snapshot(item: Any, *, kind: str, url: str, previous: dict | None = None, source: str | None = None, importance: float | None = None) -> dict[str, Any]:
     return {
         "title": item.title, "summary": item.summary, "kind": kind,
         "source": source or item.source, "url": url,
         "publishedAt": item.published_at.isoformat() if item.published_at else None,
         "keywords": list(item.keywords), "reason": item.reason,
         "importance": item.importance if importance is None else importance,
+        **({"jobDetails": job_fields(item, kind, (previous or {}).get("jobDetails"))} if kind == "job" else {}),
     }
 
 
 def meaningful_change(before: dict[str, Any], after: dict[str, Any]) -> bool:
-    return any(before.get(key) != after.get(key) for key in ("title", "summary", "kind", "publishedAt", "keywords", "reason"))
+    return any(before.get(key) != after.get(key) for key in ("title", "summary", "kind", "publishedAt", "keywords", "reason", "jobDetails"))
 
 
 def apply_snapshot(item: IntelligenceItem, after: dict[str, Any], fingerprint: str) -> None:
@@ -52,6 +55,7 @@ def apply_snapshot(item: IntelligenceItem, after: dict[str, Any], fingerprint: s
     item.keywords_json = json.dumps(after["keywords"], ensure_ascii=False)
     item.reason = after["reason"]
     item.importance = after["importance"]
+    item.job_details_json = json.dumps(after.get("jobDetails", {}), ensure_ascii=False)
     item.fingerprint = fingerprint
 
 

@@ -10,6 +10,19 @@ export interface HermesConnection {
   version: string | null;
 }
 
+export interface JobDetails {
+  company?: string | null;
+  location?: string | null;
+  salary?: string | null;
+  experience?: string | null;
+  education?: string | null;
+  employmentType?: string | null;
+  responsibilities?: string | null;
+  requirements?: string | null;
+  skills?: string[];
+  benefits?: string[];
+}
+
 export interface IntelligenceItem {
   id: number;
   subscriptionId: number;
@@ -20,6 +33,7 @@ export interface IntelligenceItem {
   source: string;
   publishedAt: string | null;
   keywords: string[];
+  jobDetails?: JobDetails;
   topics?: TopicReference[];
   reason: string;
   importance: number;

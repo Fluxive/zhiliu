@@ -270,6 +270,15 @@ button:disabled { cursor: wait; }
 .item-card-link { display: block; color: inherit; text-decoration: none; border-radius: 8px; }
 .item-card-link:hover h2, .item-card-link:focus-visible h2 { color: var(--signal); }
 .item-summary { margin: 0; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--ink-subtle); line-height: 1.7; font-size: 14px; }
+.job-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; color: var(--ink-subtle); font-size: 14px; }
+.job-prose { grid-column: 1 / -1; }
+.job-prose p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; font-size: 15px; line-height: 1.85; }
+.job-salary { display: inline-block; padding: 4px 8px; border-radius: 5px; background: var(--amber-soft); color: #85530f; font-weight: 750; font-size: 13px; }
+.job-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin: 16px 0 20px; padding: 14px 16px; border: 1px solid #eadfc9; border-radius: 10px; background: #fffaf0; }
+.job-details div { display: grid; gap: 3px; min-width: 0; }
+.job-details span { color: #8b7759; font-size: 12px; }
+.job-details strong { color: #5d431f; font-size: 14px; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .job-details { grid-template-columns: 1fr; } }
 .item-card.compact .item-summary { -webkit-line-clamp: 1; line-height: 1.55; }
 .item-card.compact .card-detail-cue { margin-top: 5px; }
 .item-card.selectable .item-summary { -webkit-line-clamp: 1; }
@@ -1075,7 +1084,7 @@ button:disabled { cursor: wait; }
 @media(max-width:520px){.feedback-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.feedback-panel>details>summary{padding-inline:16px}.feedback-body{padding:0 16px 16px}.feedback-record{grid-template-columns:1fr}.feedback-record-actions{justify-content:flex-start}.feedback-edit{grid-column:1}.feedback-form,.feedback-edit{padding:12px}}
 body,.main-column {background:#fff;color:#172328}
 .app-layout {display:block}
-.bottom-nav {grid-template-columns:repeat(5,1fr)}
+@media(max-width:359px){.bottom-nav a {font-size:11px}}
 .page-content,.topbar {max-width:1176px;margin:auto}
 .topbar {background:white;position:static}
 .edition {overflow-wrap:anywhere}

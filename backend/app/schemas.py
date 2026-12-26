@@ -31,6 +31,58 @@ class HermesConnectionResponse(ApiModel):
 IntelligenceKind = Literal["news", "paper", "job"]
 
 
+class JobDetails(ApiModel):
+    company: str | None = Field(None, max_length=300)
+    location: str | None = Field(None, max_length=300)
+    salary: str | None = Field(None, max_length=300)
+    experience: str | None = Field(None, max_length=300)
+    education: str | None = Field(None, max_length=300)
+    employment_type: str | None = Field(None, max_length=120)
+    responsibilities: str | None = Field(None, max_length=10000)
+    requirements: str | None = Field(None, max_length=10000)
+    skills: list[str] = Field(default_factory=list, max_length=50)
+    benefits: list[str] = Field(default_factory=list, max_length=50)
+
+    @field_validator("skills", "benefits", mode="before")
+    @classmethod
+    def clean_list(cls, value: object) -> object:
+        if value is None:
+            return []
+        if isinstance(value, str):
+            value = [value]
+        if isinstance(value, list):
+            return list(dict.fromkeys(v.strip()[:200] for v in value if isinstance(v, str) and v.strip()))
+        return value
+
+    @field_validator("company", "location", "salary", "experience", "education",
+                     "employment_type", "responsibilities", "requirements")
+    @classmethod
+    def clean_text(cls, value: str | None) -> str | None:
+        text = (value or "").strip()
+        if text.lower() in {"", "null", "none", "n/a", "未知", "未公开", "未披露"} or text.endswith("或null"):
+            return None
+        return text
+
+    def fields_for_storage(self, previous: dict | None = None) -> dict:
+        # Omitted fields preserve prior evidence. An explicit null clears withdrawn evidence.
+        fields = dict(previous or {})
+        for key, value in self.model_dump(by_alias=True, exclude_unset=True).items():
+            if value is None:
+                fields.pop(key, None)
+            elif value == [] and key in {"skills", "benefits"}:
+                fields.pop(key, None)
+            else:
+                fields[key] = value
+        return fields
+
+
+def job_fields(item: object, kind: str, previous: dict | None = None) -> dict:
+    if kind != "job":
+        return {}
+    details = getattr(item, "job_details", None)
+    return details.fields_for_storage(previous) if details is not None else (previous or {})
+
+
 class SubscriptionPayload(ApiModel):
     name: str = Field(min_length=1, max_length=120)
     kind: IntelligenceKind
@@ -252,6 +304,7 @@ class IntelligenceItemResponse(ApiModel):
     source: str
     published_at: datetime | None
     keywords: list[str]
+    job_details: dict[str, Any] = Field(default_factory=dict)
     topics: list["TopicReference"] = Field(default_factory=list)
     reason: str
     importance: float

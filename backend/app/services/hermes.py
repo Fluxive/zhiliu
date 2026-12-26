@@ -7,7 +7,7 @@ from datetime import datetime
 import httpx
 from pydantic import Field, ValidationError
 
-from app.schemas import ApiModel, IntelligenceKind, SubscriptionDraft, SubscriptionDraftResponse
+from app.schemas import ApiModel, IntelligenceKind, JobDetails, SubscriptionDraft, SubscriptionDraftResponse
 
 REPORT_STYLE = r"""
 仅在 JSON 的 content 字符串内用 Markdown 排版，换行写成转义的 \n。不要重复报告标题。
@@ -45,6 +45,10 @@ zhiliu_begin_task和zhiliu_publish；不要创建、修改或启动长期监测�
   }]
 }
 importance必须介于0和1之间，链接必须指向原始来源。
+仅当 kind 为 job 时，每个岗位另附 jobDetails 对象，包含 company、location、salary、experience、
+education、employmentType、responsibilities（职责）、requirements（任职要求）、skills 和 benefits。
+后两项用字符串数组，其他字段用字符串，缺失填 null。薪资仅逐字保留公开报价、币种、周期和薪数，
+不得估算。publishedAt 只填明确发布日期，不用抓取或更新日期代替。
 """.strip() + "\n" + REPORT_STYLE
 
 REPORT_OUTPUT_INSTRUCTIONS = """
@@ -109,6 +113,7 @@ class HermesItem(ApiModel):
     keywords: list[str]
     reason: str
     importance: float
+    job_details: JobDetails | None = None
 
 
 class HermesBriefing(ApiModel):

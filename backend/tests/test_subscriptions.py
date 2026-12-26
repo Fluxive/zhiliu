@@ -109,6 +109,7 @@ def test_subscription_presets_expose_research_engineering_and_people_radar(clien
         "research-radar",
         "engineering-radar",
         "people-insights",
+        "job-radar",
     ]
     assert response.json()[0]["kind"] == "paper"
     assert "arXiv" in response.json()[0]["sources"]

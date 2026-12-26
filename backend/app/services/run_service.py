@@ -8,6 +8,7 @@ from urllib.parse import urlsplit, urlunsplit
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.schemas import job_fields
 from app.models import Briefing, HermesPublication, IntelligenceItem, ItemChange, PublicationItem, TaskRun
 from app.services.change_detection import ChangeInput, apply_snapshot, content_snapshot, incoming_snapshot, meaningful_change, record_automatic_revision, record_change
 from app.services.hermes import HermesClient, HermesInvalidOutput, HermesTimeout, HermesUnavailable
@@ -117,7 +118,7 @@ class RunService:
                     matched = existing
                     existing = canonical_item(self.db, existing)
                     before = content_snapshot(existing)
-                    after = incoming_snapshot(item, kind=item.kind, url=normalized_url)
+                    after = incoming_snapshot(item, kind=item.kind, url=normalized_url, previous=before)
                     changed = meaningful_change(before, after)
                     if changed:
                         apply_snapshot(existing, after, fingerprint if matched.id == existing.id else existing.fingerprint)
@@ -137,6 +138,7 @@ class RunService:
                     source=item.source,
                     published_at=item.published_at,
                     keywords_json=json.dumps(item.keywords, ensure_ascii=False),
+                    job_details_json=json.dumps(job_fields(item, item.kind), ensure_ascii=False),
                     reason=item.reason,
                     importance=max(0, min(item.importance, 1)),
                     fingerprint=fingerprint,

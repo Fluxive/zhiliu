@@ -1,0 +1,85 @@
+.jobs-page {
+  max-width: 960px;
+  margin: 12px auto 48px;
+  color: var(--ink);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.jobs-page :is(h2,h3,h4,p) { margin: 0; }
+.jobs-page :is(a,button) { color: #006b5d; text-decoration: none; }
+.jobs-page button { background: none; padding: 0; border: 0; }
+.jobs-page :is(a,button):hover { color: #06493e; text-decoration: underline; text-underline-offset: 4px; }
+.jobs-page :is(a,button,input,summary,select):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.jobs-page a, .jobs-page button, .jobs-heading, .jobs-heading > div, .jobs-search label,
+.jobs-filters, .jobs-filters label, .jobs-portals, .jobs-count, .vacancy-head, .vacancy-foot,
+.vacancy-foot > div, .vacancy-origin, .jobs-pager { display: flex; align-items: center; }
+.jobs-page a, .jobs-page button { gap: 4px; }
+.jobs-heading, .vacancy-head, .vacancy-foot, .jobs-count { justify-content: space-between; gap: 16px; }
+.jobs-heading { margin-bottom: 22px; flex-wrap: wrap; }
+.jobs-heading h2 { font-size: clamp(25px, 3vw, 34px); letter-spacing: -.04em; }
+.jobs-heading > div, .vacancy-foot > div { gap: 18px; flex-shrink: 0; }
+.jobs-heading a { min-height: 36px; font-weight: 550; }
+.jobs-search { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 27%) 94px; align-items: center; padding: 5px; border: 1px solid #b4c5c2; border-radius: 12px; background: white; }
+.jobs-search:focus-within { border-color: #007967; box-shadow: 0 0 0 3px #006b5d10; }
+.jobs-search label { min-width: 0; gap: 10px; color: var(--muted); padding: 0 14px; }
+.jobs-search label + label { border-left: 1px solid var(--line); }
+.jobs-search svg { flex-shrink: 0; }
+.jobs-search input { flex: 1; min-width: 0; height: 32px; font-size: 16px; padding: 0; border: 0; background: transparent; color: var(--ink); }
+.jobs-search input:focus-visible { outline: none; }
+.jobs-search button, .jobs-search button:hover { background: #006b5d; color: white; font-weight: 600; border-radius: 8px; height: 42px; justify-content: center; font-size: 15px; text-decoration: none; }
+.jobs-search button:hover { background: #005548; }
+.jobs-filters { gap: 20px; margin: 12px 0; flex-wrap: wrap; }
+.jobs-filters select { padding: 7px 26px 7px 10px; min-height: 36px; font-size: 14px; background-color: var(--paper); border: 1px solid var(--line); border-radius: 7px; color: var(--ink-soft); }
+.jobs-filters label { gap: 7px; cursor: pointer; color: var(--ink-soft); min-height: 38px; }
+.jobs-filters input { width: 16px; height: 16px; margin: 0; accent-color: #006b5d; }
+.jobs-portals { flex-wrap: wrap; gap: 4px 20px; font-size: 13px; color: var(--muted); }
+.jobs-portals a { min-height: 32px; gap: 2px; color: #425e65; }
+.jobs-count { align-items: baseline; position: relative; color: var(--muted); margin-top: 26px; padding: 0 0 14px; border-bottom: 1px solid var(--line-strong); flex-wrap: wrap; }
+.jobs-count strong { font-size: 18px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.jobs-count summary { cursor: pointer; font-size: 13px; }
+.jobs-count details[open] { width: 100%; }
+.jobs-count details p { font-size: 13px; line-height: 1.75; margin-top: 6px; max-width: 72ch; }
+.vacancy { border-bottom: 1px solid var(--line); padding: 22px 0 16px; }
+.vacancy-head { align-items: flex-start; }
+.vacancy-origin { gap: 4px 12px; flex-wrap: wrap; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.vacancy-origin strong { font-size: 14px; color: var(--ink-soft); font-weight: 550; }
+.vacancy h3 { margin: 7px 0 4px; font-size: 19px; line-height: 1.45; }
+.vacancy h3 button { display: block; text-align: left; color: #15292c; font: inherit; overflow-wrap: anywhere; }
+.vacancy-pay { font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; color: #a0491c; flex-shrink: 0; max-width: 38%; margin-top: 29px; }
+.vacancy-pay.unknown { color: var(--muted); font-size: 14px; font-weight: 400; }
+.vacancy-foot { color: var(--ink-subtle); line-height: 1.65; }
+.vacancy-foot :is(a,button) { min-height: 36px; font-size: 14px; font-weight: 550; }
+.vacancy-foot a { color: #536568; }
+.vacancy-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
+.vacancy-description { margin-top: 10px; padding: 22px 24px; border-radius: 10px; background: #f4f8f7; }
+.vacancy-description h4 { font-size: 16px; margin-bottom: 6px; }
+.vacancy-description p { white-space: pre-line; line-height: 1.85; font-size: 15px; color: #344547; max-width: 78ch; }
+.vacancy-description p + h4 { margin-top: 20px; }
+.jobs-page .vacancy-warning { font-size: 13px; line-height: 1.7; color: var(--warning-text); margin-top: 12px; }
+.vacancy-warning a { display: inline; }
+.jobs-message, .jobs-pager { text-align: center; color: var(--muted); padding: 38px 0; }
+.jobs-message button { display: inline; }
+.jobs-pager { justify-content: center; gap: 20px; }
+.jobs-pager button { justify-content: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; }
+.jobs-pager button:disabled { cursor: default; color: var(--line-strong); }
+@media (max-width: 650px) {
+  .jobs-page { margin-top: 4px; }
+  .jobs-heading { gap: 8px; margin-bottom: 14px; }
+  .jobs-heading > div { gap: 12px; font-size: 13px; }
+  .jobs-search { grid-template-columns: minmax(0, 1fr) 78px; padding: 6px; }
+  .jobs-search label { padding: 4px 8px; gap: 8px; }
+  .jobs-search label:first-child { grid-column: 1/-1; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+  .jobs-search label + label { border-left: 0; }
+  .jobs-filters { gap: 12px; margin: 10px 0; }
+  .jobs-filters select { padding-right: 8px; }
+  .jobs-portals { gap: 0 14px; }
+  .jobs-count { margin-top: 14px; }
+  .vacancy { padding: 18px 0 12px; }
+  .vacancy h3 { font-size: 17px; }
+  .vacancy-pay { display: inline-block; max-width: 100%; margin-top: 1px; font-size: 16px; }
+  .vacancy-head, .vacancy-foot { display: block; }
+  .vacancy-foot p { margin-top: 6px; font-size: 13px; }
+  .vacancy-foot > div { gap: 22px; }
+  .vacancy-foot :is(a,button) { min-height: 40px; }
+  .vacancy-description { padding: 16px 14px; margin-top: 2px; }
+}

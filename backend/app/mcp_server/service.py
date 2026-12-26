@@ -16,6 +16,7 @@ from app.mcp_server.schemas import (
     TaskProgressPayload,
     TaskStartPayload,
 )
+from app.schemas import job_fields
 from app.models import (
     Briefing,
     HermesPublication,
@@ -414,7 +415,7 @@ class PublicationService:
                 before = content_snapshot(existing)
                 source = item.source if item.source.endswith(" · 微信Hermes") else f"{item.source} · 微信Hermes"
                 adjusted_importance = item.importance
-                after = incoming_snapshot(item, kind=payload.kind, url=normalized_url, source=source, importance=adjusted_importance)
+                after = incoming_snapshot(item, kind=payload.kind, url=normalized_url, source=source, importance=adjusted_importance, previous=before)
                 explicit = item.change
                 detected = explicit.change_type if explicit else ("important_update" if meaningful_change(before, after) else "duplicate_message")
                 if detected == "information_invalid":
@@ -447,6 +448,7 @@ class PublicationService:
                 source=source,
                 published_at=item.published_at,
                 keywords_json=json.dumps(item.keywords, ensure_ascii=False),
+                job_details_json=json.dumps(job_fields(item, payload.kind), ensure_ascii=False),
                 reason=item.reason,
                 importance=item.importance,
                 fingerprint=fingerprint,

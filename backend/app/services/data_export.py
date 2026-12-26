@@ -188,6 +188,10 @@ class DataExportService:
                 "source": clean_text(item.source),
                 "publishedAt": iso(item.published_at),
                 "keywords": [clean_text(str(value), limit=120) for value in json_value(item.keywords_json, []) if isinstance(value, str)],
+                **({"jobDetails": {
+                    k: [clean_text(v) for v in value] if isinstance(value, list) else clean_text(value)
+                    for k, value in json_value(item.job_details_json, {}).items()
+                }} if item.kind == "job" else {}),
                 "reason": clean_text(item.reason),
                 "importance": item.importance,
                 "fingerprint": item.fingerprint,

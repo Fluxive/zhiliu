@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app import models  # noqa: F401
 from app.api.briefings import router as briefings_router
 from app.api.items import router as items_router
+from app.api.jobs import router as jobs_router
 from app.api.publications import router as publications_router
 from app.api.runs import router as runs_router
 from app.api.hermes_integration import router as hermes_integration_router
@@ -73,6 +74,7 @@ def create_app(
     application.include_router(subscriptions_router)
     application.include_router(subscription_presets_router)
     application.include_router(items_router)
+    application.include_router(jobs_router)
     application.include_router(briefings_router)
     application.include_router(publications_router)
     application.include_router(runs_router)

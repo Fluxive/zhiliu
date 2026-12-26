@@ -248,6 +248,13 @@ export function ItemDetail() {
           <time dateTime={date}>{new Date(date).toLocaleString("zh-CN")}</time>
         </div>
         <h2>{item.title}</h2>
+        {item.kind === "job" && item.jobDetails && <section className="job-details" aria-label="岗位信息">
+          {([['公司', item.jobDetails.company], ['地点', item.jobDetails.location], ['薪资', item.jobDetails.salary || '未披露'], ['经验', item.jobDetails.experience], ['学历', item.jobDetails.education], ['用工类型', item.jobDetails.employmentType]] as const).filter(([, value]) => value).map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}
+          {item.jobDetails.skills?.length ? <div><span>技能</span><strong>{item.jobDetails.skills.join(" · ")}</strong></div> : null}
+          {item.jobDetails.benefits?.length ? <div><span>福利</span><strong>{item.jobDetails.benefits.join(" · ")}</strong></div> : null}
+          {item.jobDetails.responsibilities && <div className="job-prose"><span>岗位职责</span><p>{item.jobDetails.responsibilities}</p></div>}
+          {item.jobDetails.requirements && <div className="job-prose"><span>任职要求</span><p>{item.jobDetails.requirements}</p></div>}
+        </section>}
         <div className="detail-summary" aria-label="情报摘要">
           {summarySections(item.summary || "暂无摘要").map((section) => <section className="summary-section" key={section.label}><h3>{section.label}</h3><p>{section.text}</p></section>)}
         </div>

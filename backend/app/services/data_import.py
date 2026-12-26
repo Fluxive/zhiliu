@@ -16,6 +16,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.schemas import JobDetails
 from app.models import (
     Briefing,
     ContentFeedback,
@@ -67,7 +68,7 @@ FIELD_RULES: dict[str, tuple[set[str], set[str]]] = {
     "items": (
         {
             "id", "subscriptionId", "kind", "title", "summary", "originalUrl", "source",
-            "publishedAt", "keywords", "reason", "importance", "fingerprint", "isRead",
+            "publishedAt", "keywords", "jobDetails", "reason", "importance", "fingerprint", "isRead",
             "isSaved", "isIgnored", "isInvalid", "sourceUnavailable", "latestChangeType",
             "mergedIntoId", "createdAt",
         },
@@ -244,6 +245,14 @@ def _is_int(value: Any) -> bool:
 
 
 def _validate_record_types(name: str, record: dict[str, Any], path: str) -> None:
+    if name == "items" and "jobDetails" in record:
+        try:
+            details = JobDetails.model_validate(record["jobDetails"]).fields_for_storage()
+        except ValueError as exc:
+            raise ImportValidationError("岗位详情格式错误", path=path) from exc
+        if details and record.get("kind") != "job":
+            raise ImportValidationError("只有招聘情报可以包含岗位详情", path=path)
+        record["jobDetails"] = details
     id_fields = {
         "id", "subscriptionId", "reportId", "publicationId", "itemId", "topicId",
         "previousVersionId", "generationTaskId", "mergedIntoId", "retryOfId", "taskRunId",
@@ -768,6 +777,7 @@ class ContentImportService:
                 source=_clean(source.get("source"), 120),
                 published_at=_parse_datetime(source.get("publishedAt"), "publishedAt"),
                 keywords_json=json.dumps([_clean(value, 120) for value in source.get("keywords", [])], ensure_ascii=False),
+                job_details_json=json.dumps(source.get("jobDetails", {}), ensure_ascii=False),
                 reason=_clean(source.get("reason"), 20_000),
                 importance=max(0.0, min(1.0, float(source.get("importance") or 0))),
                 fingerprint=fingerprint,
@@ -1107,6 +1117,7 @@ class ContentImportService:
             value = {
                 "id": target.id, "subscription": target.subscription_id, "kind": target.kind, "title": target.title,
                 "summary": target.summary, "url": target.url, "source": target.source, "published": _iso(target.published_at),
+                **({"jobDetails": target.job_details_json} if target.job_details_json != "{}" else {}),
                 "keywords": target.keywords_json, "reason": target.reason, "importance": target.importance,
                 "fingerprint": target.fingerprint, "states": [target.is_read, target.is_saved, target.is_ignored, target.is_invalid, target.source_unavailable],
                 "merged": target.merged_into_id,

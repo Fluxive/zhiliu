@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { briefingQuery, feedQuery, itemQuery, reportsQuery } from "../readingQueries";
-import { ArrowLeft, BookOpenText, House, ListFilter, Radio, Search, Settings2, Tags } from "lucide-react";
+import { ArrowLeft, BookOpenText, BriefcaseBusiness, House, ListFilter, Radio, Search, Settings2, Tags } from "lucide-react";
 import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Link, Route, Switch, useLocation, useSearchParams } from "wouter";
 import { Home } from "../pages/Home";
@@ -24,6 +24,7 @@ async function loadRoute<T>(loader: () => Promise<T>) {
   }
 }
 
+const Jobs = lazy(async () => ({ default: (await loadRoute(() => import("../pages/Jobs"))).Jobs }));
 const Feed = lazy(async () => ({ default: (await loadRoute(() => import("../pages/Feed"))).Feed }));
 const BriefingDetail = lazy(async () => ({ default: (await loadRoute(() => import("../pages/BriefingDetail"))).BriefingDetail }));
 const ItemDetail = lazy(async () => ({ default: (await loadRoute(() => import("../pages/ItemDetail"))).ItemDetail }));
@@ -55,6 +56,7 @@ class RouteErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
 const pageNames: Record<string, string> = {
   "/": "最新动态",
   "/feed": "情报库",
+  "/jobs": "招聘",
   "/reports": "简报",
   "/settings": "设置",
   "/tasks": "任务收件箱",
@@ -68,6 +70,7 @@ const desktopNav = [
   { to: "/feed", label: "情报库", icon: ListFilter },
   { to: "/reports", label: "简报", icon: BookOpenText },
   { to: "/topics", label: "研究主题", icon: Tags },
+  { to: "/jobs", label: "招聘", icon: BriefcaseBusiness },
   { to: "/settings", label: "设置", icon: Settings2 },
 ];
 
@@ -197,6 +200,7 @@ export function AppShell() {
                 <Route path="/traces/:id" component={TraceDetail} />
                 <Route path="/tasks/:id" component={TaskDetail} />
                 <Route path="/topics/:id" component={TopicDetailPage} />
+                <Route path="/jobs" component={Jobs} />
                 <Route path="/feed" component={Feed} />
                 <Route path="/reports" component={Reports} />
                 <Route path="/topics" component={Topics} />

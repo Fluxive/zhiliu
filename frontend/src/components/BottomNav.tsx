@@ -1,4 +1,4 @@
-import { BookOpenText, Tags, House, ListFilter, Settings2 } from "lucide-react";
+import { BookOpenText, BriefcaseBusiness, Tags, House, ListFilter, Settings2 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 const entries = [
@@ -6,7 +6,7 @@ const entries = [
   { to: "/feed", label: "情报库", icon: ListFilter },
   { to: "/reports", label: "简报", icon: BookOpenText },
   { to: "/topics", label: "主题", icon: Tags },
-
+  { to: "/jobs", label: "招聘", icon: BriefcaseBusiness },
   { to: "/settings", label: "设置", icon: Settings2 },
 ];
 
