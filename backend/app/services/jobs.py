@@ -35,46 +35,68 @@ TTL = 30 * 60
 MAX_STALE = 6 * 3600
 RETRY_AFTER = 5 * 60
 LOCAL_TIME = ZoneInfo("Asia/Shanghai")
-# These role names are overwhelmingly game-production roles. Keep generic
-# product planning available while removing the game-specific planning track.
-EXCLUDED_TITLE = re.compile(
-    r"(?:游戏|手游|端游|页游|棋牌|卡牌|开放世界|射击|玩法|关卡|战斗|数值|商业化|系统).{0,10}(?:策划|企划)"
-    r"|(?:策划|企划).{0,10}(?:游戏|手游|端游|页游|棋牌|卡牌|开放世界|射击|玩法|关卡|战斗|数值|商业化|系统)"
-    r"|(?:关卡|战斗|数值|玩法|商业化|系统|任务|主|叙事|武器|技术|氛围|NPC|项目)策划",
-    re.I,
+
+# Keep ambiguous words like "系统", "任务" and "Mod" out of general JD matching.
+GAME_PLANNING = re.compile(
+    r"(?:关卡|战斗|数值|玩法|任务|主|叙事|武器|氛围|NPC|系统|商业化)(?:策划|企划)"
+    r"|(?:游戏|手游|端游|页游|棋牌|卡牌|开放世界|射击).*(?:策划|企划)"
+    r"|(?:策划|企划).*(?:游戏|手游|端游|页游|棋牌|卡牌|开放世界|射击)", re.I,
 )
 GAME_CONTEXT = re.compile(
-    r"游戏|手游|端游|页游|棋牌|卡牌|开放世界|大世界|射击|搜打撤|动作|关卡|战斗|数值|玩法|商业化|系统|任务|叙事|武器|音乐|NPC|王者|荣耀|三角洲|地下城|天美|工作室|项目组|UE5|UGC|Mod",
-    re.I,
+    r"游戏|手游|端游|页游|棋牌|卡牌|开放世界|大世界|射击|搜打撤|关卡|战斗|玩法|武器|NPC|王者荣耀|三角洲行动|"
+    r"地下城与勇士|天美|和平精英|金铲铲之战|魔方工作室|UE[45]|UE微恐|Unreal Engine|PUBG|"
+    r"(?<![a-z])(?:games?|gameplay|gaming)(?![a-z])", re.I,
 )
-GAME_DEVELOPMENT = re.compile(
-    r"开发|研发|工程|程序|客户端|服务器|服务端|引擎|技术美术|TA|动画|美术|原画|建模|渲染|图形|音频|测试|运维|架构",
-    re.I,
+GAME_ROLE = re.compile(
+    r"策划|企划|开发|研发|工程|程序|主程|客户端|服务器|服务端|引擎|技术美术|动画|美术|原画|建模|渲染|图形|音频|测试|运维|架构"
+    r"|\b(?:developer|engineer|designer|programmer)\b", re.I,
 )
 HARDWARE_ROLE = re.compile(
-    r"硬件|嵌入式|电子|电路|芯片|FPGA|PCB|射频|通信硬件|硬件研发|硬件工程",
-    re.I,
+    r"硬件|嵌入式|电子工程|消费电子|电路|芯片(?:设计|验证|架构|研发|工程师)|FPGA|PCB|射频|结构工程师|\bhardware engineer", re.I,
+)
+SERVICE_ROLE = re.compile(
+    r"售\s*后|客\s*服|客户服务|客户支持|客诉|热线专员|呼叫中心|(?:电话|接听|热线)坐席"
+    r"|\b(?:after[- ]?sales?|customer (?:support|service|care)|call cent(?:er|re))\b", re.I,
+)
+# A person building a customer service bot is still an engineering candidate.
+SOFTWARE_ROLE = re.compile(
+    r"算法|研发|软件开发|后端|后台开发|前端|全栈|系统开发|平台开发|模型训练|机器学习|自然语言处理|NLP"
+    r"|\b(?:software|machine learning|backend|frontend|full[- ]?stack) engineer", re.I,
+)
+INFRA_ROLE = re.compile(
+    r"AI\s*(?:infra|基础设施)|推理(?:加速|优化|平台|部署|系统|引擎|服务)|训推|分布式(?:推理|训练|系统)|"
+    r"机器学习系统|算子优化|KV\s*cache|CUDA|GPU\s*(?:kernel|计算|性能)|"
+    r"\b(?:inference|training infrastructure|model performance|distributed systems)\b", re.I,
+)
+ENGINEERING_ROLE = re.compile(
+    r"开发|研发|算法|研究员|研究实习|工程师|架构师|科学家|技术负责人|训推优化|"
+    r"\b(?:engineer(?:ing)?|developer|research(?:er)?|scientist|architect|SRE)\b", re.I,
 )
 
 
 def excluded_title(title: str) -> bool:
-    """Keep game-planning roles out of the general technical job radar."""
-    return bool(EXCLUDED_TITLE.search(title.casefold()))
+    """Match planning titles that can identify a game even without a JD."""
+    return bool(GAME_PLANNING.search(title))
 
 
 def excluded_job(job: "Job") -> bool:
-    title = job.title.casefold()
-    if HARDWARE_ROLE.search(title):
+    title = job.title
+    if SERVICE_ROLE.search(title) and not SOFTWARE_ROLE.search(title):
         return True
-    if GAME_CONTEXT.search(title):
+    if HARDWARE_ROLE.search(title) or GAME_CONTEXT.search(title) or excluded_title(title):
         return True
-    if "策划" not in title and "企划" not in title:
-        context = " ".join((job.title, job.company, job.description, job.requirements)).casefold()
-        return bool(GAME_CONTEXT.search(context) and GAME_DEVELOPMENT.search(title))
-    if excluded_title(title):
+    if not GAME_ROLE.search(title):
+        return False
+    # Responsibilities identify the actual work. Optional experience alone does not.
+    if re.search(r"《[^》]+》.*(?:策划|主程|开发|客户端|服务器|服务端)", title):
         return True
-    context = " ".join((job.title, job.company, job.description, job.requirements)).casefold()
-    return bool(GAME_CONTEXT.search(context))
+    return bool(GAME_CONTEXT.search(job.company) or GAME_CONTEXT.search(job.description[:1000]))
+
+
+def _role_priority(title: str) -> int:
+    if ENGINEERING_ROLE.search(title) or SOFTWARE_ROLE.search(title):
+        return 2 if INFRA_ROLE.search(title) else 1
+    return 0
 
 
 def platform_for(name: str) -> str:
@@ -375,9 +397,11 @@ class JobCatalog:
         terms = [_matcher(term) for term in dict.fromkeys(q.casefold().split())]
         city = location.strip().casefold()
         cities = (city, "remote") if city == "远程" else (city,)
-        matches: dict[str, list[tuple[int, Job]]] = {key: [] for key in PLATFORMS}
+        matches: dict[str, list[tuple[int, int, Job]]] = {key: [] for key in PLATFORMS}
         for job in self.rows().values():
-            if excluded_job(job) or (source and job.source != source) or (paid and not job.disclosed) or not any(place in job.location.casefold() for place in cities):
+            if (source and job.source != source) or (paid and not job.disclosed):
+                continue
+            if not any(place in job.location.casefold() for place in cities) or excluded_job(job):
                 continue
             title = job.title.casefold()
             title_hits = sum(bool(term.search(title)) for term in terms)
@@ -394,20 +418,30 @@ class JobCatalog:
                     continue
             if len(terms) > 1 and q.strip().casefold() in title:
                 score += 1
-            matches[job.source].append((score, job))
-        # Keep sources visible and prefer each board's newest dated entries, never the retrieval time.
+            # Explicit matches outrank preferences. For equally relevant titles,
+            # bring Infra and software roles ahead of unrelated openings.
+            matches[job.source].append((score, _role_priority(title), job))
+        # Interleave sources within each relevance tier, newest source dates first.
         for group in matches.values():
-            group.sort(key=lambda pair: pair[1].published or pair[1].updated, reverse=True)
-        ranked = [pair for group in zip_longest(*matches.values()) for pair in group if pair is not None]
-        ranked.sort(key=lambda pair: pair[0], reverse=True)
+            group.sort(key=lambda row: (row[0], row[1], row[2].published or row[2].updated), reverse=True)
+        interleaved = (row for group in zip_longest(*matches.values()) for row in group if row is not None)
+        # Keep each city's original listing accessible, but show other employers
+        # before repeats of the same role at an equal relevance score.
+        seen = set()
+        ordered = []
+        for score, priority, job in interleaved:
+            key = (score, job.company.casefold() or job.id, job.title.casefold())
+            ordered.append(((score, priority > 0, key not in seen, priority), job))
+            seen.add(key)
+        ordered.sort(key=lambda entry: entry[0], reverse=True)
         selected = [(platform_for(key), board) for key, board in self.boards.items()
                     if not source or platform_for(key) == source]
         fetched = [board.fetched for _, board in selected if board.fetched]
         failed = {platform for platform, board in selected if board.failed}
         return {
             "items": [{**job.card(), "matchExcerpt": _excerpt(job, terms)}
-                      for _, job in ranked[offset:offset + limit]],
-            "total": len(ranked),
+                      for _, job in ordered[offset:offset + limit]],
+            "total": len(ordered),
             "fetchedAt": max(fetched).isoformat() if fetched else None,
             "partialSources": [PLATFORMS[s] for s in sorted(failed)],
         }

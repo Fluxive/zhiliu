@@ -150,6 +150,57 @@ def test_general_job_radar_excludes_game_planning_roles(monkeypatch, client):
     assert [item["id"] for item in result["items"]] == ["infra"]
 
 
+@pytest.mark.parametrize("title", [
+    "售后实习生", "售 后 实习生", "售后技术支持工程师", "电商客服专员", "客户服务代表", "客诉处理专员",
+    "After-Sales Intern", "Customer Support Specialist", "Customer Service Representative",
+    "《怪物猎人：旅人》-服务器开发工程师", "UE微恐轻动作项目-资深系统策划", "Game Backend Developer",
+])
+def test_exclude_service_roles_even_when_jd_mentions_ai(title):
+    job = Job("nowcoder", "1", "https://example.org/1", title, "示例", "深圳", description="AI 产品的退货登记")
+    assert excluded_job(job)
+
+
+@pytest.mark.parametrize("title", [
+    "分布式推理系统工程师", "AI Infra后端开发实习生", "智能客服算法实习生", "客服部研发负责人",
+    "AI Agent 开发实习生（智能体系统与服务端方向）", "Software Engineer - Model Performance Systems",
+    "World Model Research Intern", "软件开发工程师", "智能客服平台开发工程师",
+])
+def test_keep_technical_roles_with_ambiguous_terms(title):
+    job = Job("ashby", "1", "https://example.org/1", title, "Modal", "深圳",
+              description="设计售后任务队列和客服系统，优化 Model 并行度", requirements="有游戏开发经验加分")
+    assert not excluded_job(job)
+
+
+def test_job_priority_and_filtering_apply_before_pagination(monkeypatch, client):
+    catalog = JobCatalog()
+    monkeypatch.setattr(jobs_api, "catalog", catalog)
+    monkeypatch.setattr(jobs, "BOARDS", {"nowcoder-1": ""})
+    rows = [
+        Job("nowcoder", str(i), f"https://example.org/{i}", title, company, city, salary="200-210元/天")
+        for i, (title, company, city) in enumerate([
+            ("售后实习生", "思必驰", "深圳"),
+            ("招聘实习生", "A", "深圳"),
+            ("算法实习生", "B", "深圳"),
+            ("AI Infra后端开发实习生", "C", "北京"),
+            ("AI Infra后端开发实习生", "C", "西安"),
+            ("分布式训练工程师", "D", "深圳"),
+        ])
+    ]
+    catalog.boards = {"nowcoder-1": Board(rows, time.monotonic(), datetime.now(timezone.utc))}
+
+    def search(**params):
+        return client.get("/api/jobs", params={"paid": True, **params}).json()
+
+    first = search(limit=2)
+    assert first["total"] == 5
+    assert [row["id"] for row in first["items"]] == ["3", "5"]
+    assert [row["id"] for row in search(offset=2)["items"]] == ["2", "4", "1"]
+    assert search(q="售后实习生", titleOnly=True)["total"] == 0
+    assert search(q="实习", location="深圳")["total"] == 2
+    assert search(location="西安")["items"][0]["id"] == "4"
+    assert search(q="招聘")["items"][0]["id"] == "1"
+
+
 @pytest.mark.asyncio
 async def test_catalog_deduplicates_refresh_and_expires_stale_rows(monkeypatch):
     # The test never uses the host proxy configuration or makes a network request.

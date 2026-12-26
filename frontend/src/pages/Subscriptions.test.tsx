@@ -99,6 +99,7 @@ it("按城市订阅公开薪资岗位时不擅自添加 AI 关键词或创建订
   const prompt = (screen.getByLabelText("Hermes任务说明") as HTMLTextAreaElement).value;
   expect(prompt).toContain('"地点":"西安"');
   expect(prompt).toContain('"仅公开薪资":true');
+  expect(prompt).toContain("排除售后服务、人工客服");
   expect(post).not.toHaveBeenCalled();
 });
 
