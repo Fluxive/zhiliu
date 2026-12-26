@@ -47,6 +47,10 @@ GAME_CONTEXT = re.compile(
     r"游戏|手游|端游|页游|棋牌|卡牌|开放世界|大世界|射击|搜打撤|动作|关卡|战斗|数值|玩法|商业化|系统|任务|叙事|武器|音乐|NPC|王者|荣耀|三角洲|地下城|天美|工作室|项目组|UE5|UGC|Mod",
     re.I,
 )
+GAME_DEVELOPMENT = re.compile(
+    r"开发|研发|工程|程序|客户端|服务器|服务端|引擎|技术美术|TA|动画|美术|原画|建模|渲染|图形|音频|测试|运维|架构",
+    re.I,
+)
 
 
 def excluded_title(title: str) -> bool:
@@ -56,8 +60,11 @@ def excluded_title(title: str) -> bool:
 
 def excluded_job(job: "Job") -> bool:
     title = job.title.casefold()
+    if GAME_CONTEXT.search(title):
+        return True
     if "策划" not in title and "企划" not in title:
-        return False
+        context = " ".join((job.title, job.company, job.description, job.requirements)).casefold()
+        return bool(GAME_CONTEXT.search(context) and GAME_DEVELOPMENT.search(title))
     if excluded_title(title):
         return True
     context = " ".join((job.title, job.company, job.description, job.requirements)).casefold()
