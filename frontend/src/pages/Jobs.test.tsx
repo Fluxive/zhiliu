@@ -63,6 +63,23 @@ it("平台、地点、职位名和薪资筛选可带入草稿，清空后不会�
   expect(screen.getByLabelText("工作地点")).toHaveValue("");
 });
 
+it("实习和正式岗位使用清晰的双段切换并保留链接状态", async () => {
+  renderJobs();
+  await screen.findByText(job.title);
+  expect(screen.getByLabelText("正式岗位")).toBeChecked();
+  expect(screen.getByLabelText("实习岗位")).toBeChecked();
+  await userEvent.click(screen.getByLabelText("正式岗位"));
+  await waitFor(() => expect(get.mock.lastCall?.[0]).toContain("employment=intern"));
+  expect(screen.getByLabelText("正式岗位")).not.toBeChecked();
+  expect(screen.getByLabelText("实习岗位")).toBeChecked();
+  await userEvent.click(screen.getByLabelText("正式岗位"));
+  await waitFor(() => expect(get.mock.lastCall?.[0]).toBeTruthy());
+  expect(screen.getByLabelText("正式岗位")).toBeChecked();
+  expect(screen.getByLabelText("实习岗位")).toBeChecked();
+  const preset = new URL(screen.getByRole("link", { name: "订阅岗位" }).getAttribute("href")!, location.origin);
+  expect(preset.searchParams.get("employment")).toBeNull();
+});
+
 it("平台无可用数据时不会显示正常的空结果，详情读取失败时仍可去原站", async () => {
   get.mockResolvedValueOnce({ items: [], total: 0, partialSources: ["牛客"], fetchedAt: null });
   renderJobs();

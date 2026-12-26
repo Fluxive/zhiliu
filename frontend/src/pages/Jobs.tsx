@@ -155,6 +155,17 @@ export function Jobs() {
     window.scrollTo({ top: 0 });
   }
 
+  function toggleEmployment(kind: "intern" | "fulltime") {
+    if (employmentFilter === "all") {
+      search({ employment: kind === "intern" ? "fulltime" : "intern" });
+    } else if (employmentFilter === kind) {
+      // Keep one category selected so the list never becomes ambiguous.
+      return;
+    } else {
+      search({ employment: "all" });
+    }
+  }
+
   return (
     <section className="jobs-page">
       <div className="jobs-heading">
@@ -175,14 +186,13 @@ export function Jobs() {
           {Object.entries(sources).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
         <label><input type="checkbox" checked={paid} onChange={e => search({ paid: e.target.checked })} />只看有薪资</label>
-        <select aria-label="招聘类型" value={employmentFilter} onChange={e => search({ employment: e.target.value as "all" | "intern" | "fulltime" })}>
-          <option value="all">实习与正式</option>
-          <option value="intern">实习岗位</option>
-          <option value="fulltime">正式岗位</option>
-        </select>
+        <div className="employment-checks" role="group" aria-label="招聘类型">
+          <label><input type="checkbox" checked={employmentFilter !== "intern"} onChange={() => toggleEmployment("fulltime")} />正式岗位</label>
+          <label><input type="checkbox" checked={employmentFilter !== "fulltime"} onChange={() => toggleEmployment("intern")} />实习岗位</label>
+        </div>
         <label><input type="checkbox" checked={titleOnly} onChange={e => search({ titleOnly: e.target.checked })} />只搜职位名</label>
-        {(keyword || location || paid || titleOnly || source || employmentFilter !== "all" || draft || city) &&
-          <button type="button" onClick={() => search({ q: "", location: "", paid: false, titleOnly: false, source: "", employment: "all" })}>清空</button>}
+        {(keyword || location || paid || titleOnly || source || draft || city) &&
+          <button type="button" onClick={() => search({ q: "", location: "", paid: false, titleOnly: false, source: "", employment: "fulltime" })}>清空</button>}
       </div>
       <div className="jobs-portals">
         <span>去其他网站搜</span>
@@ -196,7 +206,7 @@ export function Jobs() {
           <details>
             <summary>查询范围</summary>
             <p>牛客的部分校招和实习岗位、猎聘的部分技术和实习岗位、腾讯招聘，以及 Ashby 上 Baseten、Modal、Cyvl 的公开岗位。支持用“央国企”“军工”“科研院所”等词检索公开 JD。{titleOnly ? "当前只匹配职位名称。" : "默认搜索职位、公司和已有的岗位描述，优先显示职位名匹配的结果。"}薪资沿用原站标注，是否仍在招聘请以原站为准。</p>
-            <p>匹配程度相同时，AI Infra、算法和软件研发岗位优先。已过滤售后服务、人工客服、游戏策划与开发、硬件工程和前端开发岗位。</p>
+            <p>当前分类为{employmentFilter === "all" ? "实习与正式岗位" : employmentFilter === "intern" ? "实习岗位" : "正式岗位"}。匹配程度相同时，AI Infra、算法和软件研发岗位优先。已过滤售后服务、人工客服、游戏策划与开发、硬件工程和前端开发岗位。</p>
             {data.fetchedAt && <p>所选平台最近一次获取于 {new Date(data.fetchedAt).toLocaleString("zh-CN", { hour12: false })}，每 30 分钟按需刷新。</p>}
           </details>
         </div>
