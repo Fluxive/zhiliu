@@ -125,7 +125,10 @@ def test_search_uses_only_selected_boards_and_shows_why_a_jd_matched(monkeypatch
 def test_general_job_radar_excludes_game_planning_roles(monkeypatch, client):
     assert excluded_title("游戏策划")
     assert excluded_title("手游系统策划")
+    assert excluded_title("资深数值策划")
+    assert excluded_title("关卡策划")
     assert not excluded_title("游戏引擎开发工程师")
+    assert not excluded_title("产品策划经理")
     catalog = JobCatalog()
     monkeypatch.setattr(jobs_api, "catalog", catalog)
     monkeypatch.setattr(jobs, "BOARDS", {"tencent": ""})

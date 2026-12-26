@@ -35,7 +35,14 @@ TTL = 30 * 60
 MAX_STALE = 6 * 3600
 RETRY_AFTER = 5 * 60
 LOCAL_TIME = ZoneInfo("Asia/Shanghai")
-EXCLUDED_TITLE = re.compile(r"(?:游戏|手游|端游|页游|棋牌).{0,10}(?:策划|企划)|(?:策划|企划).{0,10}(?:游戏|手游|端游|页游|棋牌)", re.I)
+# These role names are overwhelmingly game-production roles. Keep generic
+# product planning available while removing the game-specific planning track.
+EXCLUDED_TITLE = re.compile(
+    r"(?:游戏|手游|端游|页游|棋牌|卡牌|开放世界|射击|玩法|关卡|战斗|数值|商业化|系统).{0,10}(?:策划|企划)"
+    r"|(?:策划|企划).{0,10}(?:游戏|手游|端游|页游|棋牌|卡牌|开放世界|射击|玩法|关卡|战斗|数值|商业化|系统)"
+    r"|(?:关卡|战斗|数值|玩法|商业化|系统)策划",
+    re.I,
+)
 
 
 def excluded_title(title: str) -> bool:
