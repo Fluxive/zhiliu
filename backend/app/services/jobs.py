@@ -51,6 +51,10 @@ GAME_DEVELOPMENT = re.compile(
     r"开发|研发|工程|程序|客户端|服务器|服务端|引擎|技术美术|TA|动画|美术|原画|建模|渲染|图形|音频|测试|运维|架构",
     re.I,
 )
+HARDWARE_ROLE = re.compile(
+    r"硬件|嵌入式|电子|电路|芯片|FPGA|PCB|射频|通信硬件|硬件研发|硬件工程",
+    re.I,
+)
 
 
 def excluded_title(title: str) -> bool:
@@ -60,6 +64,8 @@ def excluded_title(title: str) -> bool:
 
 def excluded_job(job: "Job") -> bool:
     title = job.title.casefold()
+    if HARDWARE_ROLE.search(title):
+        return True
     if GAME_CONTEXT.search(title):
         return True
     if "策划" not in title and "企划" not in title:

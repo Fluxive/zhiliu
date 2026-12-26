@@ -134,6 +134,8 @@ def test_general_job_radar_excludes_game_planning_roles(monkeypatch, client):
     assert excluded_job(Job("tencent", "game", "https://example.org/game", "经济安全策划", "某游戏工作室", "上海"))
     assert excluded_job(Job("tencent", "server", "https://example.org/server", "游戏服务器开发工程师", "某公司", "上海"))
     assert excluded_job(Job("tencent", "client", "https://example.org/client", "手游客户端开发", "某公司", "上海"))
+    assert excluded_job(Job("tencent", "hardware", "https://example.org/hardware", "硬件工程师", "某公司", "上海"))
+    assert excluded_job(Job("tencent", "fpga", "https://example.org/fpga", "FPGA 硬件研发", "某公司", "上海"))
     assert not excluded_job(Job("tencent", "engine", "https://example.org/engine", "图形引擎开发工程师", "某科技公司", "上海"))
     assert not excluded_job(Job("tencent", "product", "https://example.org/product", "产品策划经理", "某科技公司", "上海"))
     catalog = JobCatalog()
