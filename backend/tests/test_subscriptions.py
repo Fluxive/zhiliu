@@ -114,6 +114,8 @@ def test_subscription_presets_expose_research_engineering_and_people_radar(clien
     assert response.json()[0]["kind"] == "paper"
     assert "arXiv" in response.json()[0]["sources"]
     assert "排除售后服务、人工客服" in response.json()[-1]["prompt"]
+    assert "前端开发" in response.json()[-1]["prompt"]
+    assert "央国企" in response.json()[-1]["prompt"]
 
 
 def test_apply_subscription_preset_is_idempotent(client: TestClient) -> None:

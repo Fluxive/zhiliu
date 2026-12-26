@@ -187,8 +187,8 @@ export function Jobs() {
           <span aria-live="polite">{data.fetchedAt ? <><strong>{data.total.toLocaleString("zh-CN")}</strong> 个匹配岗位</> : "职位源暂时不可用"}</span>
           <details>
             <summary>查询范围</summary>
-            <p>牛客的部分校招和实习岗位、猎聘的部分技术和实习岗位、腾讯招聘，以及 Ashby 上 Baseten、Modal、Cyvl 的公开岗位。{titleOnly ? "当前只匹配职位名称。" : "默认搜索职位、公司和已有的岗位描述，优先显示职位名匹配的结果。"}薪资沿用原站标注，是否仍在招聘请以原站为准。</p>
-            <p>匹配程度相同时，AI Infra、算法和软件研发岗位优先。已过滤售后服务、人工客服、游戏策划与开发、硬件工程岗位。</p>
+            <p>牛客的部分校招和实习岗位、猎聘的部分技术和实习岗位、腾讯招聘，以及 Ashby 上 Baseten、Modal、Cyvl 的公开岗位。支持用“央国企”“军工”“科研院所”等词检索公开 JD。{titleOnly ? "当前只匹配职位名称。" : "默认搜索职位、公司和已有的岗位描述，优先显示职位名匹配的结果。"}薪资沿用原站标注，是否仍在招聘请以原站为准。</p>
+            <p>匹配程度相同时，AI Infra、算法和软件研发岗位优先。已过滤售后服务、人工客服、游戏策划与开发、硬件工程和前端开发岗位。</p>
             {data.fetchedAt && <p>所选平台最近一次获取于 {new Date(data.fetchedAt).toLocaleString("zh-CN", { hour12: false })}，每 30 分钟按需刷新。</p>}
           </details>
         </div>

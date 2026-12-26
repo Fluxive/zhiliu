@@ -58,6 +58,10 @@ SERVICE_ROLE = re.compile(
     r"售\s*后|客\s*服|客户服务|客户支持|客诉|热线专员|呼叫中心|(?:电话|接听|热线)坐席"
     r"|\b(?:after[- ]?sales?|customer (?:support|service|care)|call cent(?:er|re))\b", re.I,
 )
+FRONTEND_ROLE = re.compile(
+    r"前端|前台开发|网页开发|Web开发|UI工程|前端架构|\bfront[- ]?end(?: engineer| developer)?\b",
+    re.I,
+)
 # A person building a customer service bot is still an engineering candidate.
 SOFTWARE_ROLE = re.compile(
     r"算法|研发|软件开发|后端|后台开发|前端|全栈|系统开发|平台开发|模型训练|机器学习|自然语言处理|NLP"
@@ -67,6 +71,10 @@ INFRA_ROLE = re.compile(
     r"AI\s*(?:infra|基础设施)|推理(?:加速|优化|平台|部署|系统|引擎|服务)|训推|分布式(?:推理|训练|系统)|"
     r"机器学习系统|算子优化|KV\s*cache|CUDA|GPU\s*(?:kernel|计算|性能)|"
     r"\b(?:inference|training infrastructure|model performance|distributed systems)\b", re.I,
+)
+PUBLIC_RESEARCH_CONTEXT = re.compile(
+    r"央企|国企|国资|军工|军队|军事科学院|中国科学院|中科院|研究所|研究院|科研院所|兵器|航天|航空|船舶|电子科技|航空工业|航天科技|航天科工|中国兵器|中国船舶|中电科|核工业|电科院",
+    re.I,
 )
 ENGINEERING_ROLE = re.compile(
     r"开发|研发|算法|研究员|研究实习|工程师|架构师|科学家|技术负责人|训推优化|"
@@ -81,6 +89,8 @@ def excluded_title(title: str) -> bool:
 
 def excluded_job(job: "Job") -> bool:
     title = job.title
+    if FRONTEND_ROLE.search(title):
+        return True
     if SERVICE_ROLE.search(title) and not SOFTWARE_ROLE.search(title):
         return True
     if HARDWARE_ROLE.search(title) or GAME_CONTEXT.search(title) or excluded_title(title):
@@ -97,6 +107,11 @@ def _role_priority(title: str) -> int:
     if ENGINEERING_ROLE.search(title) or SOFTWARE_ROLE.search(title):
         return 2 if INFRA_ROLE.search(title) else 1
     return 0
+
+
+def _organization_priority(job: "Job") -> int:
+    context = " ".join((job.title, job.company, job.description[:500])).casefold()
+    return 2 if PUBLIC_RESEARCH_CONTEXT.search(context) else 0
 
 
 def platform_for(name: str) -> str:
@@ -119,6 +134,9 @@ TERMS = {
     "机器学习": ("machine learning",), "大模型": ("llm", "large language model"),
     "前端": ("frontend", "front-end"), "后端": ("backend", "back-end"),
     "全职": ("fulltime", "full-time"), "远程": ("remote",),
+    "央国企": ("央企", "国企", "国资", "军工", "研究所", "研究院", "科学院", "中科院"),
+    "军工": ("军工", "兵器", "航天", "航空", "船舶", "电子科技", "研究所", "研究院"),
+    "科研院所": ("科研院所", "研究所", "研究院", "科学院", "中科院", "军事科学院"),
 }
 
 
@@ -420,18 +438,18 @@ class JobCatalog:
                 score += 1
             # Explicit matches outrank preferences. For equally relevant titles,
             # bring Infra and software roles ahead of unrelated openings.
-            matches[job.source].append((score, _role_priority(title), job))
+            matches[job.source].append((score, _role_priority(title), _organization_priority(job), job))
         # Interleave sources within each relevance tier, newest source dates first.
         for group in matches.values():
-            group.sort(key=lambda row: (row[0], row[1], row[2].published or row[2].updated), reverse=True)
+            group.sort(key=lambda row: (row[0], row[2], row[1], row[3].published or row[3].updated), reverse=True)
         interleaved = (row for group in zip_longest(*matches.values()) for row in group if row is not None)
         # Keep each city's original listing accessible, but show other employers
         # before repeats of the same role at an equal relevance score.
         seen = set()
         ordered = []
-        for score, priority, job in interleaved:
+        for score, priority, organization_priority, job in interleaved:
             key = (score, job.company.casefold() or job.id, job.title.casefold())
-            ordered.append(((score, priority > 0, key not in seen, priority), job))
+            ordered.append(((score, organization_priority, priority, key not in seen), job))
             seen.add(key)
         ordered.sort(key=lambda entry: entry[0], reverse=True)
         selected = [(platform_for(key), board) for key, board in self.boards.items()

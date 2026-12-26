@@ -136,6 +136,8 @@ def test_general_job_radar_excludes_game_planning_roles(monkeypatch, client):
     assert excluded_job(Job("tencent", "client", "https://example.org/client", "手游客户端开发", "某公司", "上海"))
     assert excluded_job(Job("tencent", "hardware", "https://example.org/hardware", "硬件工程师", "某公司", "上海"))
     assert excluded_job(Job("tencent", "fpga", "https://example.org/fpga", "FPGA 硬件研发", "某公司", "上海"))
+    assert excluded_job(Job("tencent", "frontend", "https://example.org/frontend", "前端开发工程师", "某公司", "上海"))
+    assert excluded_job(Job("ashby", "frontend-en", "https://example.org/frontend-en", "Frontend Engineer", "某公司", "上海"))
     assert not excluded_job(Job("tencent", "engine", "https://example.org/engine", "图形引擎开发工程师", "某科技公司", "上海"))
     assert not excluded_job(Job("tencent", "product", "https://example.org/product", "产品策划经理", "某科技公司", "上海"))
     catalog = JobCatalog()
@@ -194,11 +196,26 @@ def test_job_priority_and_filtering_apply_before_pagination(monkeypatch, client)
     first = search(limit=2)
     assert first["total"] == 5
     assert [row["id"] for row in first["items"]] == ["3", "5"]
-    assert [row["id"] for row in search(offset=2)["items"]] == ["2", "4", "1"]
+    assert [row["id"] for row in search(offset=2)["items"]] == ["4", "2", "1"]
     assert search(q="售后实习生", titleOnly=True)["total"] == 0
     assert search(q="实习", location="深圳")["total"] == 2
     assert search(location="西安")["items"][0]["id"] == "4"
     assert search(q="招聘")["items"][0]["id"] == "1"
+
+
+def test_public_research_terms_expand_and_prioritize_organizations(monkeypatch, client):
+    catalog = JobCatalog()
+    monkeypatch.setattr(jobs_api, "catalog", catalog)
+    monkeypatch.setattr(jobs, "BOARDS", {"nowcoder-1": ""})
+    rows = [
+        Job("nowcoder", "a", "https://example.org/a", "算法工程师", "某民营公司", "北京", description="机器学习"),
+        Job("nowcoder", "b", "https://example.org/b", "算法工程师", "中国科学院某研究所", "北京", description="机器学习"),
+        Job("nowcoder", "c", "https://example.org/c", "软件研发工程师", "某航天研究院", "北京", description="AI平台"),
+    ]
+    catalog.boards = {"nowcoder-1": Board(rows, time.monotonic(), datetime.now(timezone.utc))}
+    result = client.get("/api/jobs", params={"q": "央国企"}).json()
+    assert result["total"] == 2
+    assert [item["id"] for item in result["items"]] == ["b", "c"]
 
 
 @pytest.mark.asyncio
