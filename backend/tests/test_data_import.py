@@ -306,3 +306,18 @@ def test_import_handles_more_than_one_thousand_items(client: TestClient, db_sess
     assert db_session.scalar(select(func.count()).select_from(IntelligenceItem)) == 1005
     assert db_session.scalar(select(func.count()).select_from(ItemTag)) == 1005
     assert db_session.scalar(select(func.count()).select_from(ItemTopic)) == 1005
+
+def test_job_import_preserves_details_and_rejects_invalid_data(client, db_session):
+    payload = import_payload()
+    details = {"company": "测试公司", "location": "北京", "salary": "500元/天", "skills": ["CUDA"]}
+    payload["data"]["items"][0].update(kind="job", jobDetails=details)
+    payload["data"]["subscriptionRefs"][0]["kind"] = "job"
+    raw, result = preview(client, payload)
+    assert confirm(client, raw, result["previewToken"]).status_code == 200
+    item = db_session.scalars(select(IntelligenceItem)).one()
+    assert json.loads(item.job_details_json) == details
+    exported = client.get("/api/export", params={"format": "json", "kind": "job"}).json()
+    assert exported["data"]["items"][0]["jobDetails"] == details
+    payload["data"]["items"][0]["jobDetails"] = {"salary": {"guess": 3000}}
+    rejected = client.post("/api/import/preview", json=payload)
+    assert rejected.status_code == 422

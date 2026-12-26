@@ -204,7 +204,10 @@ def publication_hash(payload: PublishPayload) -> str:
         exclude={"idempotency_key"},
     )
     items = body.get("items", [])
-    for item in items:
+    for item, original in zip(items, payload.items):
+        if payload.kind == "job" and original.job_details is not None:
+            # Explicit null withdraws a value, whereas an omitted field retains it.
+            item["jobDetails"] = original.job_details.model_dump(by_alias=True, exclude_unset=True)
         item["url"] = normalize_url(item["url"]).rstrip("/")
         item["keywords"] = sorted(item.get("keywords", []), key=str.casefold)
     body["items"] = sorted(

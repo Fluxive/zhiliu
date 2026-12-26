@@ -2,6 +2,8 @@ import json
 import re
 import unicodedata
 
+from collections.abc import Mapping
+
 from sqlalchemy import inspect, select
 from sqlalchemy.orm import Session
 
@@ -31,13 +33,20 @@ def ensure_topic(db: Session, name: str, *, source: str = "keyword") -> Topic | 
     return topic
 
 
-def link_item_topics(db: Session, item: IntelligenceItem) -> None:
+def link_item_topics(
+    db: Session,
+    item: IntelligenceItem,
+    *,
+    topic_cache: dict[str, Topic] | None = None,
+    existing: set[int] | None = None,
+    subscriptions: Mapping[int, Subscription] | None = None,
+) -> None:
     try:
         names = json.loads(item.keywords_json or "[]")
     except (TypeError, json.JSONDecodeError):
         names = []
     candidates = [(str(name), "keyword", 1.0) for name in names]
-    subscription = db.get(Subscription, item.subscription_id)
+    subscription = subscriptions.get(item.subscription_id) if subscriptions is not None else db.get(Subscription, item.subscription_id)
     if subscription is not None:
         subscription_names = [subscription.name]
         try:
@@ -45,11 +54,18 @@ def link_item_topics(db: Session, item: IntelligenceItem) -> None:
         except (TypeError, json.JSONDecodeError):
             pass
         candidates.extend((str(name), "subscription", 0.8) for name in subscription_names)
-    existing = set(db.scalars(select(ItemTopic.topic_id).where(ItemTopic.item_id == item.id)).all())
+    existing = existing if existing is not None else set(db.scalars(select(ItemTopic.topic_id).where(ItemTopic.item_id == item.id)).all())
     for name, source, confidence in candidates:
         if normalize_topic(name) in {"news", "paper", "job"}:
             continue
-        topic = ensure_topic(db, name, source=source)
+        normalized = normalize_topic(name)
+        topic = None
+        if topic_cache is not None:
+            topic = topic_cache.get(normalized)
+        if topic is None:
+            topic = ensure_topic(db, name, source=source)
+            if topic_cache is not None and topic is not None:
+                topic_cache[normalized] = topic
         if topic and topic.id not in existing:
             db.add(ItemTopic(item_id=item.id, topic_id=topic.id, source=source, confidence=confidence))
             existing.add(topic.id)
@@ -64,9 +80,19 @@ def reconcile_topics(db: Session) -> None:
     if not {"is_invalid", "merged_into_id", "source_unavailable"}.issubset(item_columns):
         return
     items = db.scalars(select(IntelligenceItem)).all()
+    subscriptions = {record.id: record for record in db.scalars(select(Subscription)).all()}
+    topic_cache = {
+        normalized: topic
+        for normalized, topic in db.execute(
+            select(TopicAlias.normalized_name, Topic).join(Topic, Topic.id == TopicAlias.topic_id)
+        ).all()
+    }
+    linked = {}
+    for item_id, topic_id in db.execute(select(ItemTopic.item_id, ItemTopic.topic_id)).tuples().all():
+        linked.setdefault(item_id, set()).add(topic_id)
     for item in items:
-        link_item_topics(db, item)
-    for subscription in db.scalars(select(Subscription)).all():
+        link_item_topics(db, item, topic_cache=topic_cache, existing=linked.get(item.id, set()), subscriptions=subscriptions)
+    for subscription in subscriptions.values():
         names = [subscription.name]
         try:
             names.extend(json.loads(subscription.keywords_json or "[]"))

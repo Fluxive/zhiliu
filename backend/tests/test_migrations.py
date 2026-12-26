@@ -63,6 +63,9 @@ def test_empty_database_is_upgraded_to_traceable_schema(tmp_path: Path) -> None:
     assert task_indexes["uq_task_runs_active_report_series"]["unique"] == 1
     item_columns = {column["name"] for column in inspector.get_columns("intelligence_items")}
     assert {"is_invalid", "merged_into_id", "source_unavailable", "latest_change_type"} <= item_columns
+    assert "job_details_json" in item_columns
+    assert "job_details_json" in {c["name"] for c in inspector.get_columns("hermes_quality_decisions")}
+    assert "job_details_json" not in {c["name"] for c in inspector.get_columns("subscriptions")}
     assert "item_revisions" in inspector.get_table_names()
     assert {
         "item_tags", "saved_views", "item_bulk_operations", "item_changes",

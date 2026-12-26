@@ -1,4 +1,22 @@
-from datetime import datetime
+import asyncio
+import json
+import time
+from datetime import datetime, timedelta, timezone
+
+import httpx
+import pytest
+from sqlalchemy import select, text
+
+from app.api import jobs as jobs_api
+from app.mcp_server.schemas import PublishPayload
+from app.mcp_server.service import PublicationService, publication_hash
+from app.models import IntelligenceItem, TaskRun
+from app.services import jobs
+from app.services.hermes import HermesClient
+from app.services.jobs import Board, Job, JobCatalog
+from app.services.preferences import PreferenceService
+from app.services.report_service import build_report_prompt
+from app.services.run_service import RunService
 
 from app.services.jobs import parse_ashby, parse_liepin, parse_nowcoder, parse_tencent
 
@@ -39,3 +57,186 @@ def test_parse_nowcoder_filters_closed_and_keeps_original_salary() -> None:
     assert item.salary == "200-250元/天"
     assert item.requirements == "要求"
 
+
+    assert parse_nowcoder(html.replace('"status":0', '"status":2')) == []
+    assert parse_nowcoder(html.replace("9999999999999", "1000")) == []
+    assert parse_nowcoder(html.replace('detail/42', 'detail/43')) == []
+    assert not parse_nowcoder(html.replace("200-250元/天", "薪资面议"))[0].disclosed
+
+
+def test_ashby_only_displays_public_salary_and_trusted_job_links() -> None:
+    ident = "a1020b6e-3e53-4462-b16e-75a1f1efa157"
+    row = {
+        "title": "Inference Intern", "jobUrl": f"https://jobs.ashbyhq.com/Modal/{ident}", "id": ident,
+        "isListed": True, "publishedAt": "2026-01-01T20:01:00Z", "location": "Remote",
+        "shouldDisplayCompensationOnJobPostings": True,
+        "compensation": {"scrapeableCompensationSalarySummary": "$40 - $50", "summaryComponents": [
+            {"compensationType": "Salary", "interval": "1 HOUR", "currencyCode": "USD"},
+        ]},
+    }
+    def parse(**changes):
+        return parse_ashby("Modal", {"jobs": [{**row, **changes}]})
+    job = parse()[0]
+    assert job.salary == "$40 - $50 USD/小时"
+    assert job.published.startswith("2026-01-02T04:01:00+08:00")
+    assert not parse(shouldDisplayCompensationOnJobPostings=False)[0].salary
+    assert not parse(isListed=False)
+    assert not parse(jobUrl="https://example.org/other")
+
+
+def test_search_uses_only_selected_boards_and_shows_why_a_jd_matched(monkeypatch, client):
+    catalog = JobCatalog()
+    monkeypatch.setattr(jobs_api, "catalog", catalog)
+    monkeypatch.setattr(jobs, "BOARDS", {"nowcoder-1": "", "liepin-ml": "", "baseten": ""})
+    now = datetime.now(timezone.utc)
+    rows = [
+        Job("nowcoder", "42", "https://www.nowcoder.com/jobs/detail/42", "算法实习生", "公司", "西安",
+            salary="300元/天", requirements="熟悉 CUDA 与 GPU 编程", updated="2026-12-25"),
+        Job("nowcoder", "43", "https://www.nowcoder.com/jobs/detail/43", "GPU 实习生", "公司", "西安",
+            salary="面议", updated="2026-11-09"),
+    ]
+    catalog.boards = {
+        "nowcoder-1": Board(rows, time.monotonic(), now - timedelta(minutes=1)),
+        "liepin-ml": Board([], time.monotonic(), None, True),
+        "baseten": Board([Job("ashby", "a", "https://example.org", "GPU Intern", "Baseten", "Remote")],
+                         time.monotonic(), now),
+    }
+    query = {"q": "GPU", "location": "西安", "source": "nowcoder"}
+    result = client.get("/api/jobs", params=query).json()
+    assert result["partialSources"] == []
+    assert result["fetchedAt"] == (now - timedelta(minutes=1)).isoformat()
+    assert [item["id"] for item in result["items"]] == ["43", "42"]
+    assert result["items"][0]["matchExcerpt"] is None
+    assert result["items"][1]["matchExcerpt"]["term"] == "GPU"
+    assert "requirements" not in result["items"][1]
+    assert client.get("/api/jobs", params={**query, "paid": True}).json()["items"][0]["id"] == "42"
+    strict = client.get("/api/jobs", params={**query, "titleOnly": True, "paid": True}).json()
+    assert strict["total"] == 0
+    assert client.get("/api/jobs/nowcoder/42").json()["requirements"] == "熟悉 CUDA 与 GPU 编程"
+    assert client.get("/api/jobs/nowcoder/999").status_code == 404
+    assert client.get("/api/jobs", params={"source": "unknown"}).status_code == 422
+    assert client.get("/api/jobs", params={"source": "liepin"}).json()["fetchedAt"] is None
+    all_sources = client.get("/api/jobs", params={"q": "实习 GPU", "limit": 1, "offset": 1}).json()
+    assert all_sources["total"] == 3 and len(all_sources["items"]) == 1
+    assert all_sources["partialSources"] == ["猎聘"]
+    assert all_sources["fetchedAt"] == now.isoformat()
+
+
+@pytest.mark.asyncio
+async def test_catalog_deduplicates_refresh_and_expires_stale_rows(monkeypatch):
+    # The test never uses the host proxy configuration or makes a network request.
+    monkeypatch.setenv("NO_PROXY", "*")
+    catalog = JobCatalog()
+    monkeypatch.setattr(jobs, "BOARDS", {"tencent": "public-list", "liepin-ml": "unused"})
+    calls = []
+
+    async def load(client, url):
+        calls.append(url)
+        if len(calls) > 1:
+            raise httpx.ReadTimeout("offline")
+        return httpx.Response(200, json={"Data": {"Posts": [{
+            "PostId": "2081234567890123456", "RecruitPostName": "推理", "LocationName": "北京",
+            "Responsibility": "部署", "IsValid": True,
+        }]}})
+
+    monkeypatch.setattr(jobs, "_download", load)
+    await asyncio.gather(catalog.refresh("tencent"), catalog.refresh("tencent"))
+    assert calls == ["public-list"]
+    job = next(iter(catalog.rows().values()))
+    assert job.id == "2081234567890123456"
+    assert job.card()["publishedAt"] is None
+    partial = await catalog.detail(job)
+    assert partial["partial"] and partial["description"] == "部署"
+    assert await catalog.detail(job) == partial and len(calls) == 2
+    catalog.boards["tencent"].checked -= jobs.TTL + 1
+    await catalog.refresh("tencent")
+    assert catalog.boards["tencent"].failed and catalog.rows()
+    catalog.boards["tencent"].checked -= jobs.RETRY_AFTER + 1
+    catalog.boards["tencent"].fetched -= timedelta(seconds=jobs.MAX_STALE + 1)
+    await catalog.refresh("tencent")
+    assert catalog.boards["tencent"].failed and not catalog.rows()
+    assert "unused" not in calls
+
+
+@pytest.mark.asyncio
+async def test_job_subscription_updates_and_withdraws_salary_without_losing_saved_state(client, db_session, subscription):
+    subscription.kind = "job"
+    values = [
+        {"company": "示例研发", "salary": "20-30K·14薪", "requirements": "掌握 Triton", "skills": ["CUDA", "CUDA"]},
+        {"salary": "25-35K·14薪"},
+        {},
+        {"salary": None},
+    ]
+
+    class Stub:
+        async def execute(self, prompt):
+            raw = json.dumps({
+                "briefing": {"kind": "job", "title": "岗位", "content": "招聘进展"},
+                "items": [{"title": "工程师", "summary": "推理加速", "kind": "job", "source": "官网",
+                           "url": "https://example.org/jobs/42", "publishedAt": None,
+                           "reason": "技术匹配", "importance": 0.8, "keywords": ["算法"], "jobDetails": values.pop(0)}],
+            })
+            return HermesClient._parse_result("test", raw)
+
+    for step, pay in enumerate(["20-30K·14薪", "25-35K·14薪", "25-35K·14薪", None]):
+        task = TaskRun(subscription_id=subscription.id, status="queued")
+        db_session.add(task)
+        db_session.commit()
+        await RunService(db_session, Stub()).execute_task(task.id)
+        assert task.status == "success", task.error_message
+        item = db_session.scalars(select(IntelligenceItem)).one()
+        details = client.get(f"/api/items/{item.id}").json()["jobDetails"]
+        assert details.get("salary") == pay
+        assert details["company"] == "示例研发" and details["skills"] == ["CUDA"]
+        assert "掌握 Triton" in build_report_prompt([item], "")
+        if step == 0:
+            item.is_saved = True
+            db_session.commit()
+        else:
+            assert item.is_saved
+    assert client.get("/api/items", params={"kind": "job", "q": "Triton"}).json()["total"] == 1
+    assert client.get("/api/search", params={"q": "Triton", "kind": "job"}).json()["itemTotal"] == 1
+
+
+def test_mcp_job_recovery_keeps_public_details(client, db_session):
+    PreferenceService(db_session).save(scope="source", effect="avoid", value="Example", kind="job")
+    details = {"company": "示例", "salary": "200元/天", "employmentType": "实习", "education": "本科"}
+    payload = PublishPayload.model_validate({
+        "idempotencyKey": "job-restore-test", "traceId": "trace-job-restore", "topic": "实习",
+        "kind": "job", "requestSummary": "招聘信息",
+        "items": [{"title": "AI 实习", "summary": "算法", "url": "https://example.org/jobs/1",
+                   "source": "Example", "importance": 0.8, "jobDetails": details}],
+    })
+    assert PublicationService(db_session).publish(payload).filtered_count == 1
+    record = client.get("/api/quality", params={"action": "filtered"}).json()["items"][0]
+    restored = client.post(f"/api/quality/{record['id']}/restore").json()
+    assert client.get(f"/api/items/{restored['itemId']}").json()["jobDetails"] == details
+
+
+def test_global_search_adds_only_new_job_matches_with_fts(client, db_session, seeded_item):
+    seeded_item.kind = "job"
+    seeded_item.job_details_json = json.dumps({"requirements": "Triton", "company": "Example"})
+    db_session.commit()
+    db_session.execute(text("CREATE VIRTUAL TABLE intelligence_items_fts USING fts5(title)"))
+    db_session.execute(text("CREATE VIRTUAL TABLE briefings_fts USING fts5(title)"))
+    db_session.execute(text("INSERT INTO intelligence_items_fts(rowid,title) VALUES (:id,'Example')"),
+                       {"id": seeded_item.id})
+    from app.services.search import SearchService
+    search = SearchService(db_session)
+    for term in ("Triton", "Example"):
+        found = search._search_fts(term, f'"{term}"', kind=None, limit=10, days=None)
+        assert found.item_total == 1
+        assert [row.result_id for row in found.items] == [seeded_item.id]
+    assert client.get("/api/items", params={"kind": "job", "q": "company"}).json()["total"] == 0
+    assert client.get("/api/search", params={"q": "Triton", "kind": "paper"}).json()["itemTotal"] == 0
+
+
+def test_job_publication_hash_distinguishes_missing_and_withdrawn_salary():
+    def fingerprint(details):
+        return publication_hash(PublishPayload.model_validate({
+            "idempotencyKey": "job-explicit-null", "traceId": "trace-job-null", "topic": "实习",
+            "kind": "job", "requestSummary": "招聘信息",
+            "items": [{"title": "AI 实习", "summary": "算法", "url": "https://example.org/jobs/1",
+                       "source": "Example", "importance": 0.8, "jobDetails": details}],
+        }))
+    assert fingerprint({}) != fingerprint({"salary": None})

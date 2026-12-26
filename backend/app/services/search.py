@@ -2,7 +2,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import func, or_, select, text
+from sqlalchemy import and_, func, or_, select, text
 from sqlalchemy.exc import DatabaseError
 from sqlalchemy.orm import Session, aliased
 
@@ -71,6 +71,17 @@ def _fts_expression(terms: list[str]) -> str | None:
 def _summary(value: str, limit: int = 320) -> str:
     normalized = " ".join(value.split())
     return f"{normalized[:limit]}…" if len(normalized) > limit else normalized
+
+
+def job_details_match(pattern: str):
+    # Only match field values, not JSON keys such as "company" and "salary".
+    values = func.json_tree(IntelligenceItem.job_details_json).table_valued("type", "value")
+    return and_(
+        IntelligenceItem.kind == "job",
+        select(1).select_from(values).where(
+            values.c.type == "text", values.c.value.ilike(pattern, escape="\\"),
+        ).exists(),
+    )
 
 
 class SearchService:
@@ -148,6 +159,27 @@ class SearchService:
             ),
             params,
         ).scalar_one()
+        # The existing FTS table predates structured JDs. Add only non-FTS matches
+        # so a term in both the title and the JD counts once and paging stays stable.
+        if kind is None:
+            extra = select(IntelligenceItem, func.count().over()).where(
+                IntelligenceItem.kind == "job",
+                IntelligenceItem.is_invalid.is_(False),
+                IntelligenceItem.merged_into_id.is_(None),
+                IntelligenceItem.id.not_in(
+                    text("(SELECT rowid FROM intelligence_items_fts WHERE intelligence_items_fts MATCH :expression)")
+                ),
+                or_(*(job_details_match("%" + term.replace("_", "\\_") + "%") for term in _terms(query))),
+            )
+            if since:
+                extra = extra.where(IntelligenceItem.created_at >= since)
+            more = self.db.execute(
+                extra.order_by(IntelligenceItem.created_at.desc()).limit(limit),
+                {"expression": expression},
+            ).all()
+            if more:
+                item_total += more[0][1]
+                item_rows = [*item_rows, *(item.__dict__ for item, _ in more)][:limit]
         briefing_total = self.db.execute(
             text(
                 "SELECT count(*) FROM briefings_fts "
@@ -205,10 +237,11 @@ class SearchService:
                     IntelligenceItem.summary,
                     IntelligenceItem.source,
                     IntelligenceItem.keywords_json,
-                    IntelligenceItem.job_details_json,
                     IntelligenceItem.reason,
                 )
             )
+            if kind in {None, "job"}:
+                item_search.append(job_details_match(pattern))
             briefing_search.extend(
                 column.ilike(pattern, escape="\\") for column in (Briefing.title, Briefing.content)
             )

@@ -49,6 +49,7 @@ from app.schemas import (
     TopicReference,
 )
 from app.services.run_service import item_fingerprint
+from app.services.search import job_details_match
 from app.services.item_maintenance import add_revision, item_snapshot
 from app.services.quality import LOW_IMPORTANCE_THRESHOLD, STALE_DAYS, stale_item_condition
 from app.services.personalization import recalculate
@@ -118,7 +119,7 @@ def _matches_text(search: str):
         IntelligenceItem.source.ilike(pattern, escape="\\"),
         IntelligenceItem.reason.ilike(pattern, escape="\\"),
         IntelligenceItem.keywords_json.ilike(pattern, escape="\\"),
-        IntelligenceItem.job_details_json.ilike(pattern, escape="\\"),
+        job_details_match(pattern),
         IntelligenceItem.url.ilike(pattern, escape="\\"),
     )
 

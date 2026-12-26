@@ -119,6 +119,26 @@ class Job:
         }
 
 
+def _excerpt(job: Job, terms: list[re.Pattern]) -> dict[str, str] | None:
+    """Show the first matched JD term that is not already visible in the result."""
+    if not terms:
+        return None
+    visible = " ".join((job.title, job.company, job.location, job.experience, job.education, job.employment)).casefold()
+    text = " ".join(f"{job.requirements} {job.description}".split())
+    for term in terms:
+        if term.search(visible):
+            continue
+        match = re.search(term.pattern, text, re.I)
+        if match:
+            start, end = match.span()
+            return {
+                "before": ("…" if start > 36 else "") + text[max(0, start - 36):start],
+                "term": match.group(),
+                "after": text[end:end + 52] + ("…" if end + 52 < len(text) else ""),
+            }
+    return None
+
+
 def parse_liepin(html: str) -> list[Job]:
     jobs = []
     for part in html.split('data-nick="job-detail-job-info"')[1:]:
@@ -310,7 +330,8 @@ class JobCatalog:
         return {(job.source, job.id): job for name in BOARDS if name in self.boards
                 for job in self.boards[name].jobs}
 
-    def search(self, q: str, location: str, source: str, paid: bool, offset: int, limit: int) -> dict:
+    def search(self, q: str, location: str, source: str, paid: bool, offset: int, limit: int,
+               *, title_only: bool = False) -> dict:
         terms = [_matcher(term) for term in dict.fromkeys(q.casefold().split())]
         city = location.strip().casefold()
         cities = (city, "remote") if city == "远程" else (city,)
@@ -318,12 +339,22 @@ class JobCatalog:
         for job in self.rows().values():
             if (source and job.source != source) or (paid and not job.disclosed) or not any(place in job.location.casefold() for place in cities):
                 continue
-            heading = f"{job.title} {job.company}".casefold()
-            if terms:
-                haystack = f"{heading} {job.location} {job.description} {job.requirements} {job.experience} {job.education} {job.employment}".casefold()
-                if not all(term.search(haystack) for term in terms):
+            title = job.title.casefold()
+            title_hits = sum(bool(term.search(title)) for term in terms)
+            score = title_hits * (len(terms) + 1)
+            if title_hits < len(terms):
+                if title_only:
                     continue
-            matches[job.source].append((sum(bool(term.search(heading)) for term in terms), job))
+                company = job.company.casefold()
+                remaining = [term for term in terms if not term.search(title)]
+                score += sum(bool(term.search(company)) for term in remaining)
+                body = " ".join((company, job.location, job.description, job.requirements,
+                                 job.experience, job.education, job.employment)).casefold()
+                if not all(term.search(body) for term in remaining):
+                    continue
+            if len(terms) > 1 and q.strip().casefold() in title:
+                score += 1
+            matches[job.source].append((score, job))
         # Keep sources visible and prefer each board's newest dated entries, never the retrieval time.
         for group in matches.values():
             group.sort(key=lambda pair: pair[1].published or pair[1].updated, reverse=True)
@@ -334,7 +365,9 @@ class JobCatalog:
         fetched = [board.fetched for _, board in selected if board.fetched]
         failed = {platform for platform, board in selected if board.failed}
         return {
-            "items": [job.card() for _, job in ranked[offset:offset + limit]], "total": len(ranked),
+            "items": [{**job.card(), "matchExcerpt": _excerpt(job, terms)}
+                      for _, job in ranked[offset:offset + limit]],
+            "total": len(ranked),
             "fetchedAt": max(fetched).isoformat() if fetched else None,
             "partialSources": [PLATFORMS[s] for s in sorted(failed)],
         }

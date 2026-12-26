@@ -83,6 +83,25 @@ it("可以从研究雷达模板创建订阅", async () => {
   }));
 });
 
+it("按城市订阅公开薪资岗位时不擅自添加 AI 关键词或创建订阅", async () => {
+  window.history.pushState({}, "", "/settings?preset=job-radar&location=西安&platform=牛客&paid=true");
+  get.mockImplementation((url: string) => Promise.resolve(url === "/api/subscription-presets" ? [{
+    id: "job-radar", name: "AI 岗位雷达", kind: "job", keywords: ["AI"], schedule: "0 9 * * 1-5",
+    prompt: "检索公开岗位", enabled: true, description: "公开岗位", sources: ["牛客"],
+  }] : []));
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <Subscriptions />
+    </QueryClientProvider>,
+  );
+  await waitFor(() => expect(screen.getByLabelText("订阅名称")).toHaveValue("牛客 西安 公开薪资岗位"));
+  expect(screen.getByLabelText("关键词")).toHaveValue("");
+  const prompt = (screen.getByLabelText("Hermes任务说明") as HTMLTextAreaElement).value;
+  expect(prompt).toContain('"地点":"西安"');
+  expect(prompt).toContain('"仅公开薪资":true');
+  expect(post).not.toHaveBeenCalled();
+});
+
 it("输入关注目标后给出智能模板建议", async () => {
   get.mockImplementation((url: string) => url === "/api/subscription-presets" ? Promise.resolve([
     { id: "engineering-radar", name: "工程进展雷达", kind: "news", keywords: ["GitHub"], schedule: "0 */6 * * *", prompt: "检索工程", enabled: true, description: "工程更新", sources: ["GitHub Releases"] },

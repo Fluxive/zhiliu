@@ -31,13 +31,13 @@ interface Job {
   salary: string | null;
   publishedAt: string | null;
   updatedAt: string | null;
+  matchExcerpt?: { before: string; term: string; after: string } | null;
 }
 
 interface Page {
   items: Job[];
   total: number;
   fetchedAt: string | null;
-  sourceFetchedAt: string | null;
   partialSources: string[];
 }
 
@@ -74,6 +74,9 @@ function JobRow({ job }: { job: Job }) {
         </div>
         <span className={job.salary ? "vacancy-pay" : "vacancy-pay unknown"}>{job.salary || "薪资未披露"}</span>
       </div>
+      {job.matchExcerpt && !open && <p className="vacancy-match">
+        <span>JD</span> {job.matchExcerpt.before}<mark>{job.matchExcerpt.term}</mark>{job.matchExcerpt.after}
+      </p>}
       <div className="vacancy-foot">
         <p>{metadata.join(" · ")}</p>
         <div>
@@ -103,12 +106,14 @@ export function Jobs() {
   const location = (params.get("location") ?? "").slice(0, 60);
   const source = Object.hasOwn(sources, params.get("source") || "") ? params.get("source")! : "";
   const paid = params.get("paid") === "true";
+  const titleOnly = params.get("titleOnly") === "true";
   const page = Math.max(1, Math.min(501, parseInt(params.get("page") || "1", 10) || 1));
   const [draft, setDraft] = useState(keyword);
   const [city, setCity] = useState(location);
   useEffect(() => { setDraft(keyword); setCity(location); }, [keyword, location]);
 
   const filters = new URLSearchParams({ q: keyword, location, source, paid: String(paid), offset: String((page - 1) * pageSize) });
+  if (titleOnly) filters.set("titleOnly", "true");
   const results = useQuery({
     queryKey: ["jobs", filters.toString()],
     queryFn: () => api.get<Page>(`/api/jobs?${filters}`),
@@ -119,14 +124,16 @@ export function Jobs() {
   const totalPages = Math.max(1, Math.ceil((data?.total ?? 0) / pageSize));
   const externalQuery = encodeURIComponent([draft.trim(), city.trim()].filter(Boolean).join(" "));
   const preset = new URLSearchParams({ preset: "job-radar", q: draft.trim(), location: city.trim() });
+  if (titleOnly) preset.set("titleOnly", "true");
   if (paid) preset.set("paid", "true");
   if (source) preset.set("platform", sources[source as keyof typeof sources]);
 
-  function search(patch: Partial<{ q: string; location: string; paid: boolean; source: string; page: number }> = {}) {
-    const next = { q: draft.trim(), location: city.trim(), paid, source, page: 1, ...patch };
+  function search(patch: Partial<{ q: string; location: string; paid: boolean; titleOnly: boolean; source: string; page: number }> = {}) {
+    const next = { q: draft.trim(), location: city.trim(), paid, titleOnly, source, page: 1, ...patch };
     const query = new URLSearchParams();
     if (next.q) query.set("q", next.q);
     if (next.location) query.set("location", next.location);
+    if (next.titleOnly) query.set("titleOnly", "true");
     if (next.paid) query.set("paid", "true");
     if (next.source) query.set("source", next.source);
     if (next.page > 1) query.set("page", String(next.page));
@@ -155,7 +162,7 @@ export function Jobs() {
         </div>
       </div>
       <form className="jobs-search" onSubmit={submit} role="search" aria-label="岗位检索">
-        <label><Search size={19} /><input type="search" aria-label="岗位、公司或技能" placeholder="岗位、公司或技能" maxLength={100} value={draft} onChange={e => setDraft(e.target.value)} /></label>
+        <label><Search size={19} /><input type="search" aria-label="岗位、公司或技能" placeholder={titleOnly ? "职位名称" : "岗位、公司或技能"} maxLength={100} value={draft} onChange={e => setDraft(e.target.value)} /></label>
         <label><MapPin size={18} /><input type="search" aria-label="工作地点" placeholder="城市或远程" maxLength={60} value={city} onChange={e => setCity(e.target.value)} /></label>
         <button type="submit">搜索</button>
       </form>
@@ -165,8 +172,9 @@ export function Jobs() {
           {Object.entries(sources).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
         <label><input type="checkbox" checked={paid} onChange={e => search({ paid: e.target.checked })} />只看有薪资</label>
-        {(keyword || location || paid || source || draft || city) &&
-          <button type="button" onClick={() => search({ q: "", location: "", paid: false, source: "" })}>清空</button>}
+        <label><input type="checkbox" checked={titleOnly} onChange={e => search({ titleOnly: e.target.checked })} />只搜职位名</label>
+        {(keyword || location || paid || titleOnly || source || draft || city) &&
+          <button type="button" onClick={() => search({ q: "", location: "", paid: false, titleOnly: false, source: "" })}>清空</button>}
       </div>
       <div className="jobs-portals">
         <span>去其他网站搜</span>
@@ -179,8 +187,8 @@ export function Jobs() {
           <span aria-live="polite">{data.fetchedAt ? <><strong>{data.total.toLocaleString("zh-CN")}</strong> 个匹配岗位</> : "职位源暂时不可用"}</span>
           <details>
             <summary>查询范围</summary>
-            <p>牛客的部分校招和实习岗位、猎聘的部分技术和实习岗位、腾讯招聘，以及 Ashby 上 Baseten、Modal、Cyvl 的公开岗位。关键词匹配职位、公司和列表已有的描述。薪资沿用原站标注，是否仍在招聘请以原站为准。</p>
-            {data.fetchedAt && <p>当前筛选来源最近一次获取于 {new Date(data.fetchedAt).toLocaleString("zh-CN", { hour12: false })}，每 30 分钟按需刷新。</p>}
+            <p>牛客的部分校招和实习岗位、猎聘的部分技术和实习岗位、腾讯招聘，以及 Ashby 上 Baseten、Modal、Cyvl 的公开岗位。{titleOnly ? "当前只匹配职位名称。" : "默认搜索职位、公司和已有的岗位描述，优先显示职位名匹配的结果。"}薪资沿用原站标注，是否仍在招聘请以原站为准。</p>
+            {data.fetchedAt && <p>所选平台最近一次获取于 {new Date(data.fetchedAt).toLocaleString("zh-CN", { hour12: false })}，每 30 分钟按需刷新。</p>}
           </details>
         </div>
         {data.partialSources.length > 0 && <p className="vacancy-warning" role="status">{data.partialSources.join("、")} 部分数据未刷新，结果可能不全或来自缓存。</p>}

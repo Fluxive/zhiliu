@@ -47,6 +47,9 @@
 .vacancy h3 button { display: block; text-align: left; color: #15292c; font: inherit; overflow-wrap: anywhere; }
 .vacancy-pay { font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; color: #a0491c; flex-shrink: 0; max-width: 38%; margin-top: 29px; }
 .vacancy-pay.unknown { color: var(--muted); font-size: 14px; font-weight: 400; }
+.vacancy-match { max-width: 78ch; padding: 5px 0; font-size: 14px; line-height: 1.75; color: #546460; }
+.vacancy-match span { color: #6b7774; font-size: 12px; font-weight: 650; margin-right: 4px; }
+.vacancy-match mark { background: #d9f1e6; color: #145844; border-radius: 3px; }
 .vacancy-foot { color: var(--ink-subtle); line-height: 1.65; }
 .vacancy-foot :is(a,button) { min-height: 36px; font-size: 14px; font-weight: 550; }
 .vacancy-foot a { color: #536568; }
@@ -70,7 +73,8 @@
   .jobs-search label { padding: 4px 8px; gap: 8px; }
   .jobs-search label:first-child { grid-column: 1/-1; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
   .jobs-search label + label { border-left: 0; }
-  .jobs-filters { gap: 12px; margin: 10px 0; }
+  .jobs-filters { gap: 0 12px; margin: 10px 0; font-size: 13px; }
+  .jobs-filters button { min-height: 36px; }
   .jobs-filters select { padding-right: 8px; }
   .jobs-portals { gap: 0 14px; }
   .jobs-count { margin-top: 14px; }

@@ -1,5 +1,6 @@
 import json
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from typing import Any
 
 from sqlalchemy import select
@@ -55,6 +56,12 @@ def apply_snapshot(item: IntelligenceItem, after: dict[str, Any], fingerprint: s
     item.keywords_json = json.dumps(after["keywords"], ensure_ascii=False)
     item.reason = after["reason"]
     item.importance = after["importance"]
+    published_at = after.get("publishedAt")
+    if published_at:
+        parsed = datetime.fromisoformat(published_at)
+        item.published_at = parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+    else:
+        item.published_at = None
     item.job_details_json = json.dumps(after.get("jobDetails", {}), ensure_ascii=False)
     item.fingerprint = fingerprint
 
