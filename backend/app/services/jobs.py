@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from html import unescape
 from itertools import zip_longest
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import httpx
 
@@ -33,6 +34,20 @@ PLATFORMS = {"nowcoder": "牛客", "liepin": "猎聘", "tencent": "腾讯招聘"
 TTL = 30 * 60
 MAX_STALE = 6 * 3600
 RETRY_AFTER = 5 * 60
+LOCAL_TIME = ZoneInfo("Asia/Shanghai")
+
+
+def platform_for(name: str) -> str:
+    key = name.partition("-")[0]
+    return key if key in PLATFORMS else "ashby"
+
+
+def _millis(value: Any) -> float | None:
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return number if number > 0 else None
 
 
 # English boards use English role names even when the query is in Chinese.
@@ -68,7 +83,8 @@ def _date(value: Any) -> str:
     try:
         if "年" in text:
             return datetime.strptime(text, "%Y年%m月%d日").date().isoformat()
-        return datetime.fromisoformat(text).isoformat()
+        value = datetime.fromisoformat(text)
+        return (value.astimezone(LOCAL_TIME) if value.tzinfo else value).isoformat()
     except ValueError:
         return ""
 
@@ -146,24 +162,18 @@ def parse_nowcoder(html: str) -> list[Job]:
             title = _text(row.get("jobName"))
             if not title or ident not in listings or str(row.get("status")) != "0":
                 continue
-            def millis(value: Any) -> float | None:
-                try:
-                    number = float(value)
-                except (TypeError, ValueError):
-                    return None
-                return number if number > 0 else None
-            begin, end = millis(row.get("deliverBegin")), millis(row.get("deliverEnd"))
+            begin, end = _millis(row.get("deliverBegin")), _millis(row.get("deliverEnd"))
             if (end and end < now_ms) or (begin and begin > now_ms):
                 continue
             salary, education = listings[ident]
             extra = row.get("parseExt") or {}
-            updated = row.get("updateTime")
+            updated = _millis(row.get("updateTime"))
             jobs.append(Job(
                 "nowcoder", ident, f"https://www.nowcoder.com/jobs/detail/{ident}", title, company,
                 _text(row.get("jobCity")), salary=salary, education=education,
                 description=_text(extra.get("infos"), 20000), requirements=_text(extra.get("requirements"), 20000),
-                updated=datetime.fromtimestamp(updated / 1000, timezone.utc).isoformat()
-                if isinstance(updated, int) and 0 < updated <= now_ms else "",
+                updated=datetime.fromtimestamp(updated / 1000, LOCAL_TIME).isoformat()
+                if updated and updated <= now_ms else "",
             ))
     return jobs
 
@@ -243,7 +253,7 @@ async def _download(client: httpx.AsyncClient, url: str) -> httpx.Response:
 class JobCatalog:
     def __init__(self) -> None:
         self.boards: dict[str, Board] = {}
-        self.lock = asyncio.Lock()
+        self.locks = {key: asyncio.Lock() for key in PLATFORMS}
         self.details: dict[tuple[str, str], tuple[float, dict]] = {}
         self.detail_limit = asyncio.Semaphore(3)
         self.detail_locks = [asyncio.Lock() for _ in range(24)]
@@ -273,24 +283,28 @@ class JobCatalog:
             else:
                 self.boards[name] = Board([], time.monotonic(), None, True)
 
-    async def refresh(self) -> None:
-        async with self.lock:
+    async def refresh(self, source: str = "") -> None:
+        # A slow or rate-limited board must not hold up queries for another platform.
+        if source:
+            await self._refresh_platform(source)
+        else:
+            await asyncio.gather(*(self._refresh_platform(key) for key in PLATFORMS))
+
+    async def _refresh_platform(self, source: str) -> None:
+        async with self.locks[source]:
             expired = [
-                name for name in BOARDS if (board := self.boards.get(name)) is None
-                or time.monotonic() - board.checked >= (RETRY_AFTER if board.failed else TTL)
+                name for name in BOARDS if platform_for(name) == source and (
+                    (board := self.boards.get(name)) is None
+                    or time.monotonic() - board.checked >= (RETRY_AFTER if board.failed else TTL)
+                )
             ]
             if not expired:
                 return
             async with httpx.AsyncClient(timeout=12) as client:
-                stagger: dict[str, float] = {}
-                pending = []
-                for name in expired:
-                    platform = name.split("-")[0]
-                    delay = stagger.get(platform, 0.0)
-                    stagger[platform] = delay + 0.8
-                    pending.append(self._load(client, name, delay))
-                await asyncio.gather(*pending)
-            self.details.clear()
+                await asyncio.gather(*(
+                    self._load(client, name, index * 0.8) for index, name in enumerate(expired)
+                ))
+            self.details = {key: value for key, value in self.details.items() if key[0] != source}
 
     def rows(self) -> dict[tuple[str, str], Job]:
         return {(job.source, job.id): job for name in BOARDS if name in self.boards
@@ -310,12 +324,15 @@ class JobCatalog:
                 if not all(term.search(haystack) for term in terms):
                     continue
             matches[job.source].append((sum(bool(term.search(heading)) for term in terms), job))
-        # Preserve board ordering, balance sources and prioritize title/company matches.
+        # Keep sources visible and prefer each board's newest dated entries, never the retrieval time.
+        for group in matches.values():
+            group.sort(key=lambda pair: pair[1].published or pair[1].updated, reverse=True)
         ranked = [pair for group in zip_longest(*matches.values()) for pair in group if pair is not None]
         ranked.sort(key=lambda pair: pair[0], reverse=True)
-        fetched = [b.fetched for b in self.boards.values() if b.fetched]
-        failed = {key.split("-")[0] if key.split("-")[0] in PLATFORMS else "ashby"
-                  for key, board in self.boards.items() if board.failed}
+        selected = [(platform_for(key), board) for key, board in self.boards.items()
+                    if not source or platform_for(key) == source]
+        fetched = [board.fetched for _, board in selected if board.fetched]
+        failed = {platform for platform, board in selected if board.failed}
         return {
             "items": [job.card() for _, job in ranked[offset:offset + limit]], "total": len(ranked),
             "fetchedAt": min(fetched).isoformat() if fetched else None,
