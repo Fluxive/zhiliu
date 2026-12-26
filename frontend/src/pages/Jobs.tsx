@@ -180,7 +180,7 @@ export function Jobs() {
           <details>
             <summary>查询范围</summary>
             <p>牛客的部分校招和实习岗位、猎聘的部分技术和实习岗位、腾讯招聘，以及 Ashby 上 Baseten、Modal、Cyvl 的公开岗位。关键词匹配职位、公司和列表已有的描述。薪资沿用原站标注，是否仍在招聘请以原站为准。</p>
-            {data.fetchedAt && <p>当前筛选来源最近获取于 {new Date(data.fetchedAt).toLocaleString("zh-CN", { hour12: false })}，每 30 分钟按需刷新。</p>}
+            {data.fetchedAt && <p>当前筛选来源最近一次获取于 {new Date(data.fetchedAt).toLocaleString("zh-CN", { hour12: false })}，每 30 分钟按需刷新。</p>}
           </details>
         </div>
         {data.partialSources.length > 0 && <p className="vacancy-warning" role="status">{data.partialSources.join("、")} 部分数据未刷新，结果可能不全或来自缓存。</p>}

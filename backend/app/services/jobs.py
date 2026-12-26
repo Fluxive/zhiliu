@@ -335,7 +335,7 @@ class JobCatalog:
         failed = {platform for platform, board in selected if board.failed}
         return {
             "items": [job.card() for _, job in ranked[offset:offset + limit]], "total": len(ranked),
-            "fetchedAt": min(fetched).isoformat() if fetched else None,
+            "fetchedAt": max(fetched).isoformat() if fetched else None,
             "partialSources": [PLATFORMS[s] for s in sorted(failed)],
         }
 
