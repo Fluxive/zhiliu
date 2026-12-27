@@ -112,7 +112,7 @@ export function Home() {
     return () => window.cancelIdleCallback(idle);
   }, [list.isSuccess, brief]);
   return <div className="edition">
-    <div className="mast"><div><p className="eyebrow">个人情报台</p><h2>研究速览</h2></div><span>{new Date().toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai",year:"numeric",month:"long",day:"numeric",weekday:"long"})}</span></div>
+    <div className="mast"><h2>研究速览</h2><span>{new Date().toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai",year:"numeric",month:"long",day:"numeric",weekday:"long"})}</span></div>
     <div className="channels" aria-label="研究分类">{filters.map(([key,label,channel])=><button type="button" key={key}
       onPointerEnter={()=>void cache.prefetchQuery(edition(channel))}
       onClick={()=>setParams(channel?{channel}:{},{replace:true})} aria-pressed={key===filter}>{label}</button>)}</div>
@@ -128,7 +128,7 @@ export function Home() {
         </div>
       </section>)}
     </div>
-    <div className="columns"><section aria-busy={Boolean(selected) && list.isPlaceholderData}>
+    <div className={`columns ${selected ? "" : "columns-overview"}`}><section aria-busy={Boolean(selected) && list.isPlaceholderData}>
       {selected && list.isPending && <div className="list-skeleton"><i/><i/></div>}
       {selected && list.isError && <button className="text-button" onClick={()=>list.refetch()}>加载失败，点击重试</button>}
       {selected && items?.length===0 && <p>暂无匹配内容，试试其他分类。</p>}
