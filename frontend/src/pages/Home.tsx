@@ -22,7 +22,8 @@ const briefingHeadline = (brief: Pick<Briefing, "title" | "content">) => {
     .replace(/^(?:统计范围|覆盖范围|检索范围|核验说明)[^。！？]{0,100}[。！？]?\s*/, "")
     .trim();
   if (!lead) return brief.title || "今日研究与工程总结";
-  return lead.length > 62 ? `${lead.slice(0, 62).replace(/[，、；：,;:。]$/, "")}…` : lead;
+  const sentence = lead.split(/(?<=[。！？])/)[0].trim();
+  return sentence.length > 42 ? `${sentence.slice(0, 42).replace(/[，、；：,;:。]$/, "")}…` : sentence;
 };
 
 function Story({item:i, from}: {item: StoryItem; from:string}) {

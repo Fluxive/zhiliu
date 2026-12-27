@@ -169,11 +169,7 @@ export function Jobs() {
   return (
     <section className="jobs-page">
       <div className="jobs-heading">
-        <div className="jobs-heading-copy">
-          <p className="jobs-eyebrow">公开岗位检索</p>
-          <h2>找工作</h2>
-          <p className="jobs-subtitle">从公开 JD 中筛选研究、算法和工程岗位</p>
-        </div>
+        <h2>找工作</h2>
         <div>
           <Link href="/feed?kind=job&state=all">已收录岗位</Link>
           <Link href={`/settings?${preset}`}><BellPlus size={16} />订阅岗位</Link>
@@ -189,14 +185,14 @@ export function Jobs() {
           <option value="">全部平台</option>
           {Object.entries(sources).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
-        <label><input type="checkbox" checked={paid} onChange={e => search({ paid: e.target.checked })} />只看有薪资</label>
         <div className="employment-checks" role="group" aria-label="招聘类型">
           <label><input type="checkbox" checked={employmentFilter !== "intern"} onChange={() => toggleEmployment("fulltime")} />正式岗位</label>
           <label><input type="checkbox" checked={employmentFilter !== "fulltime"} onChange={() => toggleEmployment("intern")} />实习岗位</label>
         </div>
+        <label><input type="checkbox" checked={paid} onChange={e => search({ paid: e.target.checked })} />只看有薪资</label>
         <label><input type="checkbox" checked={titleOnly} onChange={e => search({ titleOnly: e.target.checked })} />只搜职位名</label>
-        {(keyword || location || paid || titleOnly || source || draft || city) &&
-          <button type="button" onClick={() => search({ q: "", location: "", paid: false, titleOnly: false, source: "", employment: "fulltime" })}>清空</button>}
+        {(keyword || location || paid || titleOnly || source || draft || city || employmentFilter !== "all") &&
+          <button type="button" onClick={() => search({ q: "", location: "", paid: false, titleOnly: false, source: "", employment: "all" })}>清空</button>}
       </div>
       <div className="jobs-portals">
         <span>去其他网站搜</span>
@@ -206,15 +202,10 @@ export function Jobs() {
       {results.isError && <div role="alert" className="jobs-message">岗位暂时加载失败。<button onClick={() => results.refetch()}>重试</button></div>}
       {data && <>
         <div className="jobs-count">
-          <span aria-live="polite" className="jobs-count-result">{data.fetchedAt ? <><strong>{data.total.toLocaleString("zh-CN")}</strong> 个匹配岗位</> : "职位源暂时不可用"}</span>
-          <details>
-            <summary>查询范围</summary>
-            <p>牛客的部分校招和实习岗位、猎聘的部分技术和实习岗位、腾讯招聘，以及 Ashby 上 Baseten、Modal、Cyvl 的公开岗位。支持用“央国企”“军工”“科研院所”等词检索公开 JD。{titleOnly ? "当前只匹配职位名称。" : "默认搜索职位、公司和已有的岗位描述，优先显示职位名匹配的结果。"}薪资沿用原站标注，是否仍在招聘请以原站为准。</p>
-            <p>当前分类为{employmentFilter === "all" ? "实习与正式岗位" : employmentFilter === "intern" ? "实习岗位" : "正式岗位"}。匹配程度相同时，AI Infra、算法和软件研发岗位优先。已过滤售后服务、人工客服、游戏策划与开发、硬件工程和前端开发岗位。</p>
-            {data.fetchedAt && <p>所选平台最近一次获取于 {new Date(data.fetchedAt).toLocaleString("zh-CN", { hour12: false })}，每 30 分钟按需刷新。</p>}
-          </details>
+          <span aria-live="polite">{data.fetchedAt ? <><strong>{data.total.toLocaleString("zh-CN")}</strong> 个岗位</> : "职位源暂时不可用"}</span>
+          {data.fetchedAt && data.partialSources.length > 0 &&
+            <small role="status">{data.partialSources.join("、")} 部分未刷新</small>}
         </div>
-        {data.partialSources.length > 0 && <p className="vacancy-warning" role="status">{data.partialSources.join("、")} 部分数据未刷新，结果可能不全或来自缓存。</p>}
         {!data.items.length && data.fetchedAt && <div className="jobs-message">
           {page > 1 ? <button onClick={() => changePage(1)}>返回第一页</button> : "当前范围内没有匹配岗位。试试减少筛选条件，或去上方网站搜索。"}
         </div>}
