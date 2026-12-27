@@ -11,7 +11,7 @@ type StoryItem = Pick<IntelligenceItem, "id" | "kind" | "source" | "publishedAt"
   "title" | "summary" | "url" | "sourceUnavailable" | "isSaved">;
 type Edition = {items: StoryItem[]; latestBriefing: Pick<Briefing, "id" | "title" | "content" | "createdAt"> | null};
 
-const filters = [["", "全部"], ["kind=paper", "科研论文", "paper"], ["kind=news", "产业动态", "news"], ["q=AI%20Infra", "AI Infra", "infra"]];
+const filters = [["", "全部"], ["kind=paper", "科研论文", "paper"], ["kind=news", "产业动态", "news"], ["q=AI%20Infra", "AI Infra", "infra"], ["models", "模型动态", "models"]];
 const date = (s: string) => new Date(/[Zz]|[+-]\d\d:\d\d$/.test(s) ? s : s+"Z").toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai",month:"long",day:"numeric"});
 const beijingDateKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const coverTone = (key: string) => [...key].reduce((total, char) => total + char.charCodeAt(0), 0) % 5;

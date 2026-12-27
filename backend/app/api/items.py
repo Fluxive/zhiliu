@@ -57,6 +57,7 @@ from app.services.personalization import recalculate
 router = APIRouter(prefix="/api", tags=["intelligence"])
 
 MERGE_CANDIDATE_MIN_SIMILARITY = 0.55
+MODEL_TERMS = ("DeepSeek", "MiniMax", "Qwen", "通义千问", "Kimi", "豆包", "GPT", "Gemini", "Claude", "Grok")
 
 
 def item_is_stale(record: IntelligenceItem) -> bool:
@@ -124,9 +125,13 @@ def _matches_text(search: str):
     )
 
 
+def _matches_model_news():
+    return or_(*(_matches_text(term) for term in MODEL_TERMS))
+
+
 @router.get("/edition")
 def edition(
-    channel: Literal["all", "paper", "news", "infra"] = "all",
+    channel: Literal["all", "paper", "news", "infra", "models"] = "all",
     db: Session = Depends(get_db),
 ):
     # Select only what the front page displays, without totals or relationship loads.
@@ -141,6 +146,8 @@ def edition(
     )
     if channel == "infra":
         query = query.where(_matches_text("AI Infra"))
+    elif channel == "models":
+        query = query.where(_matches_model_news())
     elif channel != "all":
         query = query.where(item.kind == channel)
     query = query.order_by(func.coalesce(item.published_at, item.created_at).desc(), item.id.desc()).limit(10)

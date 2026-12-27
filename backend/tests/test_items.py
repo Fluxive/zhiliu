@@ -676,6 +676,7 @@ def test_edition_returns_only_visible_stories(client: TestClient, db_session: Se
     assert result["items"][0]["id"] == seeded_item.id
     assert "topics" not in result["items"][0]
     assert client.get("/api/edition?channel=infra").json() == result
+    assert client.get("/api/edition?channel=models").status_code == 200
     assert client.get("/api/edition?channel=paper").json()["items"] == []
     assert client.get("/api/edition?channel=job").status_code == 422
     seeded_item.is_ignored = True

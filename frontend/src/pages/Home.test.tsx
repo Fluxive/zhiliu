@@ -39,6 +39,11 @@ it("filters by topic", async () => {
   await userEvent.click(screen.getByText("AI Infra"));
   expect(get).toHaveBeenCalledWith("/api/edition?channel=infra");
 });
+it("provides a model updates channel", async () => {
+  show();
+  await userEvent.click(screen.getByText("模型动态"));
+  expect(get).toHaveBeenCalledWith("/api/edition?channel=models");
+});
 it("shows an empty edition without losing navigation", async () => {
   get.mockResolvedValue({items:[]});
   show();
