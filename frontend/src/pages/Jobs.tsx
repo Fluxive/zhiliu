@@ -66,7 +66,7 @@ function JobRow({ job, index }: { job: Job; index: number }) {
         <div>
           <p className="vacancy-origin">
             {job.company && <strong>{job.company}</strong>}
-            <span>{sources[job.source]}</span>
+            <span className="vacancy-source">{sources[job.source]}</span>
             {date && <time dateTime={date}>{date.slice(0, 10)} {job.updatedAt ? "更新" : "发布"}</time>}
             {details.data?.updateLabel && <span>{details.data.updateLabel}</span>}
           </p>
@@ -78,7 +78,7 @@ function JobRow({ job, index }: { job: Job; index: number }) {
         <span>JD</span> {job.matchExcerpt.before}<mark>{job.matchExcerpt.term}</mark>{job.matchExcerpt.after}
       </p>}
       <div className="vacancy-foot">
-        <p>{metadata.join(" · ")}</p>
+        <p className="vacancy-metadata">{metadata.map((value) => <span key={value}>{value}</span>)}</p>
         <div>
           <button type="button" className="vacancy-toggle" aria-expanded={open} aria-controls={contentId} onClick={() => setOpen(!open)}>
             {open ? "收起 JD" : "查看 JD"}<ChevronDown size={15} />
