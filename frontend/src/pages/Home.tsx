@@ -15,11 +15,6 @@ const filters = [["", "全部"], ["kind=paper", "科研论文", "paper"], ["kind
 const date = (s: string) => new Date(/[Zz]|[+-]\d\d:\d\d$/.test(s) ? s : s+"Z").toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai",month:"long",day:"numeric"});
 const beijingDateKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const coverTone = (key: string) => [...key].reduce((total, char) => total + char.charCodeAt(0), 0) % 5;
-const briefingSeries = (title: string) => title
-  .replace(/[（(].*?[）)]/g, "")
-  .replace(/\s*\d{4}[-年/]\d{1,2}([-月/]\d{1,2})?日?\s*/g, "")
-  .replace(/(?:每日|每周)?(?:简报|周报|日报)$/, "")
-  .trim() || "本期总结";
 const compactHeading = (value: string) => {
   const text = value.replace(/[*_`]/g, "").replace(/\s+/g, " ").trim();
   return text.length > 38 ? `${text.slice(0, 38).replace(/[：:、，,]$/, "")}…` : text;
@@ -111,7 +106,6 @@ export function Home() {
     </section><aside>
       {brief && <Link className={`cover cover-tone-${tone}`} href={"/reports/"+brief.id+"?from="+from}>
         <div className="cover-content">
-          <small className="cover-kicker">{briefingSeries(brief.title)}　/　{date(brief.createdAt)}</small>
           <h3>{briefingHeadline(brief)}</h3>
           <svg viewBox="0 0 320 120" aria-hidden="true">{Array.from({length:30},(_,i)=><path key={i} d={`M-5 ${50+i*2} Q70 ${150-i*4} 150 ${60+i} T330 ${10+i*3}`} fill="none" stroke="#a3ebda" strokeWidth=".8"/>)}</svg>
           <span>阅读完整简报 <ArrowUpRight size={18}/></span>

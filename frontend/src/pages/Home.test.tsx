@@ -32,7 +32,7 @@ it("用报告正文主线作为首页简报标题", async () => {
   });
   show();
   expect(await screen.findByRole("heading", { name: "开源模型：能力差距缩小 · 安全：控制台高危漏洞" })).toBeVisible();
-  expect(screen.getByText(/工程进展与开源项目/)).toBeVisible();
+  expect(screen.queryByText(/工程进展与开源项目/)).toBeNull();
 });
 it("filters by topic", async () => {
   show();
