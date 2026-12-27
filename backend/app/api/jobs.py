@@ -21,12 +21,12 @@ async def search_jobs(
 ) -> dict:
     # Keep the last usable snapshot on screen while the 30-minute refresh runs.
     # A cold catalog returns immediately and the client polls while the warm-up runs.
-    if catalog.has_rows(source):
-        catalog.refresh_background(source)
-    else:
-        catalog.refresh_background(source)
+    had_rows = catalog.has_rows(source)
+    catalog.refresh_background(source)
     result = catalog.search(q, location, source, paid, offset, limit, employment, title_only=title_only)
-    result["refreshing"] = catalog.is_refreshing(source)
+    # Cached results refresh silently. Poll only when the first usable snapshot
+    # has not arrived yet, so a warm page does not issue requests every 2s.
+    result["refreshing"] = not had_rows and catalog.is_refreshing(source)
     return result
 
 
