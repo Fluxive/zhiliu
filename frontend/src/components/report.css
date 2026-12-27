@@ -84,13 +84,13 @@
 .report-reader .issue-series { margin-bottom: 11px; color: #08785f; font-size: 14px; letter-spacing: .02em; }
 .report-reader .report-period { margin: 0; color: #71807b; font-size: 14px; }
 .report-reader .report-period span { margin-right: 8px; color: #a0aca8; }
-.report-reader .report-actions { margin-top: 22px; padding: 11px 0; border-top: 1px solid #e2e9e6; border-bottom: 1px solid #e2e9e6; align-items: center; }
+.report-reader .report-actions { margin-top: 18px; padding: 10px 0; border-top: 1px solid #e2e9e6; border-bottom: 1px solid #e2e9e6; align-items: center; }
 .report-reader .report-actions :is(button,a) { min-height: 34px; padding: 0 10px; border-radius: 6px; color: #42615a; }
 .report-reader .report-actions :is(button,a):hover { background: #eef7f3; color: #08785f; text-decoration: none; }
 .report-reader .report-action-notice { margin-top: 12px; }
 .report-reader .citation-state,
 .report-reader .citation-warning-details { margin-top: 12px; }
-.report-reader .report-layout { margin: 0; padding-top: 30px; border-top: 0; }
+.report-reader .report-layout { margin: 0; padding-top: 24px; border-top: 0; }
 .report-reader .report-text { max-width: 730px; margin: 0; font-size: 17px; line-height: 1.9; }
 .report-reader .report-text > p:first-child { padding: 0 0 4px; border: 0; color: #365f56; font-size: 1.05em; }
 .report-reader .report-text h3,
