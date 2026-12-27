@@ -28,11 +28,15 @@
 .jobs-search input:focus-visible { outline: none; }
 .jobs-search button, .jobs-search button:hover { background: #006b5d; color: white; font-weight: 700; border-radius: 10px; height: 46px; justify-content: center; font-size: 15px; text-decoration: none; transition: background .16s ease, transform .16s ease; }
 .jobs-search button:hover { transform: translateY(-1px); }
+.jobs-search button:disabled { opacity: .82; cursor: wait; transform: none; }
+.jobs-spinner { animation: jobs-spin .8s linear infinite; }
+@keyframes jobs-spin { to { transform: rotate(360deg); } }
 .jobs-search button:hover { background: #005548; }
 .jobs-filters { gap: 10px 18px; margin: 16px 0 10px; padding: 4px 0; flex-wrap: wrap; }
 .jobs-filters select { padding: 8px 30px 8px 12px; min-height: 40px; font-size: 14px; background-color: var(--paper); border: 1px solid var(--line); border-radius: 9px; color: var(--ink-soft); }
 .employment-checks { display: inline-flex; gap: 8px; padding: 4px 8px; border: 1px solid #b9d1cc; border-radius: 10px; background: #f2f7f5; box-shadow: inset 0 1px 0 rgba(255,255,255,.8); }
 .employment-checks label { gap: 6px; min-height: 30px; color: #355c56; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.employment-checks label:has(input:checked) { color: #005f52; background: #e1f3ec; border-radius: 7px; padding-inline: 7px; }
 .employment-checks input { width: 15px; height: 15px; margin: 0; accent-color: #006b5d; }
 .jobs-filters label { gap: 7px; cursor: pointer; color: var(--ink-soft); min-height: 38px; }
 .jobs-filters input { width: 16px; height: 16px; margin: 0; accent-color: #006b5d; }
@@ -42,10 +46,15 @@
 .jobs-count-result { font-size: 14px; }
 .jobs-count strong { font-size: 22px; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -.03em; margin-right: 4px; }
 .jobs-count small { color: var(--warning-text); font-size: 12px; }
+.jobs-progress { height: 2px; overflow: hidden; background: #d9eee7; }
+.jobs-progress::after { content: ""; display: block; width: 36%; height: 100%; background: #00816d; animation: jobs-progress 1.1s ease-in-out infinite; }
+@keyframes jobs-progress { from { transform: translateX(-110%); } to { transform: translateX(290%); } }
 .jobs-count summary { cursor: pointer; font-size: 13px; }
 .jobs-count details[open] { width: 100%; }
 .jobs-count details p { font-size: 13px; line-height: 1.75; margin-top: 6px; max-width: 72ch; }
 .vacancy { border-bottom: 1px solid var(--line); padding: 25px 12px 18px; margin: 0 -12px; border-radius: 12px; transition: background .16s ease, box-shadow .16s ease; }
+.vacancy { animation: vacancy-enter .3s ease both; animation-delay: calc(min(var(--row-index, 0), 8) * 35ms); }
+@keyframes vacancy-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 .vacancy:hover { background: #fbfdfc; box-shadow: 0 8px 24px rgba(24, 59, 53, .045); }
 .vacancy-head { align-items: flex-start; }
 .vacancy-origin { gap: 4px 12px; flex-wrap: wrap; color: var(--muted); font-size: 13px; line-height: 1.6; }
@@ -63,6 +72,8 @@
 .vacancy-foot a { color: #536568; }
 .vacancy-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
 .vacancy-description { margin-top: 10px; padding: 22px 24px; border-radius: 10px; background: #f4f8f7; }
+.vacancy-description.is-open { animation: vacancy-reveal .2s ease both; }
+@keyframes vacancy-reveal { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
 .vacancy-description h4 { font-size: 16px; margin-bottom: 6px; }
 .vacancy-description p { white-space: pre-line; line-height: 1.85; font-size: 15px; color: #344547; max-width: 78ch; }
 .vacancy-description p + h4 { margin-top: 20px; }
@@ -73,6 +84,10 @@
 .jobs-pager { justify-content: center; gap: 20px; }
 .jobs-pager button { justify-content: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; }
 .jobs-pager button:disabled { cursor: default; color: var(--line-strong); }
+@media (prefers-reduced-motion: reduce) {
+  .jobs-spinner, .jobs-progress::after, .vacancy, .vacancy-description.is-open { animation: none; }
+  .jobs-search button, .vacancy { transition: none; }
+}
 @media (max-width: 650px) {
   .jobs-page { margin-top: 4px; }
   .jobs-heading { gap: 8px; margin-bottom: 14px; }

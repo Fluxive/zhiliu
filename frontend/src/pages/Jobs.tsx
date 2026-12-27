@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, BellPlus, ChevronDown, ChevronLeft, ChevronRight, MapPin, Search } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { ArrowUpRight, BellPlus, ChevronDown, ChevronLeft, ChevronRight, LoaderCircle, MapPin, Search } from "lucide-react";
+import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import { Link, useSearchParams } from "wouter";
 
 import { api } from "../api";
@@ -48,7 +48,7 @@ interface Description {
   partial?: boolean;
 }
 
-function JobRow({ job }: { job: Job }) {
+function JobRow({ job, index }: { job: Job; index: number }) {
   const [open, setOpen] = useState(false);
   const details = useQuery({
     queryKey: ["job", job.source, job.id],
@@ -61,7 +61,7 @@ function JobRow({ job }: { job: Job }) {
   const date = job.updatedAt || job.publishedAt;
   const metadata = [job.location, job.experience, job.education, employment[job.employmentType] || job.employmentType].filter(Boolean);
   return (
-    <article className="vacancy">
+    <article className="vacancy" style={{ "--row-index": index } as CSSProperties}>
       <div className="vacancy-head">
         <div>
           <p className="vacancy-origin">
@@ -86,7 +86,7 @@ function JobRow({ job }: { job: Job }) {
           <a href={job.url} target="_blank" rel="noopener noreferrer">原始职位<ArrowUpRight size={15} /></a>
         </div>
       </div>
-      <div id={contentId} hidden={!open} className="vacancy-description">
+      <div id={contentId} hidden={!open} className={`vacancy-description${open ? " is-open" : ""}`}>
         {open && details.isPending && <p role="status">正在读取岗位详情…</p>}
         {details.data?.description && <>
           <h4>{details.data.requirements ? "岗位职责" : "职位描述"}</h4>
@@ -175,10 +175,10 @@ export function Jobs() {
           <Link href={`/settings?${preset}`}><BellPlus size={16} />订阅岗位</Link>
         </div>
       </div>
-      <form className="jobs-search" onSubmit={submit} role="search" aria-label="岗位检索">
+      <form className="jobs-search" onSubmit={submit} role="search" aria-label="岗位检索" aria-busy={results.isFetching}>
         <label><Search size={19} /><input type="search" aria-label="岗位、公司或技能" placeholder={titleOnly ? "职位名称" : "岗位、公司或技能"} maxLength={100} value={draft} onChange={e => setDraft(e.target.value)} /></label>
         <label><MapPin size={18} /><input type="search" aria-label="工作地点" placeholder="城市或远程" maxLength={60} value={city} onChange={e => setCity(e.target.value)} /></label>
-        <button type="submit">搜索</button>
+        <button type="submit" disabled={results.isFetching}><>{results.isFetching ? <LoaderCircle size={17} className="jobs-spinner" /> : null}</>{results.isFetching ? "搜索中" : "搜索"}</button>
       </form>
       <div className="jobs-filters">
         <select aria-label="招聘平台" value={source} onChange={e => search({ source: e.target.value })}>
@@ -198,6 +198,7 @@ export function Jobs() {
         <span>去其他网站搜</span>
         {portals.map(([label, url]) => <a key={label} href={url + externalQuery} target="_blank" rel="noopener noreferrer">{label}<ArrowUpRight size={13} /></a>)}
       </div>
+      {results.isFetching && data && <div className="jobs-progress" aria-hidden="true" />}
       {results.isPending && <div role="status" className="jobs-message">正在查询公开岗位…</div>}
       {results.isError && <div role="alert" className="jobs-message">岗位暂时加载失败。<button onClick={() => results.refetch()}>重试</button></div>}
       {data && <>
@@ -209,7 +210,7 @@ export function Jobs() {
         {!data.items.length && data.fetchedAt && <div className="jobs-message">
           {page > 1 ? <button onClick={() => changePage(1)}>返回第一页</button> : "当前范围内没有匹配岗位。试试减少筛选条件，或去上方网站搜索。"}
         </div>}
-        {data.items.map(job => <JobRow key={`${job.source}-${job.id}`} job={job} />)}
+        {data.items.map((job, index) => <JobRow key={`${job.source}-${job.id}`} job={job} index={index} />)}
         {totalPages > 1 && <nav aria-label="岗位翻页" className="jobs-pager">
           <button disabled={page === 1} onClick={() => changePage(page - 1)} aria-label="上一页"><ChevronLeft size={19} /></button>
           <span>{page} / {totalPages}</span>
