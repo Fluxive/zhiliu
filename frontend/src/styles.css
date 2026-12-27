@@ -1097,36 +1097,7 @@ body,.main-column {background:#fff;color:#172328}
 .channels button {font:inherit;font-size:14px;background:#f2f5f6;padding:0 10px;border:0;border-radius:16px;height:32px;color:inherit;cursor:pointer}
 .channels button:hover:not([aria-pressed=true]) {background:#e3eaec}
 .channels [aria-pressed=true] {background:#143b39;color:white}
-.world-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:20px 0 32px; }
-.signal-panel { min-width:0; border:1px solid var(--line); border-radius:12px; background:var(--paper); overflow:hidden; box-shadow:0 8px 24px rgba(25,47,38,.045); }
-.signal-panel[aria-busy=true] { opacity:.7; }
-.signal-panel header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:14px 14px 12px; border-bottom:1px solid var(--line); }
-.signal-panel header>div { display:flex; align-items:center; min-width:0; gap:8px; }
-.signal-panel h3 { margin:0; font-size:15px; letter-spacing:-.01em; }
-.signal-panel header a { display:inline-flex; align-items:center; gap:3px; color:var(--muted); font-size:12px; white-space:nowrap; }
-.signal-panel header a:hover { color:var(--signal); }
-.signal-dot { width:8px; height:8px; flex:none; border-radius:50%; background:var(--signal); }
-.signal-panel-violet .signal-dot { background:#7657b5; }
-.signal-panel-amber .signal-dot { background:#b9791c; }
-.signal-panel-blue .signal-dot { background:#3c6ead; }
-.signal-list { display:grid; }
-.signal-story { display:grid; gap:5px; min-width:0; padding:12px 14px; border-bottom:1px solid #eef1f1; }
-.signal-story:last-child { border-bottom:0; }
-.signal-story:hover { background:var(--surface-hover); }
-.signal-story small { color:var(--muted); font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.signal-story strong { display:-webkit-box; overflow:hidden; color:var(--ink-soft); font-size:13px; line-height:1.45; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
-.signal-story:hover strong { color:var(--signal); }
-.signal-empty { margin:0; padding:20px 14px; color:var(--muted); font-size:13px; }
-.overview-entry { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:24px; color:var(--muted); font-size:13px; }
-.overview-entry a { display:inline-flex; align-items:center; gap:5px; color:var(--signal); }
-.signal-skeleton { display:grid; gap:11px; padding:14px; }
-.signal-skeleton i { display:block; height:34px; border-radius:5px; background:linear-gradient(100deg,#edf1ee 25%,#f8faf9 45%,#edf1ee 65%); background-size:220% 100%; animation:signal-shimmer 1.2s linear infinite; }
-@keyframes signal-shimmer { to { background-position:-220% 0; } }
 .columns {display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
-.columns-overview { display:flex; flex-direction:column; align-items:flex-end; gap:18px; margin-top:10px; }
-.columns-overview aside { width:min(100%,360px); padding-top:0; }
-.columns-overview section { width:100%; order:2; }
-.columns-overview .overview-entry { justify-content:flex-end; }
 .story {display:block;padding:25px 0;border-bottom:1px solid #e5e9eb}
 .story b {color:#007565;margin-right:14px}
 .story h3 {font-size:20px;line-height:1.38;margin:9px 0;letter-spacing:-.02em}
@@ -1160,7 +1131,6 @@ body,.main-column {background:#fff;color:#172328}
 .columns {grid-template-columns:minmax(0,1fr) 31%;gap:6%}
 .columns aside {position:sticky;top:80px;align-self:start}
 }
-@media(max-width:1120px) and (min-width:700px){.world-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:899px){
 .sidebar {display:none}
 .bottom-nav {display:grid}
@@ -1169,7 +1139,6 @@ body,.main-column {background:#fff;color:#172328}
 .cover h3 {font-size:18px;margin:6px 0 12px}
 .columns {gap:0}
 }
-@media(max-width:699px){.world-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:16px -16px 24px;padding:0 16px 6px;scrollbar-width:none}.world-grid::-webkit-scrollbar{display:none}.signal-panel{flex:0 0 min(84vw,320px);scroll-snap-align:start}.signal-panel header{padding:13px 14px 11px}.signal-story{padding:11px 14px}.mast{margin-top:4px}}
 .story-meta,.story-links,.story button,.story-links a {display:flex;align-items:center;gap:5px}
 .story-meta {justify-content:space-between;margin:-6px 0}
 .story button,.story-links a {border:0;background:none;color:#566974;padding:0 6px;min-height:36px;font:inherit;font-size:13px;border-radius:9px;cursor:pointer}

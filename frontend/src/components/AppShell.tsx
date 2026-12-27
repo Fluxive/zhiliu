@@ -54,7 +54,7 @@ class RouteErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
 }
 
 const pageNames: Record<string, string> = {
-  "/": "研究速览",
+  "/": "最新动态",
   "/feed": "情报库",
   "/jobs": "招聘",
   "/reports": "简报",

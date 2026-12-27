@@ -18,7 +18,7 @@ function renderApp(path: string) {
 
 test("直接显示应用，即使地址为/login", () => {
   renderApp("/login");
-  expect(screen.getByRole("heading", { name: "研究速览" })).toBeVisible();
+  expect(screen.getByRole("heading", { name: "最新动态" })).toBeVisible();
   expect(screen.queryByText("登录")).not.toBeInTheDocument();
 });
 

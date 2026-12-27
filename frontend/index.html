@@ -15,7 +15,7 @@
         link.crossOrigin = "use-credentials";
         link.href = detail
           ? "/api/" + (detail[1] === "reports" ? "briefings" : "items") + "/" + detail[2]
-          : "/api/overview";
+          : "/api/edition" + (["paper", "news", "infra"].includes(channel) ? "?channel=" + channel : "");
         document.head.append(link);
       }
     </script>
