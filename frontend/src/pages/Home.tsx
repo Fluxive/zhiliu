@@ -12,6 +12,8 @@ type Edition = {items: StoryItem[]; latestBriefing: Pick<Briefing, "id" | "title
 
 const filters = [["", "全部"], ["kind=paper", "科研论文", "paper"], ["kind=news", "产业动态", "news"], ["q=AI%20Infra", "AI Infra", "infra"]];
 const date = (s: string) => new Date(/[Zz]|[+-]\d\d:\d\d$/.test(s) ? s : s+"Z").toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai",month:"long",day:"numeric"});
+const beijingDateKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const coverTone = (key: string) => [...key].reduce((total, char) => total + char.charCodeAt(0), 0) % 5;
 
 function Story({item:i, from}: {item: StoryItem; from:string}) {
   const [open, expand] = useState(false);
@@ -61,6 +63,7 @@ export function Home() {
   const list = useQuery({...edition(selected),placeholderData:keepPreviousData,refetchInterval:60000});
   const brief = list.data?.latestBriefing;
   const items = list.data?.items;
+  const tone = coverTone(beijingDateKey());
   useEffect(() => {
     if (!list.isSuccess || !window.requestIdleCallback) return;
     const network = (navigator as Navigator & {connection?: {saveData?: boolean; effectiveType?: string}}).connection;
@@ -83,10 +86,10 @@ export function Home() {
       {items?.map(i=><Story key={i.id} item={i} from={from}/>)}
       <Link href={"/feed?state=all&sort=newest&"+filter}>进入情报库 →</Link>
     </section><aside>
-      {brief && <Link className="cover" href={"/reports/"+brief.id+"?from="+from}>
+      {brief && <Link className={`cover cover-tone-${tone}`} href={"/reports/"+brief.id+"?from="+from}>
         <div className="cover-content">
-          <small>最新简报　/　{date(brief.createdAt)}</small>
-          <h3>{brief.title}</h3>
+          <small className="cover-kicker">本期总结　/　{date(brief.createdAt)}</small>
+          <h3>{brief.title || "今日研究与工程总结"}</h3>
           <svg viewBox="0 0 320 120" aria-hidden="true">{Array.from({length:30},(_,i)=><path key={i} d={`M-5 ${50+i*2} Q70 ${150-i*4} 150 ${60+i} T330 ${10+i*3}`} fill="none" stroke="#a3ebda" strokeWidth=".8"/>)}</svg>
           <span>阅读完整简报 <ArrowUpRight size={18}/></span>
         </div>
