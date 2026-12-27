@@ -188,6 +188,9 @@ class ReportService:
             self.db.commit()
 
             citation_status, warnings = validate_citations(result.content, len(resolved))
+            if warnings:
+                missing = "、".join(warnings)
+                raise HermesInvalidOutput(f"报告缺少来源引用，拒绝入库：{missing}")
             version_number = task.report_version_number or 1
             previous = None
             if version_number > 1 and task.report_series_id:

@@ -10,6 +10,7 @@ from app.services.report_service import (
     source_evidence_status,
     validate_citations,
 )
+from app.services.hermes import REPORT_OUTPUT_INSTRUCTIONS
 
 
 class FakeReportClient:
@@ -35,9 +36,25 @@ class InvalidCitationReportClient:
         )
 
 
+class MissingCitationReportClient:
+    async def execute_report(self, prompt: str) -> HermesReport:
+        return HermesReport(
+            run_id="hermes-report-missing",
+            title="缺少引用报告",
+            kind="news",
+            content="这段正文没有来源编号。",
+            raw_output='{"title":"缺少引用报告"}',
+        )
+
+
 def test_citation_validation_rejects_unknown_source() -> None:
     with pytest.raises(Exception, match="不存在的来源编号"):
         validate_citations("正文[2]", 1)
+
+
+def test_report_instructions_require_every_source_citation() -> None:
+    assert "每一条输入资料都必须至少在正文中引用一次" in REPORT_OUTPUT_INSTRUCTIONS
+    assert "引用要紧跟在对应事实或项目后面" in REPORT_OUTPUT_INSTRUCTIONS
 
 
 def test_source_evidence_never_claims_fact_verification() -> None:
@@ -135,3 +152,25 @@ async def test_invalid_report_does_not_pollute_current_versions(db_session, seed
     assert "不存在的来源编号" in task.error_message
     assert db_session.query(Briefing).filter_by(series_id="series-safe-failure").count() == 1
     assert db_session.query(HermesPublication).filter_by(task_run_id=task.id).count() == 0
+
+
+@pytest.mark.asyncio
+async def test_report_without_source_citation_is_rejected(db_session, seeded_item) -> None:
+    task = TaskRun(
+        subscription_id=seeded_item.subscription_id,
+        trace_id="report-missing-citation",
+        origin="web-report",
+        request_summary="生成报告",
+        report_item_ids_json=json.dumps([seeded_item.id]),
+        report_series_id="series-missing-citation",
+        report_version_number=1,
+    )
+    db_session.add(task)
+    db_session.commit()
+
+    await ReportService(db_session, MissingCitationReportClient()).execute_task(task.id)
+
+    db_session.refresh(task)
+    assert task.status == "failed"
+    assert "缺少来源引用" in task.error_message
+    assert db_session.query(Briefing).filter_by(generation_task_id=task.id).count() == 0
