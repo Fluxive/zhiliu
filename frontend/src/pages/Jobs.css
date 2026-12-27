@@ -18,6 +18,10 @@
 .jobs-heading { margin-bottom: 30px; flex-wrap: wrap; align-items: flex-start; }
 .jobs-heading h2 { font-size: clamp(30px, 3.5vw, 42px); letter-spacing: -.055em; line-height: 1.1; }
 .jobs-heading > div, .vacancy-foot > div { gap: 18px; flex-shrink: 0; }
+.jobs-heading-title { display: flex; align-items: baseline; gap: 14px; }
+.jobs-heading-count { color: var(--muted); font-size: 14px; }
+.jobs-heading-count strong { color: var(--ink); font-size: 20px; font-variant-numeric: tabular-nums; }
+.jobs-heading-count small { margin-left: 12px; color: var(--warning-text); font-size: 12px; }
 .jobs-heading a { min-height: 36px; font-weight: 550; }
 .jobs-search { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 32%) 116px; align-items: center; padding: 7px; border: 1px solid #b4c5c2; border-radius: 14px; background: white; box-shadow: 0 8px 24px rgba(24, 59, 53, .055); }
 .jobs-search:focus-within { border-color: #007967; box-shadow: 0 0 0 4px #006b5d12, 0 12px 32px rgba(24, 59, 53, .08); }
@@ -45,7 +49,7 @@
 .jobs-portals a { min-height: 32px; gap: 2px; color: #425e65; }
 .jobs-portals a { padding: 0 9px; border: 1px solid #e2e9e6; border-radius: 999px; background: #fff; transition: border-color .16s ease, background .16s ease; }
 .jobs-portals a:hover { border-color: #9fc6b5; background: #f0f8f4; text-decoration: none; }
-.jobs-count { align-items: baseline; position: relative; color: var(--muted); margin-top: 22px; padding: 18px 4px 14px; border-top: 2px solid #183f3b; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.jobs-count-unavailable { margin-top: 18px; color: var(--warning-text); font-size: 13px; }
 .jobs-count-result { font-size: 14px; }
 .jobs-count strong { font-size: 22px; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -.03em; margin-right: 4px; }
 .jobs-count small { color: var(--warning-text); font-size: 12px; }
@@ -108,7 +112,10 @@
   .employment-checks { flex: 1 0 auto; justify-content: space-around; }
   .employment-checks label { flex: 1; justify-content: center; min-width: 92px; }
   .jobs-portals { gap: 0 14px; }
-  .jobs-count { margin-top: 14px; }
+  .jobs-heading-title { gap: 8px; flex-wrap: wrap; }
+  .jobs-heading-count { font-size: 13px; }
+  .jobs-heading-count strong { font-size: 17px; }
+  .jobs-heading-count small { display: block; margin: 3px 0 0; }
   .vacancy { padding: 18px 0 12px; }
   .vacancy h3 { font-size: 17px; }
   .vacancy-pay { display: inline-block; max-width: 100%; margin-top: 1px; font-size: 16px; }

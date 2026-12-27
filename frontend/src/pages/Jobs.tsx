@@ -169,7 +169,10 @@ export function Jobs() {
   return (
     <section className="jobs-page">
       <div className="jobs-heading">
-        <h2>找工作</h2>
+        <div className="jobs-heading-title">
+          <h2>找工作</h2>
+          {data?.fetchedAt && <span className="jobs-heading-count"><strong>{data.total.toLocaleString("zh-CN")}</strong> 个岗位{data.partialSources.length > 0 && <small role="status">{data.partialSources.join("、")} 部分未刷新</small>}</span>}
+        </div>
         <div>
           <Link href="/feed?kind=job&state=all">已收录岗位</Link>
           <Link href={`/settings?${preset}`}><BellPlus size={16} />订阅岗位</Link>
@@ -202,11 +205,7 @@ export function Jobs() {
       {results.isPending && <div role="status" className="jobs-message">正在查询公开岗位…</div>}
       {results.isError && <div role="alert" className="jobs-message">岗位暂时加载失败。<button onClick={() => results.refetch()}>重试</button></div>}
       {data && <>
-        <div className="jobs-count">
-          <span aria-live="polite">{data.fetchedAt ? <><strong>{data.total.toLocaleString("zh-CN")}</strong> 个岗位</> : "职位源暂时不可用"}</span>
-          {data.fetchedAt && data.partialSources.length > 0 &&
-            <small role="status">{data.partialSources.join("、")} 部分未刷新</small>}
-        </div>
+        {!data.fetchedAt && <p className="jobs-count-unavailable" role="status">职位源暂时不可用</p>}
         {!data.items.length && data.fetchedAt && <div className="jobs-message">
           {page > 1 ? <button onClick={() => changePage(1)}>返回第一页</button> : "当前范围内没有匹配岗位。试试减少筛选条件，或去上方网站搜索。"}
         </div>}
