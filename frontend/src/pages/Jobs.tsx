@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, BellPlus, ChevronDown, ChevronLeft, ChevronRight, LoaderCircle, MapPin, Search } from "lucide-react";
 import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import { Link, useSearchParams } from "wouter";
@@ -39,6 +39,7 @@ interface Page {
   total: number;
   fetchedAt: string | null;
   partialSources: string[];
+  refreshing?: boolean;
 }
 
 interface Description {
@@ -119,6 +120,9 @@ export function Jobs() {
     queryKey: ["jobs", filters.toString()],
     queryFn: () => api.get<Page>(`/api/jobs?${filters}`),
     staleTime: 120_000,
+    placeholderData: keepPreviousData,
+    refetchOnWindowFocus: false,
+    refetchInterval: query => query.state.data?.refreshing ? 2_000 : false,
     retry: false,
   });
   const data = results.data;
@@ -205,7 +209,8 @@ export function Jobs() {
       {results.isPending && <div role="status" className="jobs-message">正在查询公开岗位…</div>}
       {results.isError && <div role="alert" className="jobs-message">岗位暂时加载失败。<button onClick={() => results.refetch()}>重试</button></div>}
       {data && <>
-        {!data.fetchedAt && <p className="jobs-count-unavailable" role="status">职位源暂时不可用</p>}
+        {!data.fetchedAt && data.refreshing && <p className="jobs-count-unavailable" role="status">正在同步公开岗位…</p>}
+        {!data.fetchedAt && !data.refreshing && <p className="jobs-count-unavailable" role="status">职位源暂时不可用</p>}
         {!data.items.length && data.fetchedAt && <div className="jobs-message">
           {page > 1 ? <button onClick={() => changePage(1)}>返回第一页</button> : "当前范围内没有匹配岗位。试试减少筛选条件，或去上方网站搜索。"}
         </div>}

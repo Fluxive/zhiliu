@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, status
@@ -9,6 +10,7 @@ from app import models  # noqa: F401
 from app.api.briefings import router as briefings_router
 from app.api.items import router as items_router
 from app.api.jobs import router as jobs_router
+from app.api.jobs import catalog as job_catalog
 from app.api.publications import router as publications_router
 from app.api.runs import router as runs_router
 from app.api.hermes_integration import router as hermes_integration_router
@@ -55,6 +57,7 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
+        job_warmup: asyncio.Task[None] | None = None
         with mcp_session_factory() as db:
             seed_database(
                 db,
@@ -64,9 +67,14 @@ def create_app(
         async with mcp_server.session_manager.run():
             if should_start_scheduler:
                 start_scheduler()
+                # Warm public job sources outside the first page request.
+                job_catalog.refresh_background()
             yield
             if should_start_scheduler:
                 stop_scheduler()
+                job_warmup = job_catalog.refresh_tasks.get("")
+                if job_warmup and not job_warmup.done():
+                    job_warmup.cancel()
 
     application = FastAPI(title="知流", version="0.1.0", lifespan=lifespan)
     application.add_middleware(SafeRequestLogMiddleware)

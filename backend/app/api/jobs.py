@@ -19,8 +19,15 @@ async def search_jobs(
     offset: int = Query(0, ge=0, le=10000),
     limit: int = Query(20, ge=1, le=50),
 ) -> dict:
-    await catalog.refresh(source)
-    return catalog.search(q, location, source, paid, offset, limit, employment, title_only=title_only)
+    # Keep the last usable snapshot on screen while the 30-minute refresh runs.
+    # A cold catalog returns immediately and the client polls while the warm-up runs.
+    if catalog.has_rows(source):
+        catalog.refresh_background(source)
+    else:
+        catalog.refresh_background(source)
+    result = catalog.search(q, location, source, paid, offset, limit, employment, title_only=title_only)
+    result["refreshing"] = catalog.is_refreshing(source)
+    return result
 
 
 @router.get("/{source}/{job_id}")

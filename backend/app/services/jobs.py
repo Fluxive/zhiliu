@@ -363,9 +363,34 @@ class JobCatalog:
     def __init__(self) -> None:
         self.boards: dict[str, Board] = {}
         self.locks = {key: asyncio.Lock() for key in PLATFORMS}
+        self.refresh_tasks: dict[str, asyncio.Task[None]] = {}
         self.details: dict[tuple[str, str], tuple[float, dict]] = {}
         self.detail_limit = asyncio.Semaphore(3)
         self.detail_locks = [asyncio.Lock() for _ in range(24)]
+
+    def has_rows(self, source: str = "") -> bool:
+        return any(
+            job.source == source if source else True
+            for board in self.boards.values()
+            for job in board.jobs
+        )
+
+    def is_refreshing(self, source: str = "") -> bool:
+        task = self.refresh_tasks.get(source)
+        return bool(task and not task.done())
+
+    def refresh_background(self, source: str = "") -> None:
+        task = self.refresh_tasks.get(source)
+        if task and not task.done():
+            return
+        task = asyncio.create_task(self.refresh(source))
+        self.refresh_tasks[source] = task
+        task.add_done_callback(lambda finished: self._finish_refresh(source, finished))
+
+    def _finish_refresh(self, source: str, task: asyncio.Task[None]) -> None:
+        self.refresh_tasks.pop(source, None)
+        if not task.cancelled() and task.exception():
+            logger.warning("Background job refresh failed (%s)", type(task.exception()).__name__)
 
     async def _load(self, client: httpx.AsyncClient, name: str, delay: float) -> None:
         previous = self.boards.get(name)
@@ -411,7 +436,7 @@ class JobCatalog:
                 return
             async with httpx.AsyncClient(timeout=12) as client:
                 await asyncio.gather(*(
-                    self._load(client, name, index * 0.8) for index, name in enumerate(expired)
+                    self._load(client, name, index * 0.15) for index, name in enumerate(expired)
                 ))
             self.details = {key: value for key, value in self.details.items() if key[0] != source}
 

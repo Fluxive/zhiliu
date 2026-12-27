@@ -122,6 +122,47 @@ def test_search_uses_only_selected_boards_and_shows_why_a_jd_matched(monkeypatch
     assert all_sources["fetchedAt"] == now.isoformat()
 
 
+@pytest.mark.asyncio
+async def test_cached_job_results_refresh_in_background(monkeypatch):
+    catalog = JobCatalog()
+    monkeypatch.setattr(jobs, "BOARDS", {"tencent": "public-list"})
+    catalog.boards = {
+        "tencent": Board([Job("tencent", "1", "https://example.org/1", "推理工程师", "示例", "北京")], time.monotonic(), datetime.now(timezone.utc))
+    }
+    calls = 0
+
+    async def refresh(source=""):
+        nonlocal calls
+        calls += 1
+
+    monkeypatch.setattr(catalog, "refresh", refresh)
+    catalog.refresh_background("tencent")
+    catalog.refresh_background("tencent")
+    await asyncio.sleep(0)
+    assert calls == 1
+    assert catalog.has_rows("tencent")
+
+
+@pytest.mark.asyncio
+async def test_cold_job_search_returns_while_refresh_runs(monkeypatch, client):
+    catalog = JobCatalog()
+    monkeypatch.setattr(jobs_api, "catalog", catalog)
+    monkeypatch.setattr(jobs, "BOARDS", {"tencent": "public-list"})
+    started = asyncio.Event()
+    release = asyncio.Event()
+
+    async def refresh(source=""):
+        started.set()
+        await release.wait()
+
+    monkeypatch.setattr(catalog, "refresh", refresh)
+    response = client.get("/api/jobs", params={"location": "北京"})
+    assert response.status_code == 200
+    assert response.json()["refreshing"] is True
+    await started.wait()
+    release.set()
+
+
 def test_general_job_radar_excludes_game_planning_roles(monkeypatch, client):
     assert excluded_title("游戏策划")
     assert excluded_title("手游系统策划")
