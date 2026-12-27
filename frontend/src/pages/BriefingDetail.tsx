@@ -35,6 +35,10 @@ function withoutRepeatedPeriod(value: string) {
   return value.replace(/\s*[（(]\d{1,2}月\d{1,2}日[—至-]\d{1,2}月\d{1,2}日[）)]\s*$/, "");
 }
 
+function usefulSeries(value: string) {
+  return /^(?:前沿研究|工程进展与开源项目)简报(?:\s+\d{4}-\d{2}-\d{2})?$/.test(value) ? "" : value;
+}
+
 function reportMarkdown(report: BriefingDetailType) {
   const sources = report.sourceItems.length
     ? report.sourceItems.map((item, index) => {
@@ -128,7 +132,8 @@ export function BriefingDetail() {
   if (query.isError) return <div className="inline-error" role="alert">报告加载失败。<button onClick={() => query.refetch()}>重新加载</button></div>;
 
   const report = query.data;
-  const {series, headline} = issueTitle(report.title);
+  const {series: rawSeries, headline} = issueTitle(report.title);
+  const series = usefulSeries(rawSeries);
   const displayHeadline = withoutRepeatedPeriod(headline);
 
   async function copySummary() {
@@ -168,7 +173,7 @@ export function BriefingDetail() {
           <a href="#sources-heading">{report.itemCount} 条情报</a><span>约 {Math.max(1,Math.ceil(report.content.length / 420))} 分钟读完</span>
           {report.seriesId && <span>v{report.versionNumber ?? 1}</span>}
         </div>
-        <h2 aria-label={report.title}>{series && <span className="issue-series">{series}</span>}{displayHeadline}</h2>
+        <h2 aria-label={`${series ? `${series} ` : ""}${displayHeadline}`}>{series && <span className="issue-series">{series}</span>}{displayHeadline}</h2>
         <div className="report-actions"><button onClick={copySummary}><Copy size={17} />复制摘要</button><button aria-label="导出Markdown" onClick={downloadMarkdown}><Download size={17} /><span className="report-action-full">导出Markdown</span><span className="report-action-short">导出MD</span></button>{report.traceAvailable && <><Link className="report-add-sources" href={`/feed?report=${report.id}`}>补充来源</Link><button className="report-regenerate" onClick={(event) => openRegenerateDialog(event.currentTarget)}><RefreshCw size={17} />重新生成</button></>}</div>
         {actionNotice && <div className={`report-action-notice ${actionNotice.tone}`} role={actionNotice.tone === "error" ? "alert" : "status"}>{actionNotice.text}</div>}
         {report.citationStatus === "valid" && <div className="citation-state valid"><CheckCircle2 size={17} />引用编号完整且可追溯，不代表事实已外部核验</div>}

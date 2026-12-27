@@ -12,7 +12,7 @@ beforeEach(() => {
   patch.mockReset().mockResolvedValue({});
   get.mockReset().mockResolvedValue({
     latestBriefing:{id:707,title:"研究日报",createdAt:"2026-12-25T01:00:00Z"},
-    items:[{id:1,title:"KVSteer",kind:"paper",source:"arXiv",createdAt:"2026-12-25T01:00:00Z"}]
+    items:[{id:1,title:"KVSteer",kind:"paper",source:"arXiv",createdAt:"2026-12-25T01:00:00Z",isRead:false}]
   });
 });
 it("打开未读条目时立即标记已读", async () => {

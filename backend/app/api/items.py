@@ -166,7 +166,7 @@ def _edition_items(db: Session, channel: str = "all", limit: int = 10):
     query = select(
         item.id, item.kind, item.title, item.summary, item.url, item.source,
         item.published_at.label("publishedAt"), item.created_at.label("createdAt"),
-        item.is_saved.label("isSaved"), item.source_unavailable.label("sourceUnavailable"),
+        item.is_read.label("isRead"), item.is_saved.label("isSaved"), item.source_unavailable.label("sourceUnavailable"),
     ).where(
         item.kind.in_(("paper", "news")), item.is_invalid.is_(False),
         item.is_ignored.is_(False), item.merged_into_id.is_(None),

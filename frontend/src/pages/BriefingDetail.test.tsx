@@ -59,6 +59,14 @@ it("加载完整报告并返回列表", async () => {
   expect(screen.getByRole("link", { name: "返回报告列表" })).toHaveAttribute("href", "/reports");
 });
 
+it("隐藏重复的通用简报系列名", async () => {
+  get.mockResolvedValue({ ...briefing, title: "前沿研究简报 2026-12-25：压缩损失分解" });
+  renderPage();
+    const heading = await screen.findByRole("heading", { name: "压缩损失分解" });
+  expect(heading).toBeVisible();
+  expect(heading).not.toHaveTextContent("前沿研究简报");
+});
+
 it("404时显示报告不存在", async () => {
   get.mockRejectedValue(new ApiError(404, "简报不存在"));
   renderPage();
