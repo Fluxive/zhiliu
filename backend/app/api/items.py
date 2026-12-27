@@ -126,7 +126,17 @@ def _matches_text(search: str):
 
 
 def _matches_model_news():
-    return or_(*(_matches_text(term) for term in MODEL_TERMS))
+    # 模型频道只收录标题、来源、关键词或原始链接明确提到模型的条目。
+    # 摘要和研判理由经常会顺带比较其他模型，不能据此把普通工程新闻归入模型动态。
+    return or_(*(
+        or_(
+            IntelligenceItem.title.ilike(f"%{term}%"),
+            IntelligenceItem.source.ilike(f"%{term}%"),
+            IntelligenceItem.keywords_json.ilike(f"%{term}%"),
+            IntelligenceItem.url.ilike(f"%{term}%"),
+        )
+        for term in MODEL_TERMS
+    ))
 
 
 @router.get("/edition")

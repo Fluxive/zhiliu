@@ -682,3 +682,26 @@ def test_edition_returns_only_visible_stories(client: TestClient, db_session: Se
     seeded_item.is_ignored = True
     db_session.commit()
     assert client.get("/api/edition").json()["items"] == []
+
+
+def test_edition_models_requires_explicit_model_signal(client: TestClient, db_session: Session, seeded_item, subscription):
+    seeded_item.summary = "正文顺带比较 Claude 和其他方案，但标题并非模型动态"
+    db_session.add(
+        IntelligenceItem(
+            subscription_id=subscription.id,
+            kind="news",
+            title="DeepSeek 发布新模型",
+            summary="官方更新",
+            url="https://example.com/deepseek-release",
+            source="DeepSeek",
+            keywords_json="[]",
+            importance=0.8,
+            fingerprint=item_fingerprint("DeepSeek 发布新模型", "https://example.com/deepseek-release"),
+        )
+    )
+    db_session.commit()
+
+    response = client.get("/api/edition?channel=models")
+
+    assert response.status_code == 200
+    assert [item["title"] for item in response.json()["items"]] == ["DeepSeek 发布新模型"]
