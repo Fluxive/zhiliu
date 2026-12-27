@@ -15,15 +15,22 @@ const filters = [["", "全部"], ["kind=paper", "科研论文", "paper"], ["kind
 const date = (s: string) => new Date(/[Zz]|[+-]\d\d:\d\d$/.test(s) ? s : s+"Z").toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai",month:"long",day:"numeric"});
 const beijingDateKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const coverTone = (key: string) => [...key].reduce((total, char) => total + char.charCodeAt(0), 0) % 5;
+const briefingSeries = (title: string) => title
+  .replace(/[（(].*?[）)]/g, "")
+  .replace(/\s*\d{4}[-年/]\d{1,2}([-月/]\d{1,2})?日?\s*/g, "")
+  .replace(/(?:每日|每周)?(?:简报|周报|日报)$/, "")
+  .trim() || "本期总结";
 const briefingHeadline = (brief: Pick<Briefing, "title" | "content">) => {
+  const headings = (brief.content || "").match(/^#{2,6}\s+(.+)$/gm)?.map(value =>
+    value.replace(/^#{2,6}\s+/, "").replace(/[*_`]/g, "").trim()
+  ).filter(Boolean) ?? [];
+  if (headings.length) return headings.slice(0, 2).join(" · ");
   const lead = reportPreview(brief.content || "")
     .replace(/^[“「]|[”」]$/g, "")
-    .replace(/^(?:过去|最近|本期|本周|今日|截至)[^。！？：:]{0,36}(?:[：:]|，|,)\s*/, "")
-    .replace(/^(?:统计范围|覆盖范围|检索范围|核验说明)[^。！？]{0,100}[。！？]?\s*/, "")
+    .replace(/^(?:过去|最近|本期|本周|今日|截至)[^。！？]{0,100}[：:]\s*/, "")
     .trim();
   if (!lead) return brief.title || "今日研究与工程总结";
-  const sentence = lead.split(/(?<=[。！？])/)[0].trim();
-  return sentence.length > 42 ? `${sentence.slice(0, 42).replace(/[，、；：,;:。]$/, "")}…` : sentence;
+  return lead.split(/(?<=[。！？])/)[0].trim();
 };
 
 function Story({item:i, from}: {item: StoryItem; from:string}) {
@@ -99,7 +106,7 @@ export function Home() {
     </section><aside>
       {brief && <Link className={`cover cover-tone-${tone}`} href={"/reports/"+brief.id+"?from="+from}>
         <div className="cover-content">
-          <small className="cover-kicker">{brief.title || "本期总结"}　/　{date(brief.createdAt)}</small>
+          <small className="cover-kicker">{briefingSeries(brief.title)}　/　{date(brief.createdAt)}</small>
           <h3>{briefingHeadline(brief)}</h3>
           <svg viewBox="0 0 320 120" aria-hidden="true">{Array.from({length:30},(_,i)=><path key={i} d={`M-5 ${50+i*2} Q70 ${150-i*4} 150 ${60+i} T330 ${10+i*3}`} fill="none" stroke="#a3ebda" strokeWidth=".8"/>)}</svg>
           <span>阅读完整简报 <ArrowUpRight size={18}/></span>

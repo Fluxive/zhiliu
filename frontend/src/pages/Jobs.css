@@ -16,7 +16,6 @@
 .jobs-page a, .jobs-page button { gap: 4px; }
 .jobs-heading, .vacancy-head, .vacancy-foot, .jobs-count { justify-content: space-between; gap: 16px; }
 .jobs-heading { margin-bottom: 26px; flex-wrap: wrap; align-items: flex-start; }
-.jobs-heading-copy { display: grid; gap: 5px; }
 .jobs-heading h2 { font-size: clamp(30px, 3.5vw, 42px); letter-spacing: -.055em; line-height: 1.1; }
 .jobs-heading > div, .vacancy-foot > div { gap: 18px; flex-shrink: 0; }
 .jobs-heading a { min-height: 36px; font-weight: 550; }

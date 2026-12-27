@@ -27,12 +27,12 @@ it("links stories and reports and distinguishes collection dates", async () => {
 });
 it("用报告正文主线作为首页简报标题", async () => {
   get.mockResolvedValue({
-    latestBriefing: { id: 707, title: "工程进展简报", content: "本期重点是推理引擎和 KV 缓存的工程优化。", createdAt: "2026-12-25T01:00:00Z" },
+    latestBriefing: { id: 707, title: "工程进展与开源项目简报（2026-12-27）", content: "过去48小时（北京时间 12月25日12:00 至 12月27日12:00）正值假期。\n\n## 开源模型：能力差距缩小\n\n## 安全：控制台高危漏洞", createdAt: "2026-12-25T01:00:00Z" },
     items: [],
   });
   show();
-  expect(await screen.findByRole("heading", { name: "本期重点是推理引擎和 KV 缓存的工程优化。" })).toBeVisible();
-  expect(screen.getByText(/工程进展简报/)).toBeVisible();
+  expect(await screen.findByRole("heading", { name: "开源模型：能力差距缩小 · 安全：控制台高危漏洞" })).toBeVisible();
+  expect(screen.getByText(/工程进展与开源项目/)).toBeVisible();
 });
 it("filters by topic", async () => {
   show();
