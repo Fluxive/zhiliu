@@ -20,17 +20,22 @@ const briefingSeries = (title: string) => title
   .replace(/\s*\d{4}[-年/]\d{1,2}([-月/]\d{1,2})?日?\s*/g, "")
   .replace(/(?:每日|每周)?(?:简报|周报|日报)$/, "")
   .trim() || "本期总结";
+const compactHeading = (value: string) => {
+  const text = value.replace(/[*_`]/g, "").replace(/\s+/g, " ").trim();
+  return text.length > 38 ? `${text.slice(0, 38).replace(/[：:、，,]$/, "")}…` : text;
+};
 const briefingHeadline = (brief: Pick<Briefing, "title" | "content">) => {
+  const generic = /^(?:具体发现|本期主线|本期总结|总结|概览|主要发现|核心结论|研究进展|工程进展)$/;
   const headings = (brief.content || "").match(/^#{2,6}\s+(.+)$/gm)?.map(value =>
     value.replace(/^#{2,6}\s+/, "").replace(/[*_`]/g, "").trim()
-  ).filter(Boolean) ?? [];
-  if (headings.length) return headings.slice(0, 2).join(" · ");
+  ).filter(value => value && !generic.test(value)) ?? [];
+  if (headings.length) return headings.slice(0, 2).map(compactHeading).join(" · ");
   const lead = reportPreview(brief.content || "")
     .replace(/^[“「]|[”」]$/g, "")
     .replace(/^(?:过去|最近|本期|本周|今日|截至)[^。！？]{0,100}[：:]\s*/, "")
     .trim();
   if (!lead) return brief.title || "今日研究与工程总结";
-  return lead.split(/(?<=[。！？])/)[0].trim();
+  return compactHeading(lead.split(/(?<=[。！？])/)[0].trim());
 };
 
 function Story({item:i, from}: {item: StoryItem; from:string}) {
