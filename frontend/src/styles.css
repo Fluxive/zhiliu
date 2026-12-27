@@ -1099,8 +1099,12 @@ body,.main-column {background:#fff;color:#172328}
 .channels [aria-pressed=true] {background:#143b39;color:white}
 .columns {display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
 .story {display:block;padding:25px 0;border-bottom:1px solid #e5e9eb}
+.story-unread { border-left: 3px solid #007565; padding-left: 14px; }
+.story-read { opacity: .82; }
 .story b {color:#007565;margin-right:14px}
 .story h3 {font-size:20px;line-height:1.38;margin:9px 0;letter-spacing:-.02em}
+.story-unread h3 { font-weight: 760; }
+.story-read h3 { font-weight: 650; }
 .story:first-child h3 {font-size:clamp(23px,2vw,30px)}
 .story p.clamped {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .story p {margin:0;font:inherit;font-size:15px;line-height:1.8;color:#52616a}

@@ -5,14 +5,20 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { Home } from "./Home";
 
-const { get } = vi.hoisted(() => ({ get: vi.fn() }));
-vi.mock("../api", () => ({ api: { get } }));
+const { get, patch } = vi.hoisted(() => ({ get: vi.fn(), patch: vi.fn() }));
+vi.mock("../api", () => ({ api: { get, patch } }));
 afterEach(cleanup);
 beforeEach(() => {
+  patch.mockReset().mockResolvedValue({});
   get.mockReset().mockResolvedValue({
     latestBriefing:{id:707,title:"研究日报",createdAt:"2026-12-25T01:00:00Z"},
     items:[{id:1,title:"KVSteer",kind:"paper",source:"arXiv",createdAt:"2026-12-25T01:00:00Z"}]
   });
+});
+it("打开未读条目时立即标记已读", async () => {
+  show();
+  await userEvent.click((await screen.findByText("KVSteer")).closest("a")!);
+  expect(patch).toHaveBeenCalledWith("/api/items/1", {isRead: true});
 });
 function show() {
   render(<QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><Home/></QueryClientProvider>);

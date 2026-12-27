@@ -8,7 +8,7 @@ import { reportPreview } from "../reportFormat";
 import type { Briefing, IntelligenceItem } from "../types";
 
 type StoryItem = Pick<IntelligenceItem, "id" | "kind" | "source" | "publishedAt" | "createdAt" |
-  "title" | "summary" | "url" | "sourceUnavailable" | "isSaved">;
+  "title" | "summary" | "url" | "sourceUnavailable" | "isSaved" | "isRead">;
 type Edition = {items: StoryItem[]; latestBriefing: Pick<Briefing, "id" | "title" | "content" | "createdAt"> | null};
 
 const filters = [["", "全部"], ["kind=paper", "科研论文", "paper"], ["kind=news", "产业动态", "news"], ["q=AI%20Infra", "AI Infra", "infra"], ["models", "模型动态", "models"]];
@@ -53,15 +53,28 @@ function Story({item:i, from}: {item: StoryItem; from:string}) {
       cache.invalidateQueries({queryKey:["dashboard"]});
     }
   });
+  const markRead = useMutation({
+    mutationFn: () => api.patch(`/api/items/${i.id}`, {isRead: true}),
+    onMutate: () => {
+      cache.setQueriesData<Edition>({queryKey:["items","edition"]}, page => page && ({
+        ...page, items: page.items.map(row => row.id === i.id ? {...row, isRead: true} : row),
+      }));
+      cache.setQueryData(["item", String(i.id)], (current: {isRead?: boolean} | undefined) => current ? {...current, isRead: true} : current);
+    },
+    onError: () => {
+      cache.invalidateQueries({queryKey:["items","edition"]});
+      cache.invalidateQueries({queryKey:["item", String(i.id)]});
+    },
+  });
   const saved = save.isPending ? save.variables : i.isSaved;
-  return <article className="story">
+  return <article className={`story ${i.isRead ? "story-read" : "story-unread"}`}>
     <div className="story-meta">
       <small><b>{i.kind==="paper"?"论文":"动态"}</b>{i.source} · {date(i.publishedAt||i.createdAt)}{!i.publishedAt && "收录"}</small>
       <button type="button" aria-label={saved?"取消收藏":"收藏"} aria-pressed={!!saved} disabled={save.isPending}
         onClick={()=>save.mutate(!saved)}><Bookmark size={17} fill={saved?"currentColor":"none"}/></button>
     </div>
     {save.isError && <small role="alert">收藏操作失败，请重试</small>}
-    <Link href={"/items/"+i.id+"?from="+from}>
+    <Link href={"/items/"+i.id+"?from="+from} onClick={() => { if (!i.isRead) markRead.mutate(); }}>
       <h3>{i.title}</h3>
     </Link>
     <p id={"summary-"+i.id} className={open ? "" : "clamped"}>{i.summary}</p>
