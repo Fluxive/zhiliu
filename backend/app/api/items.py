@@ -145,7 +145,7 @@ def edition(
         query = query.where(item.kind == channel)
     query = query.order_by(func.coalesce(item.published_at, item.created_at).desc(), item.id.desc()).limit(10)
     latest = db.execute(
-        select(Briefing.id, Briefing.title, Briefing.created_at.label("createdAt"))
+        select(Briefing.id, Briefing.title, Briefing.content, Briefing.created_at.label("createdAt"))
         .order_by(Briefing.created_at.desc(), Briefing.id.desc()).limit(1)
     ).mappings().first()
     return {

@@ -169,7 +169,11 @@ export function Jobs() {
   return (
     <section className="jobs-page">
       <div className="jobs-heading">
-        <h2>找工作</h2>
+        <div className="jobs-heading-copy">
+          <p className="jobs-eyebrow">公开岗位检索</p>
+          <h2>找工作</h2>
+          <p className="jobs-subtitle">从公开 JD 中筛选研究、算法和工程岗位</p>
+        </div>
         <div>
           <Link href="/feed?kind=job&state=all">已收录岗位</Link>
           <Link href={`/settings?${preset}`}><BellPlus size={16} />订阅岗位</Link>
@@ -202,7 +206,7 @@ export function Jobs() {
       {results.isError && <div role="alert" className="jobs-message">岗位暂时加载失败。<button onClick={() => results.refetch()}>重试</button></div>}
       {data && <>
         <div className="jobs-count">
-          <span aria-live="polite">{data.fetchedAt ? <><strong>{data.total.toLocaleString("zh-CN")}</strong> 个匹配岗位</> : "职位源暂时不可用"}</span>
+          <span aria-live="polite" className="jobs-count-result">{data.fetchedAt ? <><strong>{data.total.toLocaleString("zh-CN")}</strong> 个匹配岗位</> : "职位源暂时不可用"}</span>
           <details>
             <summary>查询范围</summary>
             <p>牛客的部分校招和实习岗位、猎聘的部分技术和实习岗位、腾讯招聘，以及 Ashby 上 Baseten、Modal、Cyvl 的公开岗位。支持用“央国企”“军工”“科研院所”等词检索公开 JD。{titleOnly ? "当前只匹配职位名称。" : "默认搜索职位、公司和已有的岗位描述，优先显示职位名匹配的结果。"}薪资沿用原站标注，是否仍在招聘请以原站为准。</p>

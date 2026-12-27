@@ -4,16 +4,22 @@ import { ArrowUpRight, Bookmark, ChevronDown } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "wouter";
 import { api } from "../api";
+import { reportPreview } from "../reportFormat";
 import type { Briefing, IntelligenceItem } from "../types";
 
 type StoryItem = Pick<IntelligenceItem, "id" | "kind" | "source" | "publishedAt" | "createdAt" |
   "title" | "summary" | "url" | "sourceUnavailable" | "isSaved">;
-type Edition = {items: StoryItem[]; latestBriefing: Pick<Briefing, "id" | "title" | "createdAt"> | null};
+type Edition = {items: StoryItem[]; latestBriefing: Pick<Briefing, "id" | "title" | "content" | "createdAt"> | null};
 
 const filters = [["", "全部"], ["kind=paper", "科研论文", "paper"], ["kind=news", "产业动态", "news"], ["q=AI%20Infra", "AI Infra", "infra"]];
 const date = (s: string) => new Date(/[Zz]|[+-]\d\d:\d\d$/.test(s) ? s : s+"Z").toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai",month:"long",day:"numeric"});
 const beijingDateKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const coverTone = (key: string) => [...key].reduce((total, char) => total + char.charCodeAt(0), 0) % 5;
+const briefingHeadline = (brief: Pick<Briefing, "title" | "content">) => {
+  const lead = reportPreview(brief.content || "").replace(/^[“「]|[”」]$/g, "").trim();
+  if (!lead) return brief.title || "今日研究与工程总结";
+  return lead.length > 62 ? `${lead.slice(0, 62).replace(/[，、；：,;:。]$/, "")}…` : lead;
+};
 
 function Story({item:i, from}: {item: StoryItem; from:string}) {
   const [open, expand] = useState(false);
@@ -88,8 +94,8 @@ export function Home() {
     </section><aside>
       {brief && <Link className={`cover cover-tone-${tone}`} href={"/reports/"+brief.id+"?from="+from}>
         <div className="cover-content">
-          <small className="cover-kicker">本期总结　/　{date(brief.createdAt)}</small>
-          <h3>{brief.title || "今日研究与工程总结"}</h3>
+          <small className="cover-kicker">{brief.title || "本期总结"}　/　{date(brief.createdAt)}</small>
+          <h3>{briefingHeadline(brief)}</h3>
           <svg viewBox="0 0 320 120" aria-hidden="true">{Array.from({length:30},(_,i)=><path key={i} d={`M-5 ${50+i*2} Q70 ${150-i*4} 150 ${60+i} T330 ${10+i*3}`} fill="none" stroke="#a3ebda" strokeWidth=".8"/>)}</svg>
           <span>阅读完整简报 <ArrowUpRight size={18}/></span>
         </div>

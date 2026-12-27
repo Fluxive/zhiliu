@@ -1,6 +1,6 @@
 .jobs-page {
-  max-width: 960px;
-  margin: 12px auto 48px;
+  max-width: 1040px;
+  margin: 28px auto 64px;
   color: var(--ink);
   font-size: 14px;
   overflow-wrap: anywhere;
@@ -15,46 +15,53 @@
 .vacancy-foot > div, .vacancy-origin, .jobs-pager { display: flex; align-items: center; }
 .jobs-page a, .jobs-page button { gap: 4px; }
 .jobs-heading, .vacancy-head, .vacancy-foot, .jobs-count { justify-content: space-between; gap: 16px; }
-.jobs-heading { margin-bottom: 22px; flex-wrap: wrap; }
-.jobs-heading h2 { font-size: clamp(25px, 3vw, 34px); letter-spacing: -.04em; }
+.jobs-heading { margin-bottom: 26px; flex-wrap: wrap; align-items: flex-start; }
+.jobs-heading-copy { display: grid; gap: 5px; }
+.jobs-eyebrow { color: #137565; font-size: 12px; letter-spacing: .12em; font-weight: 750; }
+.jobs-heading h2 { font-size: clamp(30px, 3.5vw, 42px); letter-spacing: -.055em; line-height: 1.1; }
+.jobs-subtitle { color: var(--muted); font-size: 14px; line-height: 1.55; }
 .jobs-heading > div, .vacancy-foot > div { gap: 18px; flex-shrink: 0; }
 .jobs-heading a { min-height: 36px; font-weight: 550; }
-.jobs-search { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 27%) 94px; align-items: center; padding: 5px; border: 1px solid #b4c5c2; border-radius: 12px; background: white; }
-.jobs-search:focus-within { border-color: #007967; box-shadow: 0 0 0 3px #006b5d10; }
-.jobs-search label { min-width: 0; gap: 10px; color: var(--muted); padding: 0 14px; }
+.jobs-search { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 30%) 112px; align-items: center; padding: 6px; border: 1px solid #b4c5c2; border-radius: 16px; background: white; box-shadow: 0 10px 28px rgba(24, 59, 53, .06); }
+.jobs-search:focus-within { border-color: #007967; box-shadow: 0 0 0 4px #006b5d12, 0 12px 32px rgba(24, 59, 53, .08); }
+.jobs-search label { min-width: 0; gap: 10px; color: var(--muted); padding: 2px 16px; }
 .jobs-search label + label { border-left: 1px solid var(--line); }
 .jobs-search svg { flex-shrink: 0; }
 .jobs-search input { flex: 1; min-width: 0; height: 32px; font-size: 16px; padding: 0; border: 0; background: transparent; color: var(--ink); }
 .jobs-search input:focus-visible { outline: none; }
-.jobs-search button, .jobs-search button:hover { background: #006b5d; color: white; font-weight: 600; border-radius: 8px; height: 42px; justify-content: center; font-size: 15px; text-decoration: none; }
+.jobs-search button, .jobs-search button:hover { background: #006b5d; color: white; font-weight: 700; border-radius: 10px; height: 46px; justify-content: center; font-size: 15px; text-decoration: none; transition: background .16s ease, transform .16s ease; }
+.jobs-search button:hover { transform: translateY(-1px); }
 .jobs-search button:hover { background: #005548; }
-.jobs-filters { gap: 20px; margin: 12px 0; flex-wrap: wrap; }
-.jobs-filters select { padding: 7px 26px 7px 10px; min-height: 36px; font-size: 14px; background-color: var(--paper); border: 1px solid var(--line); border-radius: 7px; color: var(--ink-soft); }
-.employment-checks { display: inline-flex; gap: 10px; padding: 3px 10px; border: 1px solid #b9d1cc; border-radius: 9px; background: #f2f7f5; }
+.jobs-filters { gap: 10px 18px; margin: 16px 0 10px; padding: 4px 0; flex-wrap: wrap; }
+.jobs-filters select { padding: 8px 30px 8px 12px; min-height: 40px; font-size: 14px; background-color: var(--paper); border: 1px solid var(--line); border-radius: 9px; color: var(--ink-soft); }
+.employment-checks { display: inline-flex; gap: 8px; padding: 4px 8px; border: 1px solid #b9d1cc; border-radius: 10px; background: #f2f7f5; box-shadow: inset 0 1px 0 rgba(255,255,255,.8); }
 .employment-checks label { gap: 6px; min-height: 30px; color: #355c56; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .employment-checks input { width: 15px; height: 15px; margin: 0; accent-color: #006b5d; }
 .jobs-filters label { gap: 7px; cursor: pointer; color: var(--ink-soft); min-height: 38px; }
 .jobs-filters input { width: 16px; height: 16px; margin: 0; accent-color: #006b5d; }
-.jobs-portals { flex-wrap: wrap; gap: 4px 20px; font-size: 13px; color: var(--muted); }
+.jobs-portals { flex-wrap: wrap; gap: 4px 18px; padding: 3px 0 8px; font-size: 13px; color: var(--muted); }
 .jobs-portals a { min-height: 32px; gap: 2px; color: #425e65; }
-.jobs-count { align-items: baseline; position: relative; color: var(--muted); margin-top: 26px; padding: 0 0 14px; border-bottom: 1px solid var(--line-strong); flex-wrap: wrap; }
-.jobs-count strong { font-size: 18px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.jobs-count { align-items: baseline; position: relative; color: var(--muted); margin-top: 28px; padding: 15px 0 14px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line-strong); flex-wrap: wrap; }
+.jobs-count-result { font-size: 14px; }
+.jobs-count strong { font-size: 22px; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -.03em; margin-right: 4px; }
 .jobs-count summary { cursor: pointer; font-size: 13px; }
 .jobs-count details[open] { width: 100%; }
 .jobs-count details p { font-size: 13px; line-height: 1.75; margin-top: 6px; max-width: 72ch; }
-.vacancy { border-bottom: 1px solid var(--line); padding: 22px 0 16px; }
+.vacancy { border-bottom: 1px solid var(--line); padding: 25px 12px 18px; margin: 0 -12px; border-radius: 12px; transition: background .16s ease, box-shadow .16s ease; }
+.vacancy:hover { background: #fbfdfc; box-shadow: 0 8px 24px rgba(24, 59, 53, .045); }
 .vacancy-head { align-items: flex-start; }
 .vacancy-origin { gap: 4px 12px; flex-wrap: wrap; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .vacancy-origin strong { font-size: 14px; color: var(--ink-soft); font-weight: 550; }
-.vacancy h3 { margin: 7px 0 4px; font-size: 19px; line-height: 1.45; }
+.vacancy h3 { margin: 8px 0 5px; font-size: 20px; line-height: 1.4; letter-spacing: -.018em; }
 .vacancy h3 button { display: block; text-align: left; color: #15292c; font: inherit; overflow-wrap: anywhere; }
-.vacancy-pay { font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; color: #a0491c; flex-shrink: 0; max-width: 38%; margin-top: 29px; }
+.vacancy-pay { font-size: 18px; font-weight: 750; font-variant-numeric: tabular-nums; color: #a0491c; flex-shrink: 0; max-width: 38%; margin-top: 31px; letter-spacing: -.02em; }
 .vacancy-pay.unknown { color: var(--muted); font-size: 14px; font-weight: 400; }
 .vacancy-match { max-width: 78ch; padding: 5px 0; font-size: 14px; line-height: 1.75; color: #546460; }
 .vacancy-match span { color: #6b7774; font-size: 12px; font-weight: 650; margin-right: 4px; }
 .vacancy-match mark { background: #d9f1e6; color: #145844; border-radius: 3px; }
 .vacancy-foot { color: var(--ink-subtle); line-height: 1.65; }
-.vacancy-foot :is(a,button) { min-height: 36px; font-size: 14px; font-weight: 550; }
+.vacancy-foot :is(a,button) { min-height: 38px; padding: 0 7px; border-radius: 7px; font-size: 14px; font-weight: 600; }
+.vacancy-foot :is(a,button):hover { background: #edf6f3; text-decoration: none; }
 .vacancy-foot a { color: #536568; }
 .vacancy-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
 .vacancy-description { margin-top: 10px; padding: 22px 24px; border-radius: 10px; background: #f4f8f7; }

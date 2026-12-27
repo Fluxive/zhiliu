@@ -25,6 +25,15 @@ it("links stories and reports and distinguishes collection dates", async () => {
   expect(screen.getByText(/收录/)).toBeTruthy();
   expect(screen.queryByText("异常任务")).toBeNull();
 });
+it("用报告正文主线作为首页简报标题", async () => {
+  get.mockResolvedValue({
+    latestBriefing: { id: 707, title: "工程进展简报", content: "本期重点是推理引擎和 KV 缓存的工程优化。", createdAt: "2026-12-25T01:00:00Z" },
+    items: [],
+  });
+  show();
+  expect(await screen.findByRole("heading", { name: "本期重点是推理引擎和 KV 缓存的工程优化。" })).toBeVisible();
+  expect(screen.getByText(/工程进展简报/)).toBeVisible();
+});
 it("filters by topic", async () => {
   show();
   await userEvent.click(screen.getByText("AI Infra"));
