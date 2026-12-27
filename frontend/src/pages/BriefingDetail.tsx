@@ -3,7 +3,7 @@ import { ReportBody } from "../components/ReportBody";
 import { formatReport, generatedAt, issueTitle, reportPreview } from "../reportFormat";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { AlertTriangle, ArrowLeft, CheckCircle2, Copy, Download, ExternalLink, GitBranch, RefreshCw, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "wouter";
 
 import { api, ApiError } from "../api";
@@ -69,6 +69,7 @@ export function BriefingDetail() {
   const [regenerateOpen, setRegenerateOpen] = useState(false);
   const [regenerateInstruction, setRegenerateInstruction] = useState("");
   const [regenerateChangesOnly, setRegenerateChangesOnly] = useState(false);
+  const [readingProgress, setReadingProgress] = useState(0);
   const regenerateRequestIdRef = useRef("");
   const query = useQuery(briefingQuery(id));
   const backHref = safeBackHref(searchParams.get("from"));
@@ -93,6 +94,25 @@ export function BriefingDetail() {
     regenerate.reset();
   }
   const { dialogRef: regenerateDialogRef, rememberTrigger: rememberRegenerateTrigger } = useModalDialog<HTMLElement>(regenerateOpen, closeRegenerateDialog, regenerate.isPending);
+
+  useEffect(() => {
+    let frame = 0;
+    const updateProgress = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        setReadingProgress(max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0);
+      });
+    };
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
+    };
+  }, [query.data?.id]);
 
   function openRegenerateDialog(trigger: HTMLElement) {
     regenerateRequestIdRef.current = crypto.randomUUID();
@@ -137,6 +157,9 @@ export function BriefingDetail() {
 
   return (
     <article className="detail-page report-reader">
+      <div className="reading-progress" role="progressbar" aria-label="报告阅读进度" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(readingProgress)}>
+        <span style={{ width: `${readingProgress}%` }} />
+      </div>
       <Link className="detail-back" href={backHref}><ArrowLeft size={17} />返回报告列表</Link>
       <div className="detail-copy">
         <div className="detail-meta">

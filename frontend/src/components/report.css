@@ -70,6 +70,8 @@
 
 /* Editorial reading surface */
 .report-reader { color: #19332f; }
+.report-reader .reading-progress { position: fixed; z-index: 40; top: 0; left: 0; right: 0; height: 3px; pointer-events: none; background: transparent; }
+.report-reader .reading-progress span { display: block; height: 100%; background: #08785f; transition: width .12s linear; }
 .detail-layout main#main-content:has(.report-reader):focus { outline: none; }
 .report-reader .detail-copy { padding: 24px 0 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
 .report-reader .detail-copy::before { display: none; }
@@ -131,4 +133,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .report-reader * { scroll-behavior: auto; }
+  .report-reader .reading-progress span { transition: none; }
 }
