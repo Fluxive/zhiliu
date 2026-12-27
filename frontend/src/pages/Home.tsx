@@ -16,7 +16,11 @@ const date = (s: string) => new Date(/[Zz]|[+-]\d\d:\d\d$/.test(s) ? s : s+"Z").
 const beijingDateKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const coverTone = (key: string) => [...key].reduce((total, char) => total + char.charCodeAt(0), 0) % 5;
 const briefingHeadline = (brief: Pick<Briefing, "title" | "content">) => {
-  const lead = reportPreview(brief.content || "").replace(/^[“「]|[”」]$/g, "").trim();
+  const lead = reportPreview(brief.content || "")
+    .replace(/^[“「]|[”」]$/g, "")
+    .replace(/^(?:过去|最近|本期|本周|今日|截至)[^。！？：:]{0,36}(?:[：:]|，|,)\s*/, "")
+    .replace(/^(?:统计范围|覆盖范围|检索范围|核验说明)[^。！？]{0,100}[。！？]?\s*/, "")
+    .trim();
   if (!lead) return brief.title || "今日研究与工程总结";
   return lead.length > 62 ? `${lead.slice(0, 62).replace(/[，、；：,;:。]$/, "")}…` : lead;
 };
