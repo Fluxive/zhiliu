@@ -10,8 +10,15 @@ import type { Briefing, IntelligenceItem } from "../types";
 type StoryItem = Pick<IntelligenceItem, "id" | "kind" | "source" | "publishedAt" | "createdAt" |
   "title" | "summary" | "url" | "sourceUnavailable" | "isSaved">;
 type Edition = {items: StoryItem[]; latestBriefing: Pick<Briefing, "id" | "title" | "content" | "createdAt"> | null};
+type Overview = Edition & {channels: Record<string, StoryItem[]>};
 
 const filters = [["", "全部"], ["kind=paper", "科研论文", "paper"], ["kind=news", "产业动态", "news"], ["q=AI%20Infra", "AI Infra", "infra"], ["models", "模型动态", "models"]];
+const overviewChannels = [
+  { key: "paper", label: "科研论文", tone: "violet", query: "paper", href: "/feed?state=all&kind=paper" },
+  { key: "news", label: "产业动态", tone: "amber", query: "news", href: "/feed?state=all&kind=news" },
+  { key: "models", label: "模型动态", tone: "blue", query: "models", href: "/feed?state=all&q=模型" },
+  { key: "infra", label: "AI Infra", tone: "green", query: "infra", href: "/feed?state=all&q=AI%20Infra" },
+] as const;
 const date = (s: string) => new Date(/[Zz]|[+-]\d\d:\d\d$/.test(s) ? s : s+"Z").toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai",month:"long",day:"numeric"});
 const beijingDateKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const coverTone = (key: string) => [...key].reduce((total, char) => total + char.charCodeAt(0), 0) % 5;
@@ -84,9 +91,15 @@ export function Home() {
     queryFn:()=>api.get<Edition>("/api/edition"+(key?"?channel="+key:"")),
     staleTime:30000,
   });
-  const list = useQuery({...edition(selected),placeholderData:keepPreviousData,refetchInterval:60000});
-  const brief = list.data?.latestBriefing;
-  const items = list.data?.items;
+  const list = useQuery({...edition(selected),enabled:Boolean(selected),placeholderData:keepPreviousData,refetchInterval:60000});
+  const overview = useQuery({
+    queryKey: ["items", "overview"],
+    queryFn: () => api.get<Overview>("/api/overview"),
+    staleTime: 30000,
+    refetchInterval: 60000,
+  });
+  const brief = (selected ? list.data : overview.data)?.latestBriefing;
+  const items = (selected ? list.data : overview.data)?.items;
   const tone = coverTone(beijingDateKey());
   useEffect(() => {
     if (!list.isSuccess || !window.requestIdleCallback) return;
@@ -99,16 +112,28 @@ export function Home() {
     return () => window.cancelIdleCallback(idle);
   }, [list.isSuccess, brief]);
   return <div className="edition">
-    <div className="mast"><div><h2>研究速览</h2></div><span>{new Date().toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai",year:"numeric",month:"long",day:"numeric",weekday:"long"})}</span></div>
+    <div className="mast"><div><p className="eyebrow">个人情报台</p><h2>研究速览</h2></div><span>{new Date().toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai",year:"numeric",month:"long",day:"numeric",weekday:"long"})}</span></div>
     <div className="channels" aria-label="研究分类">{filters.map(([key,label,channel])=><button type="button" key={key}
       onPointerEnter={()=>void cache.prefetchQuery(edition(channel))}
       onClick={()=>setParams(channel?{channel}:{},{replace:true})} aria-pressed={key===filter}>{label}</button>)}</div>
-    <div className="columns"><section aria-busy={list.isPlaceholderData}>
-      {list.isPending && <div className="list-skeleton"><i/><i/></div>}
-      {list.isError && <button className="text-button" onClick={()=>list.refetch()}>加载失败，点击重试</button>}
-      {items?.length===0 && <p>暂无匹配内容，试试其他分类。</p>}
-      {items?.map(i=><Story key={i.id} item={i} from={from}/>)}
-      <Link href={"/feed?state=all&sort=newest&"+filter}>进入情报库 →</Link>
+    <div className="world-grid" aria-label="四类情报总览">
+      {overviewChannels.map(channel => <section className={`signal-panel signal-panel-${channel.tone}`} key={channel.key} aria-busy={overview.isPlaceholderData}>
+        <header><div><span className="signal-dot"/><h3>{channel.label}</h3></div><Link href={channel.href}>查看全部 <ArrowUpRight size={14}/></Link></header>
+        <div className="signal-list">
+          {overview.isPending && <div className="signal-skeleton"><i/><i/><i/></div>}
+          {(overview.data?.channels?.[channel.key] ?? []).map(item => <Link className="signal-story" key={item.id} href={`/items/${item.id}?from=${from}`}>
+            <small>{item.source} · {date(item.publishedAt || item.createdAt)}{!item.publishedAt && " · 收录"}</small><strong>{item.title}</strong>
+          </Link>)}
+          {overview.data && (overview.data.channels?.[channel.key] ?? []).length === 0 && <p className="signal-empty">暂时没有新增内容</p>}
+        </div>
+      </section>)}
+    </div>
+    <div className="columns"><section aria-busy={Boolean(selected) && list.isPlaceholderData}>
+      {selected && list.isPending && <div className="list-skeleton"><i/><i/></div>}
+      {selected && list.isError && <button className="text-button" onClick={()=>list.refetch()}>加载失败，点击重试</button>}
+      {selected && items?.length===0 && <p>暂无匹配内容，试试其他分类。</p>}
+      {selected && items?.map(i=><Story key={i.id} item={i} from={from}/>)}
+      <div className="overview-entry"><Link href={selected ? "/feed?state=all&sort=newest&"+filter : "/feed?state=all&sort=newest"}>进入完整情报库 <ArrowUpRight size={15}/></Link>{!selected && <span>按时间、主题和状态继续筛选</span>}</div>
     </section><aside>
       {brief && <Link className={`cover cover-tone-${tone}`} href={"/reports/"+brief.id+"?from="+from}>
         <div className="cover-content">

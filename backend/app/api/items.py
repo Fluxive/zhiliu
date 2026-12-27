@@ -57,7 +57,15 @@ from app.services.personalization import recalculate
 router = APIRouter(prefix="/api", tags=["intelligence"])
 
 MERGE_CANDIDATE_MIN_SIMILARITY = 0.55
-MODEL_TERMS = ("DeepSeek", "MiniMax", "Qwen", "通义千问", "Kimi", "豆包", "GPT", "Gemini", "Claude", "Grok")
+MODEL_TERMS = (
+    "DeepSeek", "MiniMax", "Qwen", "通义千问", "Kimi", "豆包", "GPT", "Gemini", "Claude", "Grok",
+    "GLM", "智谱", "混元", "腾讯混元", "MiniCPM", "Llama", "Mistral", "Anthropic", "OpenAI",
+)
+INFRA_TERMS = (
+    "AI Infra", "vLLM", "SGLang", "TensorRT-LLM", "KV Cache", "KV cache", "推理服务", "推理引擎",
+    "推理优化", "GPU kernel", "CUDA", "Triton", "MLIR", "NVIDIA", "显存", "分布式推理",
+    "并行训练", "MoE", "算子", "Serving", "NVFP4", "FP8",
+)
 
 
 def item_is_stale(record: IntelligenceItem) -> bool:
@@ -139,12 +147,21 @@ def _matches_model_news():
     ))
 
 
-@router.get("/edition")
-def edition(
-    channel: Literal["all", "paper", "news", "infra", "models"] = "all",
-    db: Session = Depends(get_db),
-):
-    # Select only what the front page displays, without totals or relationship loads.
+def _matches_infra_news():
+    # AI Infra 是用户长期关注的主线，不能只依赖模型生成的“AI Infra”标签。
+    # 只看标题、来源、关键词和原始链接，避免普通文章在摘要里顺带提到 vLLM 就被提升。
+    return or_(*(
+        or_(
+            IntelligenceItem.title.ilike(f"%{term}%"),
+            IntelligenceItem.source.ilike(f"%{term}%"),
+            IntelligenceItem.keywords_json.ilike(f"%{term}%"),
+            IntelligenceItem.url.ilike(f"%{term}%"),
+        )
+        for term in INFRA_TERMS
+    ))
+
+
+def _edition_items(db: Session, channel: str = "all", limit: int = 10):
     item = IntelligenceItem
     query = select(
         item.id, item.kind, item.title, item.summary, item.url, item.source,
@@ -155,19 +172,42 @@ def edition(
         item.is_ignored.is_(False), item.merged_into_id.is_(None),
     )
     if channel == "infra":
-        query = query.where(_matches_text("AI Infra"))
+        query = query.where(_matches_infra_news())
     elif channel == "models":
         query = query.where(_matches_model_news())
     elif channel != "all":
         query = query.where(item.kind == channel)
-    query = query.order_by(func.coalesce(item.published_at, item.created_at).desc(), item.id.desc()).limit(10)
+    query = query.order_by(func.coalesce(item.published_at, item.created_at).desc(), item.id.desc()).limit(limit)
+    return [dict(row) for row in db.execute(query).mappings()]
+
+
+def _latest_briefing(db: Session):
     latest = db.execute(
         select(Briefing.id, Briefing.title, Briefing.content, Briefing.created_at.label("createdAt"))
         .order_by(Briefing.created_at.desc(), Briefing.id.desc()).limit(1)
     ).mappings().first()
+    return dict(latest) if latest else None
+
+
+@router.get("/edition")
+def edition(
+    channel: Literal["all", "paper", "news", "infra", "models"] = "all",
+    db: Session = Depends(get_db),
+):
+    # Select only what the front page displays, without totals or relationship loads.
+    return {"items": _edition_items(db, channel), "latestBriefing": _latest_briefing(db)}
+
+
+@router.get("/overview")
+def overview(db: Session = Depends(get_db)):
+    """Return the four front-page signal columns in one request."""
     return {
-        "items": [dict(row) for row in db.execute(query).mappings()],
-        "latestBriefing": dict(latest) if latest else None,
+        "items": _edition_items(db, "all"),
+        "channels": {
+            channel: _edition_items(db, channel, limit=4)
+            for channel in ("paper", "news", "models", "infra")
+        },
+        "latestBriefing": _latest_briefing(db),
     }
 
 

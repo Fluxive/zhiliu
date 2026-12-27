@@ -705,3 +705,24 @@ def test_edition_models_requires_explicit_model_signal(client: TestClient, db_se
 
     assert response.status_code == 200
     assert [item["title"] for item in response.json()["items"]] == ["DeepSeek 发布新模型"]
+
+
+def test_edition_infra_matches_engineering_terms(client: TestClient, db_session: Session, seeded_item, subscription):
+    seeded_item.title = "vLLM 发布新版本"
+    seeded_item.summary = "推理服务性能提升"
+    seeded_item.keywords_json = '["vLLM", "KV Cache"]'
+    db_session.commit()
+
+    response = client.get("/api/edition?channel=infra")
+
+    assert response.status_code == 200
+    assert [item["title"] for item in response.json()["items"]] == ["vLLM 发布新版本"]
+
+
+def test_overview_returns_four_signal_channels_in_one_response(client: TestClient, db_session: Session, seeded_item):
+    response = client.get("/api/overview")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert set(body["channels"]) == {"paper", "news", "models", "infra"}
+    assert body["items"][0]["id"] == seeded_item.id
