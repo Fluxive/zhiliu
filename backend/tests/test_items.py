@@ -726,3 +726,15 @@ def test_overview_returns_four_signal_channels_in_one_response(client: TestClien
     body = response.json()
     assert set(body["channels"]) == {"paper", "news", "models", "infra"}
     assert body["items"][0]["id"] == seeded_item.id
+
+
+def test_overview_classifies_recent_items_without_repeating_query_filters(client: TestClient, db_session: Session, seeded_item):
+    seeded_item.title = "vLLM 发布新版本"
+    seeded_item.keywords_json = '["vLLM", "KV Cache"]'
+    db_session.commit()
+
+    body = client.get("/api/overview").json()
+
+    assert body["channels"]["infra"][0]["id"] == seeded_item.id
+    assert body["channels"]["news"] == []
+    assert "summary" not in body["channels"]["infra"][0]

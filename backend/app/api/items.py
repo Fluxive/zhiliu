@@ -189,6 +189,38 @@ def _latest_briefing(db: Session):
     return dict(latest) if latest else None
 
 
+def _matches_terms_in_row(row: dict, terms: tuple[str, ...]) -> bool:
+    haystack = " ".join(str(row.get(key) or "") for key in ("title", "source", "keywords", "url")).casefold()
+    return any(term.casefold() in haystack for term in terms)
+
+
+def _overview_items(db: Session) -> dict[str, list[dict]]:
+    """Read the recent window once, then classify it in memory for the four columns."""
+    item = IntelligenceItem
+    query = select(
+        item.id, item.kind, item.title, item.summary, item.url, item.source,
+        item.published_at.label("publishedAt"), item.created_at.label("createdAt"),
+        item.is_saved.label("isSaved"), item.source_unavailable.label("sourceUnavailable"),
+        item.keywords_json.label("keywords"),
+    ).where(
+        item.kind.in_(("paper", "news")), item.is_invalid.is_(False),
+        item.is_ignored.is_(False), item.merged_into_id.is_(None),
+    ).order_by(func.coalesce(item.published_at, item.created_at).desc(), item.id.desc()).limit(80)
+    recent = [dict(row) for row in db.execute(query).mappings()]
+    for row in recent:
+        try:
+            row["keywords"] = " ".join(json.loads(row["keywords"] or "[]"))
+        except (TypeError, json.JSONDecodeError):
+            row["keywords"] = ""
+    models = [row for row in recent if _matches_terms_in_row(row, MODEL_TERMS)]
+    infra = [row for row in recent if row not in models and _matches_terms_in_row(row, INFRA_TERMS)]
+    paper = [row for row in recent if row not in models and row not in infra and row["kind"] == "paper"]
+    news = [row for row in recent if row not in models and row not in infra and row["kind"] == "news"]
+    public_keys = ("id", "kind", "title", "source", "publishedAt", "createdAt", "isSaved", "sourceUnavailable")
+    public = lambda rows: [{key: row[key] for key in public_keys} for row in rows]
+    return {"paper": public(paper[:4]), "news": public(news[:4]), "models": public(models[:4]), "infra": public(infra[:4]), "all": public(recent[:10])}
+
+
 @router.get("/edition")
 def edition(
     channel: Literal["all", "paper", "news", "infra", "models"] = "all",
@@ -201,12 +233,10 @@ def edition(
 @router.get("/overview")
 def overview(db: Session = Depends(get_db)):
     """Return the four front-page signal columns in one request."""
+    channels = _overview_items(db)
     return {
-        "items": _edition_items(db, "all"),
-        "channels": {
-            channel: _edition_items(db, channel, limit=4)
-            for channel in ("paper", "news", "models", "infra")
-        },
+        "items": channels["all"],
+        "channels": {channel: channels[channel] for channel in ("paper", "news", "models", "infra")},
         "latestBriefing": _latest_briefing(db),
     }
 

@@ -16,8 +16,8 @@ const filters = [["", "全部"], ["kind=paper", "科研论文", "paper"], ["kind
 const overviewChannels = [
   { key: "paper", label: "科研论文", tone: "violet", query: "paper", href: "/feed?state=all&kind=paper" },
   { key: "news", label: "产业动态", tone: "amber", query: "news", href: "/feed?state=all&kind=news" },
-  { key: "models", label: "模型动态", tone: "blue", query: "models", href: "/feed?state=all&q=模型" },
-  { key: "infra", label: "AI Infra", tone: "green", query: "infra", href: "/feed?state=all&q=AI%20Infra" },
+  { key: "models", label: "模型动态", tone: "blue", query: "models", href: "/?channel=models" },
+  { key: "infra", label: "AI Infra", tone: "green", query: "infra", href: "/?channel=infra" },
 ] as const;
 const date = (s: string) => new Date(/[Zz]|[+-]\d\d:\d\d$/.test(s) ? s : s+"Z").toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai",month:"long",day:"numeric"});
 const beijingDateKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());

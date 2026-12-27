@@ -1166,7 +1166,7 @@ body,.main-column {background:#fff;color:#172328}
 .cover h3 {font-size:18px;margin:6px 0 12px}
 .columns {gap:0}
 }
-@media(max-width:699px){.world-grid{grid-template-columns:1fr;gap:10px;margin:16px 0 24px}.signal-panel:nth-child(n+3){display:none}.signal-panel header{padding:13px 14px 11px}.signal-story{padding:11px 14px}.mast{margin-top:4px}}
+@media(max-width:699px){.world-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:16px -16px 24px;padding:0 16px 6px;scrollbar-width:none}.world-grid::-webkit-scrollbar{display:none}.signal-panel{flex:0 0 min(84vw,320px);scroll-snap-align:start}.signal-panel header{padding:13px 14px 11px}.signal-story{padding:11px 14px}.mast{margin-top:4px}}
 .story-meta,.story-links,.story button,.story-links a {display:flex;align-items:center;gap:5px}
 .story-meta {justify-content:space-between;margin:-6px 0}
 .story button,.story-links a {border:0;background:none;color:#566974;padding:0 6px;min-height:36px;font:inherit;font-size:13px;border-radius:9px;cursor:pointer}
