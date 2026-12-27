@@ -229,3 +229,20 @@ def test_restart_coalesces_missed_runs(db_session, subscription):
     db_session.commit()
     schedule_due(db_session, subscription, now)
     assert db_session.query(TaskRun).count() == 1
+
+
+def test_recent_scheduled_failure_gets_one_automatic_recovery(db_session, subscription):
+    from app.services.scheduler import recover_recent_failed_tasks
+
+    failed = TaskRun(
+        subscription_id=subscription.id,
+        status="failed",
+        stage="failed",
+        finished_at=datetime.now(timezone.utc) - timedelta(hours=1),
+    )
+    db_session.add(failed)
+    db_session.commit()
+    assert recover_recent_failed_tasks(db_session, datetime.now(timezone.utc)) == 1
+    retry = db_session.query(TaskRun).filter(TaskRun.retry_of_id == failed.id).one()
+    assert retry.status == "queued"
+    assert recover_recent_failed_tasks(db_session, datetime.now(timezone.utc)) == 0

@@ -214,6 +214,64 @@ def schedule_due(db: Session, sub: Subscription, now: datetime) -> None:
     db.commit()
 
 
+def recover_recent_failed_tasks(db: Session, now: datetime) -> int:
+    """Queue one bounded recovery attempt for a recent scheduled failure."""
+    cutoff = now - timedelta(days=2)
+    enabled_ids = set(db.scalars(select(Subscription.id).where(Subscription.enabled.is_(True))).all())
+    if not enabled_ids:
+        return 0
+    recovered = 0
+    seen_subscriptions: set[int] = set()
+    failed = db.scalars(
+        select(TaskRun)
+        .where(
+            TaskRun.subscription_id.in_(enabled_ids),
+            TaskRun.status == "failed",
+            TaskRun.retry_of_id.is_(None),
+            TaskRun.finished_at >= cutoff,
+        )
+        .order_by(TaskRun.id.desc())
+    ).all()
+    for original in failed:
+        if original.subscription_id in seen_subscriptions:
+            continue
+        seen_subscriptions.add(original.subscription_id)
+        newer = db.scalar(
+            select(TaskRun.id).where(
+                TaskRun.subscription_id == original.subscription_id,
+                TaskRun.id > original.id,
+            ).limit(1)
+        )
+        if newer is not None:
+            continue
+        already_recovered = db.scalar(
+            select(TaskRun.id).where(TaskRun.retry_of_id == original.id).limit(1)
+        )
+        if already_recovered is not None:
+            continue
+        active = db.scalar(
+            select(TaskRun.id).where(
+                TaskRun.subscription_id == original.subscription_id,
+                TaskRun.status.in_(("queued", "running")),
+            ).limit(1)
+        )
+        if active is not None:
+            continue
+        db.add(TaskRun(
+            subscription_id=original.subscription_id,
+            retry_of_id=original.id,
+            origin=original.origin,
+            topic=original.topic,
+            request_summary=original.request_summary,
+            status="queued",
+            stage="accepted",
+        ))
+        recovered += 1
+    if recovered:
+        db.commit()
+    return recovered
+
+
 def refresh_subscription_job(subscription_id: int | None = None) -> None:
     if _scheduler is None:
         return
@@ -225,6 +283,7 @@ def refresh_subscription_job(subscription_id: int | None = None) -> None:
     if subscription_id is not None:
         query = query.where(Subscription.id == subscription_id)
     with SessionLocal() as db:
+        recover_recent_failed_tasks(db, now)
         for sub in db.scalars(query).all():
             schedule_due(db, sub, now)
 
