@@ -14,7 +14,7 @@ from app.services.hermes import HermesBriefing, HermesItem, HermesResult, Hermes
 from app.core.crypto import SecretDecryptionError
 
 from app.services.hermes_integration import HermesIntegrationService
-from app.services.run_service import RunService
+from app.services.run_service import RunService, as_utc
 from app.services.report_service import ReportService
 
 _scheduler: AsyncIOScheduler | None = None
@@ -195,7 +195,8 @@ def sweep_lost_tasks() -> int:
 
 def schedule_due(db: Session, sub: Subscription, now: datetime) -> None:
     due = sub.next_run_at
-    if due and due.replace(tzinfo=timezone.utc) > now:
+    due_utc = as_utc(due)
+    if due_utc and due_utc > now:
         return
     try:
         local = now.astimezone(ZoneInfo("Asia/Shanghai"))

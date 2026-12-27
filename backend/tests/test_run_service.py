@@ -158,3 +158,51 @@ async def test_run_service_requeues_transient_failure_before_final_failure(db_se
     assert task.finished_at is None
     assert db_session.scalar(select(func.count()).select_from(ItemChange)) == 0
 
+
+class NaiveExistingItemHermesClient:
+    async def execute(self, prompt: str) -> HermesResult:
+        return HermesResult(
+            run_id="run-naive-existing",
+            briefing=HermesBriefing(title="每日简报", kind="news", content="内容"),
+            items=[
+                HermesItem(
+                    kind="news", title="新条目", summary="新内容", url="https://example.com/new",
+                    source="Example", published_at=datetime(2026, 8, 2, tzinfo=timezone.utc),
+                    keywords=["AI"], reason="相关", importance=0.8,
+                ),
+            ],
+            raw_output="{}",
+        )
+
+
+@pytest.mark.asyncio
+async def test_run_service_normalizes_sqlite_naive_published_dates(db_session: Session, subscription) -> None:
+    existing = IntelligenceItem(
+        subscription_id=subscription.id, kind="news", title="旧条目", summary="旧内容",
+        url="https://example.com/old", source="Example", published_at=datetime(2026, 8, 1),
+        keywords_json="[]", fingerprint=item_fingerprint("旧条目", "https://example.com/old"),
+    )
+    new_item = NaiveExistingItemHermesClient()
+    task = TaskRun(subscription_id=subscription.id, status="queued")
+    db_session.add_all([existing, task]); db_session.commit()
+    await RunService(db_session, new_item).execute_task(task.id)
+    db_session.refresh(task)
+    assert task.status == "success"
+    briefing = db_session.scalar(select(Briefing))
+    assert briefing.period_start is not None and briefing.period_end is not None
+
+
+class UnexpectedFailureHermesClient:
+    async def execute(self, prompt: str) -> HermesResult:
+        raise RuntimeError("temporary database race")
+
+
+@pytest.mark.asyncio
+async def test_run_service_requeues_unexpected_failure(db_session: Session, subscription) -> None:
+    task = TaskRun(subscription_id=subscription.id, status="queued")
+    db_session.add(task); db_session.commit()
+    await RunService(db_session, UnexpectedFailureHermesClient()).execute_task(task.id)
+    db_session.refresh(task)
+    assert task.status == "queued"
+    assert task.retry_count == 1
+

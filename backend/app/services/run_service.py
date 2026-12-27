@@ -36,6 +36,15 @@ def item_fingerprint(title: str, url: str) -> str:
     return hashlib.sha256(f"{normalized_title}\n{normalized_url}".encode()).hexdigest()
 
 
+def as_utc(value: datetime | None) -> datetime | None:
+    """Normalize SQLite's timezone-stripped datetimes before comparisons."""
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
 def canonical_item(db: Session, item: IntelligenceItem) -> IntelligenceItem:
     """Follow a soft-merge chain so every future citation reaches the retained item."""
     seen = {item.id}
@@ -150,7 +159,10 @@ class RunService:
                 resolved_items.append((record, True))
                 seen_item_ids.add(record.id)
 
-            published_dates = [item.published_at for item, _ in resolved_items if item.published_at]
+            # SQLite returns DateTime(timezone=True) values without tzinfo. A
+            # Hermes response may contain an aware datetime, so normalize both
+            # sides before min/max to keep one failed run from blocking a day.
+            published_dates = [as_utc(item.published_at) for item, _ in resolved_items if item.published_at]
             briefing = Briefing(
                 subscription_id=task.subscription_id,
                 title=result.briefing.title,
@@ -231,11 +243,26 @@ class RunService:
             task = self.db.get(TaskRun, task_id)
             if task is None:
                 raise
-            task.status = "failed"
-            task.stage = "failed"
-            task.heartbeat_at = datetime.now(timezone.utc)
-            task.error_message = str(exc)[:2000]
-            task.notification_status = "not_requested"
+            # Treat unexpected persistence/normalization failures like other
+            # transient task failures. Two bounded retries prevent a bad
+            # payload from consuming the queue forever while recovering from
+            # SQLite and timezone edge cases automatically.
+            if task.retry_count < 2:
+                task.retry_count += 1
+                task.status = "queued"
+                task.stage = "accepted"
+                task.heartbeat_at = None
+                task.error_message = f"第{task.retry_count}次尝试失败，将自动重试：{str(exc)[:1800]}"
+                task.finished_at = None
+                task.duration_ms = None
+                task.notification_status = "not_requested"
+                retrying = True
+            else:
+                task.status = "failed"
+                task.stage = "failed"
+                task.heartbeat_at = datetime.now(timezone.utc)
+                task.error_message = str(exc)[:2000]
+                task.notification_status = "not_requested"
         finally:
             if not retrying:
                 task.finished_at = datetime.now(timezone.utc)
