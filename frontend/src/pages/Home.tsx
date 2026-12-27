@@ -16,21 +16,27 @@ const date = (s: string) => new Date(/[Zz]|[+-]\d\d:\d\d$/.test(s) ? s : s+"Z").
 const beijingDateKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const coverTone = (key: string) => [...key].reduce((total, char) => total + char.charCodeAt(0), 0) % 5;
 const compactHeading = (value: string) => {
-  const text = value.replace(/[*_`]/g, "").replace(/\s+/g, " ").trim();
-  return text.length > 38 ? `${text.slice(0, 38).replace(/[：:、，,]$/, "")}…` : text;
+  const text = value.replace(/[*_`]/g, "").replace(/[（(][^）)]*[）)]/g, "").replace(/\s+/g, " ").trim();
+  const [label, body] = text.split(/：|:/, 2);
+  if (!body) return text.split(/[，,；;]/)[0].trim();
+  const concise = body.split(/[，,；;]/)[0].trim()
+    .replace(/^整体差\s*/, "落后 ")
+    .replace(/落后前沿约?\s*/, "落后约 ")
+    .replace(/的严重漏洞$/, "漏洞")
+    .replace(/可提权到宿主机 root/, "可提权至 root");
+  return `${label.trim()}：${concise}`;
 };
-const briefingHeadline = (brief: Pick<Briefing, "title" | "content">) => {
+const briefingHeadlines = (brief: Pick<Briefing, "title" | "content">) => {
   const generic = /^(?:具体发现|本期主线|本期总结|总结|概览|主要发现|核心结论|研究进展|工程进展)$/;
   const headings = (brief.content || "").match(/^#{2,6}\s+(.+)$/gm)?.map(value =>
     value.replace(/^#{2,6}\s+/, "").replace(/[*_`]/g, "").trim()
   ).filter(value => value && !generic.test(value)) ?? [];
-  if (headings.length) return headings.slice(0, 2).map(compactHeading).join(" · ");
+  if (headings.length) return headings.slice(0, 2).map(compactHeading);
   const lead = reportPreview(brief.content || "")
     .replace(/^[“「]|[”」]$/g, "")
     .replace(/^(?:过去|最近|本期|本周|今日|截至)[^。！？]{0,100}[：:]\s*/, "")
     .trim();
-  if (!lead) return brief.title || "今日研究与工程总结";
-  return compactHeading(lead.split(/(?<=[。！？])/)[0].trim());
+  return [compactHeading(lead.split(/(?<=[。！？])/)[0].trim() || brief.title || "今日研究与工程总结")];
 };
 
 function Story({item:i, from}: {item: StoryItem; from:string}) {
@@ -106,7 +112,7 @@ export function Home() {
     </section><aside>
       {brief && <Link className={`cover cover-tone-${tone}`} href={"/reports/"+brief.id+"?from="+from}>
         <div className="cover-content">
-          <h3>{briefingHeadline(brief)}</h3>
+          <h3 aria-label={briefingHeadlines(brief).join(" / ")}>{briefingHeadlines(brief).map((headline) => <span key={headline}>{headline}</span>)}</h3>
           <svg viewBox="0 0 320 120" aria-hidden="true">{Array.from({length:30},(_,i)=><path key={i} d={`M-5 ${50+i*2} Q70 ${150-i*4} 150 ${60+i} T330 ${10+i*3}`} fill="none" stroke="#a3ebda" strokeWidth=".8"/>)}</svg>
           <span>阅读完整简报 <ArrowUpRight size={18}/></span>
         </div>
