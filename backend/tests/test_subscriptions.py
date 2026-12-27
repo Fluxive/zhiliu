@@ -113,6 +113,8 @@ def test_subscription_presets_expose_research_engineering_and_people_radar(clien
     ]
     assert response.json()[0]["kind"] == "paper"
     assert "arXiv" in response.json()[0]["sources"]
+    assert all(term in response.json()[0]["prompt"] for term in ("DeepSeek", "MiniMax", "Qwen", "Kimi", "豆包", "GPT", "Gemini", "Claude", "Grok"))
+    assert all(term in response.json()[1]["prompt"] for term in ("DeepSeek", "MiniMax", "Qwen", "Kimi", "豆包", "GPT", "Gemini", "Claude", "Grok"))
     assert "排除售后服务、人工客服" in response.json()[-1]["prompt"]
     assert "前端开发" in response.json()[-1]["prompt"]
     assert "央国企" in response.json()[-1]["prompt"]

@@ -20,14 +20,15 @@ SUBSCRIPTION_PRESETS: tuple[SubscriptionPreset, ...] = (
         id="research-radar",
         name="研究前沿雷达",
         kind="paper",
-        keywords=("LLM Agent", "科研智能", "RAG", "多模态"),
+        keywords=("LLM Agent", "科研智能", "RAG", "多模态", "DeepSeek", "MiniMax", "Qwen", "Kimi", "豆包", "GPT", "Gemini", "Claude", "Grok"),
         schedule="0 8 * * *",
         description="论文、预印本和实验代码",
         sources=("arXiv", "Hugging Face Papers", "OpenReview", "官方研究博客"),
         prompt=(
             "检索过去24小时内与大模型、Agent、科研智能、RAG和多模态相关的重要研究。"
-            "优先查看arXiv、Hugging Face Papers、OpenReview以及Google DeepMind、OpenAI、"
-            "Anthropic、Meta AI、Microsoft Research、NVIDIA Research等官方研究博客。"
+            "必须显式关注国模 DeepSeek、MiniMax、Qwen/通义千问、Kimi、豆包，以及海外 GPT、Gemini、Claude、Grok 的新模型、技术报告、论文、能力评测和安全研究。"
+            "优先查看arXiv、Hugging Face Papers、OpenReview以及DeepSeek、MiniMax、阿里通义、月之暗面、字节Seed、Google DeepMind、OpenAI、"
+            "Anthropic、xAI、Meta AI、Microsoft Research、NVIDIA Research等官方研究博客。"
             "只保留有明确方法、实验结果或公开代码的内容；预印本必须明确标注尚未同行评审。"
             "每条输出标题、核心问题、方法、实验结论、局限、代码链接、原始论文链接、"
             "关键词、重要程度和推荐理由。必须使用原始来源链接，重复论文只保留一条。"
@@ -37,13 +38,15 @@ SUBSCRIPTION_PRESETS: tuple[SubscriptionPreset, ...] = (
         id="engineering-radar",
         name="工程进展雷达",
         kind="news",
-        keywords=("AI工程", "开源模型", "推理", "Agent框架"),
+        keywords=("AI工程", "开源模型", "推理", "Agent框架", "DeepSeek", "MiniMax", "Qwen", "Kimi", "豆包", "GPT", "Gemini", "Claude", "Grok"),
         schedule="0 */6 * * *",
         description="开源项目、版本发布和工程实践",
         sources=("GitHub Releases", "Hacker News", "InfoQ", "IEEE Spectrum", "官方工程博客"),
         prompt=(
             "检索过去24小时内AI工程、开源模型、推理服务、Agent框架和开发者工具的重要进展。"
-            "优先查看GitHub官方Release或仓库公告、Hacker News、InfoQ、IEEE Spectrum以及厂商工程博客。"
+            "必须显式检查 DeepSeek、MiniMax、Qwen/通义千问、Kimi、豆包，以及 GPT、Gemini、Claude、Grok 相关的模型发布、API变化、推理优化、价格变化、上下文能力和开发者工具。"
+            "优先查看GitHub官方Release或仓库公告、DeepSeek、MiniMax、阿里通义、月之暗面、字节Seed、Google、OpenAI、Anthropic、xAI官方工程博客，"
+            "以及Hacker News、InfoQ、IEEE Spectrum。"
             "只保留能核验的版本发布、性能变化、公开代码、部署方式或工程实践；不要把营销口号当作技术结论。"
             "每条输出标题、变化内容、适用场景、性能或限制、代码/文档链接、原始来源、关键词、"
             "重要程度和推荐理由。相同项目的重复报道合并，必须保留最接近一手来源的链接。"
