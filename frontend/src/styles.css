@@ -1,3 +1,5 @@
+@import "tw-shimmer";
+
 :root {
   color: var(--ink);
   background: var(--canvas);
@@ -1372,4 +1374,27 @@ body,.main-column {background:#fff;color:#172328}
   .ai-assistant.is-open .aui-thread-empty { min-height: 520px; }
   .ai-assistant.is-open .aui-thread-empty strong { font-size: 29px; }
   .ai-assistant.is-open .aui-thread-empty span { font-size: 18px; }
+}
+
+@custom-variant data-open (&:where([data-state="open"], [data-open]:not([data-open="false"])));
+
+@custom-variant data-closed (&:where([data-state="closed"], [data-closed]:not([data-closed="false"])));
+
+@theme inline {
+  @keyframes collapsible-down {
+  from {
+    height: 0;
+    }
+  to {
+    height: var(--radix-collapsible-content-height, var(--collapsible-panel-height, auto));
+    }
+  }
+  @keyframes collapsible-up {
+  from {
+    height: var(--radix-collapsible-content-height, var(--collapsible-panel-height, auto));
+    }
+  to {
+    height: 0;
+    }
+  }
 }
