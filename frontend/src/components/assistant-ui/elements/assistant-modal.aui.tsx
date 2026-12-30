@@ -18,7 +18,6 @@ import {
   useAuiEvent,
   useAuiState,
 } from "@assistant-ui/react";
-import { Popover as PopoverPrimitive } from "radix-ui";
 
 import { Thread } from "@/components/assistant-ui/elements/thread.aui";
 import {
@@ -39,6 +38,7 @@ export const AssistantModal: FC<AssistantModalProps> = ({
   title = "围绕当前内容继续追问",
 }) => {
   const [view, setView] = useState<ModalView>("thread");
+  const [open, setOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const { size, reset, handleProps } = useModalSize(contentRef);
@@ -48,8 +48,10 @@ export const AssistantModal: FC<AssistantModalProps> = ({
 
   return (
     <AssistantModalPrimitive.Root
-      onOpenChange={(open) => {
-        if (open) setView("thread");
+      open={open}
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen);
+        if (nextOpen) setView("thread");
       }}
     >
       <AssistantModalPrimitive.Anchor className="aui-root aui-modal-anchor fixed end-4 bottom-4 z-40 size-11">
@@ -71,6 +73,7 @@ export const AssistantModal: FC<AssistantModalProps> = ({
           onViewChange={setView}
           kicker={kicker}
           title={title}
+          onClose={() => setOpen(false)}
         />
         <div className="aui-modal-body relative min-h-0 flex-1">
           <div
@@ -96,7 +99,8 @@ const AssistantModalHeader: FC<{
   onViewChange: (view: ModalView) => void;
   kicker: string;
   title: string;
-}> = ({ titleId, view, onViewChange, kicker, title }) => {
+  onClose: () => void;
+}> = ({ titleId, view, onViewChange, kicker, title, onClose }) => {
   const threadTitle = useAuiState((s) => s.threadListItem.title);
   const hasThreads = useAuiState((s) => s.threads.threadIds.length > 0);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -149,15 +153,14 @@ const AssistantModalHeader: FC<{
             <PlusIcon className="size-3.5" />
           </TooltipIconButton>
         </ThreadListPrimitive.New>
-        <PopoverPrimitive.Close asChild>
-          <TooltipIconButton
-            tooltip="关闭问答助手"
-            side="bottom"
-            className="aui-modal-close text-muted-foreground hover:text-foreground size-7 rounded-md p-0"
-          >
-            <XIcon className="size-3.5" />
-          </TooltipIconButton>
-        </PopoverPrimitive.Close>
+        <TooltipIconButton
+          tooltip="关闭问答助手"
+          side="bottom"
+          className="aui-modal-close text-muted-foreground hover:text-foreground size-7 rounded-md p-0"
+          onClick={onClose}
+        >
+          <XIcon className="size-3.5" />
+        </TooltipIconButton>
       </div>
     </div>
   );
