@@ -1206,3 +1206,29 @@ body,.main-column {background:#fff;color:#172328}
 .archive .briefing-card h2 {font-size:clamp(18px,2vw,22px);line-height:1.5;margin:12px 0 6px}
 .archive .briefing-summary {line-height:1.8;font-size:15px;color:#526463}
 .archive .card-detail-cue {display:inline-flex;margin-top:10px;color:#007365;font-size:13px}
+/* assistant-ui thread surface */
+.ai-assistant-panel { overflow: hidden; border: 1px solid #cfe1db; border-radius: 16px; background: #fff; box-shadow: 0 12px 30px rgba(22, 63, 54, .08); }
+.ai-assistant-panel .ai-assistant-head { padding: 14px 16px; background: linear-gradient(135deg, #f1faf7, #fff); border-bottom: 1px solid #e3eee9; }
+.aui-thread { height: 430px; color: var(--ink, #173e37); background: #fff; }
+.aui-thread-viewport { display: flex; flex-direction: column; height: 100%; overflow-y: auto; padding: 16px; scroll-behavior: smooth; }
+.aui-thread-empty { min-height: 220px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; color: #55736a; text-align: center; }
+.aui-thread-empty strong { color: #173e37; font-size: 16px; }
+.aui-thread-empty span { max-width: 32rem; font-size: 13px; }
+.aui-thread-footer { position: sticky; bottom: 0; display: grid; gap: 7px; margin-top: auto; padding-top: 12px; background: linear-gradient(180deg, rgba(255,255,255,0), #fff 18%); }
+.aui-thread-footer small { color: #71867f; font-size: 11px; }
+.aui-composer { display: flex; align-items: end; gap: 8px; padding: 8px; border: 1px solid #c8dbd4; border-radius: 14px; background: #f7fbf9; transition: border-color .18s, box-shadow .18s; }
+.aui-composer:focus-within { border-color: #13836d; box-shadow: 0 0 0 3px rgba(19, 131, 109, .1); }
+.aui-composer textarea { flex: 1; min-height: 44px; max-height: 120px; resize: vertical; border: 0; outline: 0; background: transparent; color: var(--ink, #173e37); line-height: 1.5; }
+.aui-composer button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: #0b8069; color: #fff; font-weight: 700; cursor: pointer; }
+.aui-composer button:disabled { opacity: .45; cursor: default; }
+.aui-message { display: flex; gap: 9px; margin: 0 0 14px; align-items: flex-start; animation: aui-message-in .18s ease-out; }
+.aui-message-avatar { flex: 0 0 28px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: #e9f4ef; color: #08785f; font-size: 12px; font-weight: 800; }
+.aui-message-user { flex-direction: row-reverse; }
+.aui-message-user .aui-message-avatar { background: #e7eef7; color: #365b82; }
+.aui-message-body { max-width: min(82%, 680px); padding: 10px 12px; border-radius: 13px; background: #f4f8f6; color: #294840; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.aui-message-user .aui-message-body { background: #e8f2ef; color: #173e37; }
+.aui-message-body p { margin: 0 0 8px; }
+.aui-message-body p:last-child { margin-bottom: 0; }
+.aui-message-body pre { overflow-x: auto; padding: 10px; border-radius: 8px; background: #18352f; color: #f3fffb; }
+@keyframes aui-message-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (max-width: 760px) { .aui-thread { height: 390px; } .aui-thread-viewport { padding: 12px; } .aui-message-body { max-width: 88%; } }
