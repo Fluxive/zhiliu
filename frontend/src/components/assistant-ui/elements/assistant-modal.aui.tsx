@@ -229,7 +229,6 @@ const AssistantModalButton = forwardRef<
         data-state={state}
         className="aui-modal-button-open-icon absolute size-5 transition-[scale,opacity,filter] duration-200 ease-[cubic-bezier(0.2,0,0,1)] data-[state=closed]:scale-25 data-[state=closed]:opacity-0 data-[state=closed]:blur-[4px] data-[state=open]:scale-100 data-[state=open]:opacity-100 data-[state=open]:blur-[0px] motion-reduce:transition-none"
       />
-      <span className="aui-sr-only sr-only">{tooltip}</span>
     </TooltipIconButton>
   );
 });
