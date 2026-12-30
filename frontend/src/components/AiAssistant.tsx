@@ -32,5 +32,5 @@ export function AiAssistant({ title, context, source = "" }: Props) {
     },
   }), [context, source, title]);
   const runtime = useLocalRuntime(adapter);
-  return <AssistantRuntimeProvider runtime={runtime}><AssistantModal /></AssistantRuntimeProvider>;
+  return <AssistantRuntimeProvider runtime={runtime}><AssistantModal kicker="assistant-ui 文章问答" title="围绕当前内容继续追问" /></AssistantRuntimeProvider>;
 }

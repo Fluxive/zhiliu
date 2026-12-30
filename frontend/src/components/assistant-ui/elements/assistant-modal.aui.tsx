@@ -28,7 +28,15 @@ import {
 import { TooltipIconButton } from "@/components/assistant-ui/elements/tooltip-icon-button";
 import { type ModalView, useModalSize } from "../utils/modal-size";
 
-export const AssistantModal: FC = () => {
+type AssistantModalProps = {
+  kicker?: string;
+  title?: string;
+};
+
+export const AssistantModal: FC<AssistantModalProps> = ({
+  kicker = "assistant-ui 文章问答",
+  title = "围绕当前内容继续追问",
+}) => {
   const [view, setView] = useState<ModalView>("thread");
   const contentRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -60,6 +68,8 @@ export const AssistantModal: FC = () => {
           titleId={titleId}
           view={view}
           onViewChange={setView}
+          kicker={kicker}
+          title={title}
         />
         <div className="aui-modal-body relative min-h-0 flex-1">
           <div
@@ -83,8 +93,10 @@ const AssistantModalHeader: FC<{
   titleId: string;
   view: ModalView;
   onViewChange: (view: ModalView) => void;
-}> = ({ titleId, view, onViewChange }) => {
-  const title = useAuiState((s) => s.threadListItem.title);
+  kicker: string;
+  title: string;
+}> = ({ titleId, view, onViewChange, kicker, title }) => {
+  const threadTitle = useAuiState((s) => s.threadListItem.title);
   const hasThreads = useAuiState((s) => s.threads.threadIds.length > 0);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const shownViewRef = useRef(view);
@@ -103,15 +115,18 @@ const AssistantModalHeader: FC<{
   }, [view]);
 
   return (
-    <div className="aui-modal-header border-foreground/10 flex h-11 shrink-0 items-center gap-2 border-b ps-3.5 pe-2">
-      <h2
-        ref={titleRef}
-        id={titleId}
-        tabIndex={-1}
-        className="aui-modal-title min-w-0 flex-1 truncate text-[13px] font-medium outline-none"
-      >
-        {view === "list" ? "历史对话" : title || "新对话"}
-      </h2>
+    <div className="aui-modal-header border-foreground/10 flex min-h-16 shrink-0 items-center gap-3 border-b ps-4 pe-2">
+      <div className="min-w-0 flex-1">
+        <div className="text-primary truncate text-xs font-semibold tracking-wide">{kicker}</div>
+        <h2
+          ref={titleRef}
+          id={titleId}
+          tabIndex={-1}
+          className="aui-modal-title mt-1 min-w-0 truncate text-base font-semibold leading-tight outline-none"
+        >
+          {view === "list" ? "历史对话" : threadTitle || title}
+        </h2>
+      </div>
       <div className="flex shrink-0 items-center gap-0.5">
         <TooltipIconButton
           tooltip="历史对话"
