@@ -62,6 +62,10 @@ INTERN_ROLE = re.compile(
     r"实习|实习生|应届|校招|校园招聘|intern(?:ship)?|graduate program|new grad|campus",
     re.I,
 )
+EXPERIENCE_REQUIRED = re.compile(
+    r"(?:[1-9]|1\d)\s*(?:年|years?)|(?:1|2|3|4|5|6|7|8|9|10)\s*[-至到]\s*(?:2|3|4|5|6|7|8|9|1\d)\s*年|[一二三四五六七八九十]+年以上|[一二三四五六七八九十]+年",
+    re.I,
+)
 FRONTEND_ROLE = re.compile(
     r"前端|前台开发|网页开发|Web开发|UI工程|前端架构|\bfront[- ]?end(?: engineer| developer)?\b",
     re.I,
@@ -110,6 +114,12 @@ def excluded_job(job: "Job") -> bool:
 def employment_kind(job: "Job") -> str:
     context = " ".join((job.title, job.employment, job.experience, job.education)).casefold()
     return "intern" if INTERN_ROLE.search(context) else "fulltime"
+
+
+def early_career_job(job: "Job") -> bool:
+    """Exclude listings that explicitly require prior years of experience."""
+    context = " ".join((job.title, job.experience, job.education, job.description[:1200], job.requirements[:1200]))
+    return not bool(EXPERIENCE_REQUIRED.search(context))
 
 
 def _role_priority(title: str) -> int:
@@ -456,7 +466,7 @@ class JobCatalog:
                 continue
             if employment in {"intern", "fulltime"} and employment_kind(job) != employment:
                 continue
-            if not any(place in job.location.casefold() for place in cities) or excluded_job(job):
+            if not any(place in job.location.casefold() for place in cities) or excluded_job(job) or not early_career_job(job):
                 continue
             title = job.title.casefold()
             title_hits = sum(bool(term.search(title)) for term in terms)

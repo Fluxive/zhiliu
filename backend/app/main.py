@@ -24,6 +24,7 @@ from app.api.saved_views import router as saved_views_router
 from app.api.diagnostics import router as diagnostics_router
 from app.api.daily_attention import router as daily_attention_router
 from app.api.feedback import router as feedback_router
+from app.api.ai_assistant import router as ai_assistant_router
 from app.api.data_export import router as data_export_router
 from app.api.data_import import router as data_import_router
 from app.db import SessionLocal, get_db
@@ -96,6 +97,7 @@ def create_app(
     application.include_router(topics_router)
     application.include_router(daily_attention_router)
     application.include_router(feedback_router)
+    application.include_router(ai_assistant_router)
     application.include_router(data_export_router)
     application.include_router(data_import_router)
 

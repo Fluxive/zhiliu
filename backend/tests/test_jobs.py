@@ -13,7 +13,7 @@ from app.mcp_server.service import PublicationService, publication_hash
 from app.models import IntelligenceItem, TaskRun
 from app.services import jobs
 from app.services.hermes import HermesClient
-from app.services.jobs import Board, Job, JobCatalog, excluded_job, excluded_title
+from app.services.jobs import Board, Job, JobCatalog, early_career_job, excluded_job, excluded_title
 from app.services.preferences import PreferenceService
 from app.services.report_service import build_report_prompt
 from app.services.run_service import RunService
@@ -44,6 +44,13 @@ def test_parse_tencent_uses_update_as_update_and_no_publish_date() -> None:
     item = parse_tencent(payload)[0]
     assert item.updated == "2026-12-26"
     assert not item.published
+
+
+def test_early_career_filter_excludes_experience_years() -> None:
+    assert early_career_job(Job(source="x", id="1", url="https://example.com", title="算法工程师", company="x", location="北京", experience="应届"))
+    assert early_career_job(Job(source="x", id="2", url="https://example.com", title="机器学习实习生", company="x", location="北京", experience="实习"))
+    assert not early_career_job(Job(source="x", id="3", url="https://example.com", title="算法工程师", company="x", location="北京", experience="3-5年"))
+    assert not early_career_job(Job(source="x", id="4", url="https://example.com", title="后端工程师", company="x", location="北京", experience="5年以上"))
 
 
 def test_parse_nowcoder_filters_closed_and_keeps_original_salary() -> None:
@@ -323,7 +330,7 @@ async def test_job_subscription_updates_and_withdraws_salary_without_losing_save
     class Stub:
         async def execute(self, prompt):
             raw = json.dumps({
-                "briefing": {"kind": "job", "title": "岗位", "content": "招聘进展"},
+                    "briefing": {"kind": "job", "title": "岗位", "content": "招聘进展[1]"},
                 "items": [{"title": "工程师", "summary": "推理加速", "kind": "job", "source": "官网",
                            "url": "https://example.org/jobs/42", "publishedAt": None,
                            "reason": "技术匹配", "importance": 0.8, "keywords": ["算法"], "jobDetails": values.pop(0)}],

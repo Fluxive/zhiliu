@@ -8,6 +8,7 @@ import { Link, useLocation, useParams, useSearchParams } from "wouter";
 
 import { api, ApiError } from "../api";
 import { FeedbackPanel } from "../components/FeedbackPanel";
+import { AiAssistant } from "../components/AiAssistant";
 import type { BriefingDetail as BriefingDetailType, TaskRun } from "../types";
 import { useModalDialog } from "../useModalDialog";
 
@@ -178,6 +179,7 @@ export function BriefingDetail() {
         {actionNotice && <div className={`report-action-notice ${actionNotice.tone}`} role={actionNotice.tone === "error" ? "alert" : "status"}>{actionNotice.text}</div>}
         {report.citationStatus === "valid" && <div className="citation-state valid"><CheckCircle2 size={17} />引用编号完整且可追溯，不代表事实已外部核验</div>}
         {report.citationStatus === "warning" && <details className="citation-warning-details"><summary><AlertTriangle size={17} />有{report.citationWarnings?.length ?? 0}条来源未在正文中引用</summary><ul>{report.citationWarnings?.map((warning) => <li key={warning}>{warning}</li>)}</ul></details>}
+        <AiAssistant title={report.title} source="知流简报" context={report.content} compact />
         <ReportBody key={report.id} content={report.content} sources={report.sourceItems} />
       </div>
       <FeedbackPanel targetType="briefing" targetId={report.id} />

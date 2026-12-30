@@ -28,6 +28,33 @@ class HermesConnectionResponse(ApiModel):
     version: str | None = None
 
 
+class AiAssistantConfigUpdate(ApiModel):
+    base_url: str = Field(min_length=1, max_length=500)
+    api_key: str = Field(default="", max_length=500)
+    model: str = Field(min_length=1, max_length=160)
+
+
+class AiAssistantConfigResponse(ApiModel):
+    base_url: str | None = None
+    model: str | None = None
+    api_key_configured: bool = False
+    api_key_hint: str | None = None
+    status: Literal["unconfigured", "connected", "error"] = "unconfigured"
+    message: str = ""
+
+
+class AiAssistantChatRequest(ApiModel):
+    question: str = Field(min_length=1, max_length=2000)
+    context_title: str = Field(default="", max_length=500)
+    context_text: str = Field(default="", max_length=30000)
+    context_source: str = Field(default="", max_length=500)
+
+
+class AiAssistantChatResponse(ApiModel):
+    answer: str
+    model: str
+
+
 IntelligenceKind = Literal["news", "paper", "job"]
 
 

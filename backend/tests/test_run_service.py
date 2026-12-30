@@ -8,6 +8,7 @@ from app.models import Briefing, HermesPublication, IntelligenceItem, ItemChange
 from app.services.hermes import HermesBriefing, HermesItem, HermesResult
 from app.services.hermes import HermesUnavailable
 from app.services.run_service import RunService, item_fingerprint
+from app.services.trendradar import with_sources
 
 
 class FakeHermesClient:
@@ -237,4 +238,12 @@ async def test_run_service_requeues_unexpected_failure(db_session: Session, subs
     db_session.refresh(task)
     assert task.status == "queued"
     assert task.retry_count == 1
+
+
+def test_trendradar_replaces_legacy_ten_item_cap(subscription) -> None:
+    subscription.prompt = "每天最多整理10条，少于10条时允许减少。"
+    prompt = with_sources(subscription, path="Z:/missing-trendradar.json")
+    assert "最多整理30条" in prompt
+    assert "少于30条" in prompt
+    assert "最多整理10条" not in prompt
 

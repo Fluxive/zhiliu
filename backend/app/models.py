@@ -373,6 +373,20 @@ class HermesIntegration(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
 
 
+class AiAssistantConfig(Base):
+    __tablename__ = "ai_assistant_configs"
+
+    id: Mapped[int] = mapped_column(primary_key=True, default=1)
+    base_url: Mapped[str] = mapped_column(String(500), nullable=False, default="https://api.openai.com/v1")
+    encrypted_api_key: Mapped[str | None] = mapped_column(Text, nullable=True)
+    api_key_hint: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    model: Mapped[str] = mapped_column(String(160), nullable=False, default="gpt-4o-mini")
+    last_status: Mapped[str] = mapped_column(String(32), default="unconfigured")
+    last_message: Mapped[str] = mapped_column(String(500), default="尚未配置AI问答服务")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
+
+
 class HermesPreference(Base):
     __tablename__ = "hermes_preferences"
     __table_args__ = (
