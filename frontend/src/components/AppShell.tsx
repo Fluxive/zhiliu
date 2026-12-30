@@ -65,6 +65,7 @@ const pageNames: Record<string, string> = {
   "/search": "搜索知流",
   "/quality": "内容质量",
   "/topics": "主题信号",
+  "/ui-preview": "前端演示",
 };
 
 const desktopNav = [
