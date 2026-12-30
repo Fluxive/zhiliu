@@ -49,6 +49,7 @@ importance必须介于0和1之间，链接必须指向原始来源。
 education、employmentType、responsibilities（职责）、requirements（任职要求）、skills 和 benefits。
 后两项用字符串数组，其他字段用字符串，缺失填 null。薪资仅逐字保留公开报价、币种、周期和薪数，
 不得估算。publishedAt 只填明确发布日期，不用抓取或更新日期代替。
+当订阅要求全面收集今日信息时，不受旧提示中“最多10条”的限制。应按来源和主题完整覆盖，通常返回20至60条有证据的新内容，可靠内容不足时才减少，不得凑数。
 briefing.content中的事实必须使用对应情报编号引用，例如[1]或[1][2]。每条输入情报都必须至少在正文中引用一次，引用要紧跟在对应事实后面。
 """.strip() + "\n" + REPORT_STYLE
 

@@ -675,6 +675,8 @@ def test_edition_returns_only_visible_stories(client: TestClient, db_session: Se
     assert len(result["items"]) == 1
     assert result["items"][0]["id"] == seeded_item.id
     assert result["items"][0]["isRead"] is False
+    assert result["total"] == 1
+    assert result["collectionDate"]
     assert "topics" not in result["items"][0]
     assert client.get("/api/edition?channel=infra").json() == result
     assert client.get("/api/edition?channel=models").status_code == 200

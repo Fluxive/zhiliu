@@ -3,6 +3,7 @@ import json
 from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, or_, select
@@ -161,8 +162,9 @@ def _matches_infra_news():
     ))
 
 
-def _edition_items(db: Session, channel: str = "all", limit: int = 10):
+def _edition_items(db: Session, channel: str = "all", limit: int = 60):
     item = IntelligenceItem
+    today_start = datetime.now(ZoneInfo("Asia/Shanghai")).replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
     query = select(
         item.id, item.kind, item.title, item.summary, item.url, item.source,
         item.published_at.label("publishedAt"), item.created_at.label("createdAt"),
@@ -170,6 +172,7 @@ def _edition_items(db: Session, channel: str = "all", limit: int = 10):
     ).where(
         item.kind.in_(("paper", "news")), item.is_invalid.is_(False),
         item.is_ignored.is_(False), item.merged_into_id.is_(None),
+        item.created_at >= today_start,
     )
     if channel == "infra":
         query = query.where(_matches_infra_news())
@@ -177,7 +180,7 @@ def _edition_items(db: Session, channel: str = "all", limit: int = 10):
         query = query.where(_matches_model_news())
     elif channel != "all":
         query = query.where(item.kind == channel)
-    query = query.order_by(func.coalesce(item.published_at, item.created_at).desc(), item.id.desc()).limit(limit)
+    query = query.order_by(item.created_at.desc(), item.id.desc()).limit(limit)
     return [dict(row) for row in db.execute(query).mappings()]
 
 
@@ -226,8 +229,8 @@ def edition(
     channel: Literal["all", "paper", "news", "infra", "models"] = "all",
     db: Session = Depends(get_db),
 ):
-    # Select only what the front page displays, without totals or relationship loads.
-    return {"items": _edition_items(db, channel), "latestBriefing": _latest_briefing(db)}
+    items = _edition_items(db, channel)
+    return {"items": items, "total": len(items), "collectionDate": datetime.now(ZoneInfo("Asia/Shanghai")).date().isoformat(), "latestBriefing": _latest_briefing(db)}
 
 
 @router.get("/overview")

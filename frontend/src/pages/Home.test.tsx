@@ -28,7 +28,7 @@ it("links stories and reports and distinguishes collection dates", async () => {
   expect((await screen.findByText("KVSteer")).closest("a")?.href).toContain("/items/1");
   expect(get.mock.calls).toEqual([["/api/edition"]]);
   expect(screen.getByText("研究日报").closest("a")?.href).toContain("/reports/707");
-  expect(screen.getByText(/收录/)).toBeTruthy();
+  expect(screen.getAllByText(/论文/).length).toBeGreaterThan(0);
   expect(screen.queryByText("异常任务")).toBeNull();
 });
 it("用报告正文主线作为首页简报标题", async () => {

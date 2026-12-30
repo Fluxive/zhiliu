@@ -1110,6 +1110,7 @@ body,.main-column {background:#fff;color:#172328}
 .story p {margin:0;font:inherit;font-size:15px;line-height:1.8;color:#52616a}
 .story:hover h3,.columns aside>a:not(.cover):hover {color:#007565}
 .columns section>a:last-child {display:inline-block;margin-top:24px;color:#007565}
+.edition-count {margin:20px 0 0;color:#627078;font-size:13px}
 .columns aside {padding-top:24px;min-width:0}
 .columns aside>a {padding:17px 0;justify-content:space-between;border-bottom:1px solid #e5e9eb;font-size:15px}
 .columns aside .cover {padding:0;background:#103c3c;color:white;border-radius:20px;overflow:hidden;margin-bottom:12px;box-shadow:0 14px 34px rgba(19,57,54,.16);transition:transform .18s ease,box-shadow .18s ease}

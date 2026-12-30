@@ -9,7 +9,7 @@ import type { Briefing, IntelligenceItem } from "../types";
 
 type StoryItem = Pick<IntelligenceItem, "id" | "kind" | "source" | "publishedAt" | "createdAt" |
   "title" | "summary" | "url" | "sourceUnavailable" | "isSaved" | "isRead">;
-type Edition = {items: StoryItem[]; latestBriefing: Pick<Briefing, "id" | "title" | "content" | "createdAt"> | null};
+type Edition = {items: StoryItem[]; total?: number; collectionDate?: string; latestBriefing: Pick<Briefing, "id" | "title" | "content" | "createdAt"> | null};
 
 const filters = [["", "全部"], ["kind=paper", "科研论文", "paper"], ["kind=news", "产业动态", "news"], ["q=AI%20Infra", "AI Infra", "infra"], ["models", "模型动态", "models"]];
 const date = (s: string) => new Date(/[Zz]|[+-]\d\d:\d\d$/.test(s) ? s : s+"Z").toLocaleDateString("zh-CN",{timeZone:"Asia/Shanghai",month:"long",day:"numeric"});
@@ -119,8 +119,9 @@ export function Home() {
     <div className="columns"><section aria-busy={list.isPlaceholderData}>
       {list.isPending && <div className="list-skeleton"><i/><i/></div>}
       {list.isError && <button className="text-button" onClick={()=>list.refetch()}>加载失败，点击重试</button>}
-      {items?.length===0 && <p>暂无匹配内容，试试其他分类。</p>}
+      {items?.length===0 && <p>暂无匹配内容，今天还没有符合条件的情报。</p>}
       {items?.map(i=><Story key={i.id} item={i} from={from}/>)}
+      {!!items?.length && <p className="edition-count">今日共 {list.data?.total ?? items.length} 条</p>}
       <Link href={"/feed?state=all&sort=newest&"+filter}>进入情报库 →</Link>
     </section><aside>
       {brief && <Link className={`cover cover-tone-${tone}`} href={"/reports/"+brief.id+"?from="+from}>
