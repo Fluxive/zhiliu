@@ -1,6 +1,6 @@
 "use client";
 
-import { BotIcon, ChevronDownIcon, HistoryIcon, PlusIcon } from "lucide-react";
+import { BotIcon, ChevronDownIcon, HistoryIcon, PlusIcon, XIcon } from "lucide-react";
 
 import {
   type ComponentPropsWithoutRef,
@@ -18,6 +18,7 @@ import {
   useAuiEvent,
   useAuiState,
 } from "@assistant-ui/react";
+import { Popover as PopoverPrimitive } from "radix-ui";
 
 import { Thread } from "@/components/assistant-ui/elements/thread.aui";
 import {
@@ -51,7 +52,7 @@ export const AssistantModal: FC<AssistantModalProps> = ({
         if (open) setView("thread");
       }}
     >
-      <AssistantModalPrimitive.Anchor className="aui-root aui-modal-anchor fixed end-4 bottom-4 size-11">
+      <AssistantModalPrimitive.Anchor className="aui-root aui-modal-anchor fixed end-4 bottom-4 z-40 size-11">
         <AssistantModalPrimitive.Trigger asChild>
           <AssistantModalButton />
         </AssistantModalPrimitive.Trigger>
@@ -148,6 +149,15 @@ const AssistantModalHeader: FC<{
             <PlusIcon className="size-3.5" />
           </TooltipIconButton>
         </ThreadListPrimitive.New>
+        <PopoverPrimitive.Close asChild>
+          <TooltipIconButton
+            tooltip="关闭问答助手"
+            side="bottom"
+            className="aui-modal-close text-muted-foreground hover:text-foreground size-7 rounded-md p-0"
+          >
+            <XIcon className="size-3.5" />
+          </TooltipIconButton>
+        </PopoverPrimitive.Close>
       </div>
     </div>
   );

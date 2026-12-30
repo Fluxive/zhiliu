@@ -1214,6 +1214,20 @@ body,.main-column {background:#fff;color:#172328}
 @custom-variant data-closed (&:where([data-state="closed"], [data-closed]:not([data-closed="false"])));
 
 @theme inline {
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-popover: var(--paper);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--signal);
+  --color-primary-foreground: var(--on-accent);
+  --color-secondary: var(--surface-subtle);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--surface-subtle);
+  --color-muted-foreground: var(--muted);
+  --color-border: var(--line);
+  --color-input: var(--line-strong);
+  --color-ring: var(--focus);
+  --color-destructive: var(--danger);
   @keyframes collapsible-down {
   from {
     height: 0;
@@ -1229,5 +1243,11 @@ body,.main-column {background:#fff;color:#172328}
   to {
     height: 0;
     }
+  }
+}
+
+@media (max-width: 899px) {
+  .aui-modal-anchor {
+    bottom: calc(64px + env(safe-area-inset-bottom) + 12px);
   }
 }
