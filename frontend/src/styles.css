@@ -1258,7 +1258,7 @@ body,.main-column {background:#fff;color:#172328}
 .aui-composer { display: flex; align-items: end; gap: 8px; min-height: 52px; box-sizing: border-box; padding: 7px 8px 7px 13px; border: 1px solid #c9ddd6; border-radius: 15px; background: #fbfefd; transition: border-color .18s, box-shadow .18s, background .18s; }
 .aui-composer:focus-within { border-color: #15836e; background: #fff; box-shadow: 0 0 0 3px rgba(21, 131, 110, .1); }
 .aui-composer textarea { flex: 1; min-height: 36px; max-height: 120px; resize: none; border: 0; outline: 0; background: transparent; color: #173e37; font-size: 13px; line-height: 1.5; }
-.aui-composer textarea::placeholder { color: #9aac a5; }
+.aui-composer textarea::placeholder { color: #9aaca5; }
 .aui-composer button { width: 35px; height: 35px; display: grid; place-items: center; flex: 0 0 35px; padding: 0; border: 0; border-radius: 10px; background: #153c38; color: #fff; cursor: pointer; transition: transform .15s ease, background .15s ease, opacity .15s ease; }
 .aui-composer button:hover { background: #0b8069; transform: translateY(-1px); }
 .aui-composer button:disabled { opacity: .42; cursor: default; transform: none; }
@@ -1281,3 +1281,4 @@ body,.main-column {background:#fff;color:#172328}
 .aui-markdown ul, .aui-markdown ol { margin: 6px 0 6px 18px; padding: 0; }
 .aui-markdown code { padding: 1px 4px; border-radius: 4px; background: #e1ece8; font-size: .9em; }
 @media (max-width: 760px) { .aui-thread { height: 430px; } .ai-assistant.compact .aui-thread { height: 360px; } .aui-thread-viewport { padding: 14px 12px 0; } .aui-message-column { max-width: 88%; } .aui-message-edit { display: none; } }
+
