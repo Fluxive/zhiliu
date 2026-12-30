@@ -77,7 +77,7 @@ function configScore(form: SubscriptionInput, keywords: string) {
 export function Subscriptions() {
   const [searchParams] = useSearchParams();
   const requestedView = searchParams.get("view");
-  const view = requestedView === "runtime" ? "runtime" : "subscriptions";
+  const view = requestedView === "runtime" ? "runtime" : requestedView === "ai" ? "ai" : "subscriptions";
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: ["subscriptions"], queryFn: () => api.get<Subscription[]>("/api/subscriptions") });
   const [editing, setEditing] = useState<Subscription | null>(null);
@@ -343,6 +343,7 @@ export function Subscriptions() {
       <div className="settings-view-bar">
         <nav className="segmented settings-view-tabs" aria-label="设置内容">
           <Link href="/settings" className={view === "subscriptions" ? "active" : ""} aria-current={view === "subscriptions" ? "page" : undefined}>订阅</Link>
+          <Link href="/settings?view=ai" className={view === "ai" ? "active" : ""} aria-current={view === "ai" ? "page" : undefined}>AI问答</Link>
           <Link href="/settings?view=runtime" className={view === "runtime" ? "active" : ""} aria-current={view === "runtime" ? "page" : undefined}>Hermes与运行</Link>
         </nav>
         <div className="settings-toolbar">
@@ -376,8 +377,10 @@ export function Subscriptions() {
       </div>
       {totalPages > 1 && <nav className="pagination" aria-label="订阅分页"><button type="button" disabled={page === 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>上一页</button><span>第{page}/{totalPages}页</span><button type="button" disabled={page === totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))}>下一页</button></nav>}
       </>}
-      {view === "runtime" && <section className="settings-support" aria-label="Hermes与运行设置">
+      {view === "ai" && <section className="settings-support" aria-label="AI问答设置">
         <AiAssistantSettings />
+      </section>}
+      {view === "runtime" && <section className="settings-support" aria-label="Hermes与运行设置">
         <HermesConnection />
         <SystemDiagnostics />
         <HermesPreferences />
