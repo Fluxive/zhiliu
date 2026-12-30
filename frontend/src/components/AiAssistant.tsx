@@ -12,7 +12,7 @@ import {
 } from "@assistant-ui/react";
 import { MarkdownTextPrimitive } from "@assistant-ui/react-markdown";
 import { Bot, Check, ChevronLeft, ChevronRight, Copy, Paperclip, Pencil, RefreshCw, Send, Settings2, Sparkles, Square, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api";
 
@@ -49,12 +49,31 @@ export function AiAssistant({ title, context, source = "", compact = false }: Pr
   const [baseUrl, setBaseUrl] = useState("");
   const [model, setModel] = useState("");
   const [apiKey, setApiKey] = useState("");
+  const [position, setPosition] = useState({ right: 24, bottom: 24 });
+  const dragRef = useRef<{ x: number; y: number; right: number; bottom: number } | null>(null);
   const config = useQuery({ queryKey: ["ai-assistant-config"], queryFn: () => api.get<Config>("/api/ai-assistant"), enabled: open });
   const save = useMutation({ mutationFn: () => api.put<Config>("/api/ai-assistant", { baseUrl, model, apiKey }), onSuccess: (next) => { client.setQueryData(["ai-assistant-config"], next); setApiKey(""); setConfigOpen(false); } });
   const adapter = useMemo<ChatModelAdapter>(() => ({ async run({ messages, abortSignal }) { const lastUser = [...messages].reverse().find((message) => message.role === "user"); const question = lastUser ? textOf(lastUser) : ""; if (!question.trim()) throw new Error("请输入问题"); const response = await fetch("/api/ai-assistant/chat", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, contextTitle: title, contextText: context, contextSource: source }), signal: abortSignal }); const payload = await response.json().catch(() => null); if (!response.ok) throw new Error(payload?.detail ?? "问答请求失败"); return { content: [{ type: "text", text: payload.answer }] }; } }), [context, source, title]);
   const runtime = useLocalRuntime(adapter);
-  return <section className={`ai-assistant ${compact ? "compact" : ""}`} aria-label="文章问答助手">{!open ? <button className="ai-assistant-trigger" type="button" onClick={() => setOpen(true)}><Sparkles size={17} />问问这篇内容</button> : <div className="ai-assistant-panel"><div className="ai-assistant-head"><div><span className="ai-assistant-kicker"><Bot size={15} />assistant-ui 文章问答</span><strong>围绕当前内容继续追问</strong></div><div className="ai-assistant-head-actions"><button type="button" aria-label="配置问答API" title="配置问答API" onClick={() => setConfigOpen((value) => !value)}><Settings2 size={16} /></button><button type="button" aria-label="关闭问答助手" title="关闭问答助手" onClick={() => setOpen(false)}><X size={17} /></button></div></div>{configOpen && <form className="ai-assistant-config" onSubmit={(event) => { event.preventDefault(); save.mutate(); }}><label>OpenAI兼容API地址<input value={baseUrl || config.data?.baseUrl || "https://api.openai.com/v1"} onChange={(event) => setBaseUrl(event.target.value)} required /></label><label>模型名<input value={model || config.data?.model || "gpt-4o-mini"} onChange={(event) => setModel(event.target.value)} required /></label><label>API Key<input type="password" value={apiKey} onChange={(event) => setApiKey(event.target.value)} placeholder={config.data?.apiKeyConfigured ? `已配置${config.data.apiKeyHint ?? ""}，留空保持不变` : "sk-..."} /></label><button className="secondary-compact" type="submit" disabled={save.isPending}>{save.isPending ? "保存中" : "保存配置"}</button></form>}{!config.data?.apiKeyConfigured && <p className="ai-assistant-hint">先在设置中填入 OpenAI 兼容 API，或点击右上角配置。</p>}<AssistantRuntimeProvider runtime={runtime}><AssistantThread /></AssistantRuntimeProvider></div>}</section>;
+  useEffect(() => {
+    const move = (event: PointerEvent) => {
+      const drag = dragRef.current;
+      if (!drag) return;
+      setPosition({ right: Math.max(12, Math.min(window.innerWidth - 72, drag.right - (event.clientX - drag.x))), bottom: Math.max(12, Math.min(window.innerHeight - 72, drag.bottom - (event.clientY - drag.y))) });
+    };
+    const stop = () => { dragRef.current = null; };
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", stop);
+    return () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", stop); };
+  }, []);
+  const beginDrag = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    dragRef.current = { x: event.clientX, y: event.clientY, right: position.right, bottom: position.bottom };
+  };
+  return <section className={`ai-assistant ${compact ? "compact" : ""} ${open ? "is-open" : "is-closed"}`} style={{ right: position.right, bottom: position.bottom }} aria-label="文章问答助手">{!open ? <button className="ai-assistant-trigger" type="button" onPointerDown={beginDrag} onClick={() => setOpen(true)} aria-label="打开文章问答助手" title="拖动助手，点击打开"><Sparkles size={20} /></button> : <div className="ai-assistant-panel"><div className="ai-assistant-head"><div><span className="ai-assistant-kicker"><Bot size={15} />assistant-ui 文章问答</span><strong>围绕当前内容继续追问</strong></div><div className="ai-assistant-head-actions"><button type="button" aria-label="配置问答API" title="配置问答API" onClick={() => setConfigOpen((value) => !value)}><Settings2 size={16} /></button><button type="button" aria-label="关闭问答助手" title="关闭问答助手" onClick={() => setOpen(false)}><X size={17} /></button></div></div>{configOpen && <form className="ai-assistant-config" onSubmit={(event) => { event.preventDefault(); save.mutate(); }}><label>OpenAI兼容API地址<input value={baseUrl || config.data?.baseUrl || "https://api.openai.com/v1"} onChange={(event) => setBaseUrl(event.target.value)} required /></label><label>模型名<input value={model || config.data?.model || "gpt-4o-mini"} onChange={(event) => setModel(event.target.value)} required /></label><label>API Key<input type="password" value={apiKey} onChange={(event) => setApiKey(event.target.value)} placeholder={config.data?.apiKeyConfigured ? `已配置${config.data.apiKeyHint ?? ""}，留空保持不变` : "sk-..."} /></label><button className="secondary-compact" type="submit" disabled={save.isPending}>{save.isPending ? "保存中" : "保存配置"}</button></form>}{!config.data?.apiKeyConfigured && <p className="ai-assistant-hint">先在设置中填入 OpenAI 兼容 API，或点击右上角配置。</p>}<AssistantRuntimeProvider runtime={runtime}><AssistantThread /></AssistantRuntimeProvider></div>}</section>;
 }
+
+
+
 
 
 

@@ -1282,3 +1282,13 @@ body,.main-column {background:#fff;color:#172328}
 .aui-markdown code { padding: 1px 4px; border-radius: 4px; background: #e1ece8; font-size: .9em; }
 @media (max-width: 760px) { .aui-thread { height: 430px; } .ai-assistant.compact .aui-thread { height: 360px; } .aui-thread-viewport { padding: 14px 12px 0; } .aui-message-column { max-width: 88%; } .aui-message-edit { display: none; } }
 
+/* Floating assistant launcher and panel */
+.ai-assistant { position: fixed; z-index: 80; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.ai-assistant.is-closed { width: 58px; height: 58px; }
+.ai-assistant-trigger { width: 58px; height: 58px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #123f3a; color: #b8f0df; box-shadow: 0 10px 28px rgba(12, 50, 43, .28); cursor: grab; transition: transform .18s ease, box-shadow .18s ease; }
+.ai-assistant-trigger:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 14px 32px rgba(12, 50, 43, .34); }
+.ai-assistant-trigger:active { cursor: grabbing; transform: scale(.96); }
+.ai-assistant.is-open { width: min(440px, calc(100vw - 24px)); }
+.ai-assistant.is-open .ai-assistant-panel { overflow: hidden; border: 1px solid #cfe1db; border-radius: 20px; background: #fff; box-shadow: 0 16px 36px rgba(22, 63, 54, .18); }
+.ai-assistant.is-open .aui-thread { height: min(600px, calc(100vh - 160px)); }
+@media (max-width: 760px) { .ai-assistant { right: 12px !important; bottom: calc(70px + env(safe-area-inset-bottom)) !important; } .ai-assistant.is-open { width: calc(100vw - 24px); } .ai-assistant.is-open .aui-thread { height: min(520px, calc(100vh - 180px)); } }

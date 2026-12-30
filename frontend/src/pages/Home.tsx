@@ -4,7 +4,6 @@ import { ArrowUpRight, Bookmark, ChevronDown } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "wouter";
 import { api } from "../api";
-import { AiAssistant } from "../components/AiAssistant";
 import { reportPreview } from "../reportFormat";
 import type { Briefing, IntelligenceItem } from "../types";
 
@@ -102,10 +101,6 @@ export function Home() {
   const brief = list.data?.latestBriefing;
   const items = list.data?.items;
   const tone = coverTone(beijingDateKey());
-  const assistantContext = [
-    brief ? `今日简报：${brief.title}\n${brief.content}` : "",
-    items?.length ? `今日情报：\n${items.map((item) => `- ${item.title}\n  ${item.summary}`).join("\n")}` : "",
-  ].filter(Boolean).join("\n\n");
   useEffect(() => {
     if (!list.isSuccess || !window.requestIdleCallback) return;
     const network = (navigator as Navigator & {connection?: {saveData?: boolean; effectiveType?: string}}).connection;
@@ -139,7 +134,9 @@ export function Home() {
       <Link href="/feed?state=saved"><Bookmark size={16}/> 我的收藏</Link>
       <Link href="/reports">往期简报 <ArrowUpRight size={16}/></Link>
       <Link href="/settings">管理订阅 <ArrowUpRight size={16}/></Link>
-      <AiAssistant title="知流今日情报" source="知流首页" context={assistantContext || "当前还没有载入今日情报。"} compact />
     </aside></div>
   </div>;
 }
+
+
+

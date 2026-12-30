@@ -6,6 +6,7 @@ import { Link, Route, Switch, useLocation, useSearchParams } from "wouter";
 import { Home } from "../pages/Home";
 import { BottomNav } from "./BottomNav";
 import { ServiceStatus } from "./ServiceStatus";
+import { AiAssistant } from "./AiAssistant";
 
 async function loadRoute<T>(loader: () => Promise<T>) {
   try {
@@ -191,6 +192,7 @@ export function AppShell() {
           {!isDetailPage && <Link className="topbar-search" href="/search" aria-label="搜索知流" aria-current={pathname === "/search" ? "page" : undefined}><Search size={19} /></Link>}
         </header>
         <ServiceStatus />
+        {!isDetailPage && <AiAssistant title={title} source="知流" context={`当前页面是知流${title}。请引导我进入情报或简报详情后再基于正文回答。`} compact />}
         <main id="main-content" tabIndex={-1} className="page-content">
           <RouteErrorBoundary key={pathname}>
             <Suspense fallback={<div className="detail-skeleton route-skeleton" role="status" aria-label="正在加载页面" />}>
@@ -219,3 +221,6 @@ export function AppShell() {
     </div>
   );
 }
+
+
+
