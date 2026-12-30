@@ -1338,29 +1338,31 @@ body,.main-column {background:#fff;color:#172328}
   .ai-assistant.is-open .ai-assistant-head { padding: 16px; }
   .ai-assistant.is-open .ai-assistant-head strong { font-size: 18px; }
 }
-/* Match the supplied assistant-ui reference frame */
-.ai-assistant.is-open { width: 570px !important; max-width: calc(100vw - 90px); right: 44px !important; bottom: 10px !important; }
-.ai-assistant.is-open .ai-assistant-panel { height: min(868px, calc(100vh - 16px)); border-radius: 30px; border-color: #d1e1dc; box-shadow: 0 18px 44px rgba(25, 63, 56, .12); }
-.ai-assistant.is-open .ai-assistant-head { height: 118px; min-height: 118px; box-sizing: border-box; padding: 25px 28px 21px 30px; border-bottom: 1px solid #dbe8e4; }
-.ai-assistant.is-open .ai-assistant-kicker { font-size: 17px; gap: 9px; letter-spacing: .01em; }
-.ai-assistant.is-open .ai-assistant-head strong { margin-top: 8px; font-size: 28px; line-height: 1.08; letter-spacing: -.035em; }
-.ai-assistant.is-open .ai-assistant-head-actions { gap: 12px; }
-.ai-assistant.is-open .ai-assistant-head-actions button:first-child { width: 66px; height: 66px; border: 4px solid #a9cec3; border-radius: 22px; color: #58776e; }
-.ai-assistant.is-open .ai-assistant-head-actions button:last-child { width: 34px; height: 66px; color: #58776e; }
-.ai-assistant.is-open .aui-thread { height: calc(100% - 118px); }
-.ai-assistant.is-open .aui-thread-viewport { padding: 0 30px; }
-.ai-assistant.is-open .aui-thread-empty { min-height: 560px; gap: 13px; }
-.ai-assistant.is-open .aui-thread-empty svg { width: 30px; height: 30px; margin-bottom: 10px; }
-.ai-assistant.is-open .aui-thread-empty strong { font-size: 31px; line-height: 1.2; }
-.ai-assistant.is-open .aui-thread-empty span { max-width: 430px; font-size: 20px; line-height: 1.55; }
-.ai-assistant.is-open .aui-thread-footer { padding: 0 0 16px; gap: 8px; }
-.ai-assistant.is-open .aui-scroll-bottom { display: block; width: 100%; height: 42px; border: 1px solid #c6c6c6; border-radius: 4px; background: #f0f0f0; color: #aaa; font-size: 25px; line-height: 1; }
-.ai-assistant.is-open .aui-composer { min-height: 88px; border: 1px solid #c4ded6; border-radius: 25px; padding: 12px 12px 12px 22px; }
-.ai-assistant.is-open .aui-composer textarea { min-height: 52px; font-size: 20px; line-height: 1.35; }
+/* assistant-ui reference proportions. Keep CSS width compact so browser zoom does not turn it into a full side panel. */
+.ai-assistant.is-open { width: min(380px, calc(100vw - 24px)) !important; max-width: calc(100vw - 24px); right: 24px !important; bottom: 24px !important; }
+.ai-assistant.is-open .ai-assistant-panel { height: min(760px, calc(100vh - 32px)); border-radius: 24px; border-color: #d1e1dc; box-shadow: 0 18px 44px rgba(25, 63, 56, .12); }
+.ai-assistant.is-open .ai-assistant-head { height: 78px; min-height: 78px; box-sizing: border-box; padding: 16px 18px; border-bottom: 1px solid #dbe8e4; }
+.ai-assistant.is-open .ai-assistant-kicker { font-size: 12px; gap: 7px; letter-spacing: .01em; }
+.ai-assistant.is-open .ai-assistant-head strong { margin-top: 6px; font-size: 19px; line-height: 1.15; letter-spacing: -.025em; }
+.ai-assistant.is-open .ai-assistant-head-actions { gap: 8px; }
+.ai-assistant.is-open .ai-assistant-head-actions button:first-child { width: 42px; height: 42px; border: 3px solid #a9cec3; border-radius: 14px; color: #58776e; }
+.ai-assistant.is-open .ai-assistant-head-actions button:last-child { width: 30px; height: 42px; color: #58776e; }
+.ai-assistant.is-open .aui-thread { height: calc(100% - 78px); }
+.ai-assistant.is-open .aui-thread-viewport { padding: 0 18px; }
+.ai-assistant.is-open .aui-thread-empty { min-height: 390px; gap: 10px; }
+.ai-assistant.is-open .aui-thread-empty svg { width: 22px; height: 22px; margin-bottom: 8px; }
+.ai-assistant.is-open .aui-thread-empty strong { font-size: 22px; line-height: 1.2; }
+.ai-assistant.is-open .aui-thread-empty span { max-width: 300px; font-size: 14px; line-height: 1.55; }
+.ai-assistant.is-open .aui-thread-footer { padding: 0 0 12px; gap: 8px; }
+.ai-assistant.is-open .aui-scroll-bottom { display: block; width: 100%; height: 36px; border: 1px solid #c6c6c6; border-radius: 4px; background: #f0f0f0; color: #aaa; font-size: 20px; line-height: 1; }
+.ai-assistant.is-open .aui-composer { min-height: 60px; border: 1px solid #c4ded6; border-radius: 20px; padding: 8px 8px 8px 14px; }
+.ai-assistant.is-open .aui-composer textarea { min-height: 38px; font-size: 14px; line-height: 1.35; }
 .ai-assistant.is-open .aui-composer textarea::placeholder { color: #aec1bb; }
-.ai-assistant.is-open .aui-composer button { width: 58px; height: 58px; flex-basis: 58px; border-radius: 17px; background: #9cafaa; }
+.ai-assistant.is-open .aui-composer button { width: 40px; height: 40px; flex-basis: 40px; border-radius: 12px; background: #9cafaa; }
 .ai-assistant.is-open .aui-composer button:hover { background: #78958c; }
-.ai-assistant.is-open .aui-thread-footer small { padding: 0 5px; color: #86a29a; font-size: 15px; }
+.ai-assistant.is-open .aui-thread-footer small { padding: 0 4px; color: #86a29a; font-size: 11px; }
+.ai-assistant.is-open .ai-assistant-config { top: 70px; right: 10px; width: min(330px, calc(100% - 20px)); max-width: calc(100% - 20px); grid-template-columns: 1fr; gap: 8px; padding: 12px; border-radius: 14px; }
+.ai-assistant.is-open .ai-assistant-config label:last-of-type, .ai-assistant.is-open .ai-assistant-config button { grid-column: auto; }
 @media (max-width: 760px) {
   .ai-assistant.is-open { width: calc(100vw - 24px) !important; max-width: none; right: 12px !important; bottom: 12px !important; }
   .ai-assistant.is-open .ai-assistant-panel { height: min(868px, calc(100vh - 24px)); border-radius: 28px; }
