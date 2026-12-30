@@ -1312,3 +1312,29 @@ body,.main-column {background:#fff;color:#172328}
   .ai-assistant.is-open .ai-assistant-config { right: 8px; width: calc(100% - 16px); grid-template-columns: 1fr; }
   .ai-assistant.is-open .ai-assistant-config label:last-of-type, .ai-assistant.is-open .ai-assistant-config button { grid-column: auto; }
 }
+/* assistant-ui official-like compact thread */
+.ai-assistant.is-open { width: 380px !important; max-width: calc(100vw - 20px); }
+.ai-assistant.is-open .ai-assistant-panel { border-radius: 22px; }
+.ai-assistant.is-open .ai-assistant-head { display: flex; align-items: center; min-height: 78px; padding: 18px 20px 16px; gap: 14px; }
+.ai-assistant-heading { min-width: 0; flex: 1; }
+.ai-assistant-kicker { font-size: 12px; line-height: 1.2; }
+.ai-assistant-head strong { margin-top: 7px; font-size: 19px; line-height: 1.15; white-space: nowrap; }
+.ai-assistant-head-actions { flex: 0 0 auto; }
+.ai-assistant-head-actions button { width: 34px; height: 34px; border-radius: 10px; }
+.ai-assistant.is-open .ai-assistant-config { top: 78px; right: 12px; width: 350px; max-width: calc(100% - 24px); padding: 14px; gap: 10px; }
+.ai-assistant.is-open .aui-thread { height: 500px; }
+.ai-assistant.is-open .aui-thread-viewport { padding: 0 20px; }
+.ai-assistant.is-open .aui-thread-empty { min-height: 285px; }
+.ai-assistant.is-open .aui-thread-empty strong { font-size: 22px; }
+.ai-assistant.is-open .aui-thread-empty span { font-size: 14px; }
+.ai-assistant.is-open .aui-thread-footer { padding: 12px 0 16px; }
+.ai-assistant.is-open .aui-composer { min-height: 58px; border-radius: 18px; padding: 8px 8px 8px 14px; }
+.ai-assistant.is-open .aui-composer textarea { min-height: 38px; font-size: 14px; }
+.ai-assistant.is-open .aui-composer button { width: 38px; height: 38px; flex-basis: 38px; border-radius: 12px; }
+.ai-assistant.is-open .aui-thread-footer small { display: block; padding: 0 4px; font-size: 11px; }
+@media (max-width: 760px) {
+  .ai-assistant.is-open { width: calc(100vw - 20px) !important; }
+  .ai-assistant.is-open .aui-thread { height: min(520px, calc(100vh - 150px)); }
+  .ai-assistant.is-open .ai-assistant-head { padding: 16px; }
+  .ai-assistant.is-open .ai-assistant-head strong { font-size: 18px; }
+}
