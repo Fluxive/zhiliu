@@ -1292,3 +1292,23 @@ body,.main-column {background:#fff;color:#172328}
 .ai-assistant.is-open .ai-assistant-panel { overflow: hidden; border: 1px solid #cfe1db; border-radius: 20px; background: #fff; box-shadow: 0 16px 36px rgba(22, 63, 54, .18); }
 .ai-assistant.is-open .aui-thread { height: min(600px, calc(100vh - 160px)); }
 @media (max-width: 760px) { .ai-assistant { right: 12px !important; bottom: calc(70px + env(safe-area-inset-bottom)) !important; } .ai-assistant.is-open { width: calc(100vw - 24px); } .ai-assistant.is-open .aui-thread { height: min(520px, calc(100vh - 180px)); } }
+/* final floating layout guard */
+.ai-assistant.is-open { width: 420px !important; max-width: calc(100vw - 24px); box-sizing: border-box; }
+.ai-assistant.is-open .ai-assistant-panel { position: relative; width: 100%; min-width: 0; box-sizing: border-box; }
+.ai-assistant.is-open .ai-assistant-head { min-width: 0; }
+.ai-assistant.is-open .ai-assistant-head > div:first-child { min-width: 0; overflow: hidden; }
+.ai-assistant.is-open .ai-assistant-head strong, .ai-assistant.is-open .ai-assistant-kicker { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ai-assistant.is-open .ai-assistant-config { position: absolute; z-index: 3; top: 70px; right: 10px; width: 390px; max-width: calc(100% - 20px); box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin: 0; padding: 12px; border: 1px solid #cfe1db; border-radius: 12px; background: #fff; box-shadow: 0 14px 28px rgba(22, 63, 54, .18); }
+.ai-assistant.is-open .ai-assistant-config label:last-of-type { grid-column: 1 / -1; }
+.ai-assistant.is-open .ai-assistant-config input { min-width: 0; box-sizing: border-box; }
+.ai-assistant.is-open .ai-assistant-config button { grid-column: 1 / -1; min-height: 42px; }
+.ai-assistant.is-open .aui-thread, .ai-assistant.is-open .aui-thread-viewport, .ai-assistant.is-open .aui-thread-footer { min-width: 0; width: 100%; box-sizing: border-box; }
+.ai-assistant.is-open .aui-thread-viewport { overflow-x: hidden; }
+.ai-assistant.is-open .aui-composer { min-width: 0; }
+.ai-assistant.is-open .aui-composer textarea { min-width: 0; }
+.ai-assistant.is-open .aui-message-body { max-width: 100%; }
+@media (max-width: 760px) {
+  .ai-assistant.is-open { width: calc(100vw - 24px) !important; }
+  .ai-assistant.is-open .ai-assistant-config { right: 8px; width: calc(100% - 16px); grid-template-columns: 1fr; }
+  .ai-assistant.is-open .ai-assistant-config label:last-of-type, .ai-assistant.is-open .ai-assistant-config button { grid-column: auto; }
+}
