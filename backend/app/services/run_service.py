@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.schemas import job_fields
 from app.models import Briefing, HermesPublication, IntelligenceItem, ItemChange, PublicationItem, TaskRun
 from app.services.change_detection import ChangeInput, apply_snapshot, content_snapshot, incoming_snapshot, meaningful_change, record_automatic_revision, record_change
+from app.services.citations import validate_citations
 from app.services.hermes import HermesClient, HermesInvalidOutput, HermesTimeout, HermesUnavailable
 from app.core.config import Settings, get_settings
 from app.services.hermes_notify import prepare_notification
@@ -174,6 +175,11 @@ class RunService:
                 period_start=min(published_dates) if published_dates else None,
                 period_end=max(published_dates) if published_dates else None,
             )
+            citation_status, citation_warnings = validate_citations(result.briefing.content, len(resolved_items))
+            if citation_warnings:
+                raise HermesInvalidOutput("订阅简报缺少来源引用，拒绝入库：" + "、".join(citation_warnings))
+            briefing.citation_status = citation_status
+            briefing.citation_warnings_json = json.dumps(citation_warnings, ensure_ascii=False)
             self.db.add(briefing)
             self.db.flush()
 

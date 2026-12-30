@@ -6,11 +6,13 @@ from pathlib import Path
 def with_sources(subscription, path=Path("/data/trendradar.json")):
     prompt = subscription.prompt
     if subscription.kind == "paper":
-        feeds = ("arxiv", "hf")
+        feeds = ("arxiv", "arxiv-lg", "arxiv-cl", "arxiv-dc", "hf", "deepmind", "openai", "claude-code")
+    elif subscription.kind == "news" and any(w in subscription.name for w in ("前沿", "模型", "研究")):
+        feeds = ("hf", "openai", "claude-code", "deepmind", "deepseek", "qwen", "minimax", "vllm", "sglang", "pytorch", "nvidia", "github")
     elif subscription.kind == "news" and any(w in subscription.name for w in ("访谈", "观点", "大佬", "分享")):
         feeds = ("simon", "lilian")
     elif subscription.kind == "news" and any(w in subscription.name for w in ("工程", "开源", "AI")):
-        feeds = ("github", "hf", "hn")
+        feeds = ("github", "vllm", "sglang", "pytorch", "nvidia", "openai", "claude-code", "deepmind", "deepseek", "qwen", "minimax", "hf", "hn")
     else:
         return prompt
     try:

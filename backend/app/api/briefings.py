@@ -22,7 +22,8 @@ from app.schemas import (
     SourceItemResponse,
     TaskRunResponse,
 )
-from app.services.report_service import build_version_diff, citation_numbers, source_evidence_status
+from app.services.citations import citation_numbers
+from app.services.report_service import build_version_diff, source_evidence_status
 from app.services.run_service import canonical_item
 
 router = APIRouter(prefix="/api/briefings", tags=["briefings"])

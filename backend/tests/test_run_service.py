@@ -18,7 +18,7 @@ class FakeHermesClient:
             briefing=HermesBriefing(
                 title="AI日报",
                 kind="news",
-                content="今日Agent工具调用引人关注。",
+                content="今日Agent工具调用引人关注[1]。",
                 period_start=datetime(2026, 8, 1, tzinfo=timezone.utc),
                 period_end=datetime(2026, 8, 2, tzinfo=timezone.utc),
             ),
@@ -146,6 +146,22 @@ class FlakyHermesClient:
         raise HermesUnavailable("临时不可用")
 
 
+class MissingBriefingCitationClient:
+    async def execute(self, prompt: str) -> HermesResult:
+        return HermesResult(
+            run_id="run-missing-citation",
+            briefing=HermesBriefing(title="缺少来源引用", kind="news", content="正文没有编号。"),
+            items=[
+                HermesItem(
+                    kind="news", title="一条情报", summary="摘要", url="https://example.com/missing-citation",
+                    source="Example", published_at=datetime(2026, 8, 2, tzinfo=timezone.utc),
+                    keywords=["AI"], reason="相关", importance=0.8,
+                ),
+            ],
+            raw_output="{}",
+        )
+
+
 @pytest.mark.asyncio
 async def test_run_service_requeues_transient_failure_before_final_failure(db_session: Session, subscription) -> None:
     task = TaskRun(subscription_id=subscription.id, status="queued")
@@ -159,11 +175,25 @@ async def test_run_service_requeues_transient_failure_before_final_failure(db_se
     assert db_session.scalar(select(func.count()).select_from(ItemChange)) == 0
 
 
+@pytest.mark.asyncio
+async def test_run_service_rejects_briefing_without_source_citation(db_session: Session, subscription) -> None:
+    task = TaskRun(subscription_id=subscription.id, status="queued")
+    db_session.add(task)
+    db_session.commit()
+
+    await RunService(db_session, MissingBriefingCitationClient()).execute_task(task.id)
+    db_session.refresh(task)
+
+    assert task.status == "queued"
+    assert "缺少来源引用" in task.error_message
+    assert db_session.scalar(select(func.count()).select_from(Briefing)) == 0
+
+
 class NaiveExistingItemHermesClient:
     async def execute(self, prompt: str) -> HermesResult:
         return HermesResult(
             run_id="run-naive-existing",
-            briefing=HermesBriefing(title="每日简报", kind="news", content="内容"),
+                briefing=HermesBriefing(title="每日简报", kind="news", content="内容[1]"),
             items=[
                 HermesItem(
                     kind="news", title="新条目", summary="新内容", url="https://example.com/new",

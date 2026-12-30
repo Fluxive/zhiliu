@@ -49,6 +49,7 @@ importance必须介于0和1之间，链接必须指向原始来源。
 education、employmentType、responsibilities（职责）、requirements（任职要求）、skills 和 benefits。
 后两项用字符串数组，其他字段用字符串，缺失填 null。薪资仅逐字保留公开报价、币种、周期和薪数，
 不得估算。publishedAt 只填明确发布日期，不用抓取或更新日期代替。
+briefing.content中的事实必须使用对应情报编号引用，例如[1]或[1][2]。每条输入情报都必须至少在正文中引用一次，引用要紧跟在对应事实后面。
 """.strip() + "\n" + REPORT_STYLE
 
 REPORT_OUTPUT_INSTRUCTIONS = """

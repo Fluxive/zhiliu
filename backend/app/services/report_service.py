@@ -2,7 +2,6 @@ import hashlib
 import inspect
 import json
 import math
-import re
 import time
 from collections import Counter
 from datetime import datetime, timezone
@@ -15,8 +14,8 @@ from sqlalchemy.orm import Session
 from app.models import Briefing, HermesPublication, IntelligenceItem, PublicationItem, TaskRun
 from app.services.hermes import HermesClient, HermesInvalidOutput, HermesTimeout, HermesUnavailable
 from app.services.run_service import canonical_item
+from app.services.citations import citation_numbers, validate_citations
 
-_CITATION_PATTERN = re.compile(r"\[(\d+)]")
 _MAX_DIFF_SEGMENTS = 400
 _MAX_VISIBLE_CHANGES = 8
 _MAX_CHANGE_LENGTH = 280
@@ -43,20 +42,6 @@ def build_report_prompt(items: list[IntelligenceItem], instruction: str) -> str:
         f"用户要求：{request}\n"
         f"资料：{json.dumps(sources, ensure_ascii=False)}"
     )
-
-
-def validate_citations(content: str, source_count: int) -> tuple[str, list[str]]:
-    citations = citation_numbers(content)
-    invalid = sorted({value for value in citations if value < 1 or value > source_count})
-    if invalid:
-        raise HermesInvalidOutput(f"报告包含不存在的来源编号：{', '.join(map(str, invalid))}")
-    missing = [value for value in range(1, source_count + 1) if value not in citations]
-    warnings = [f"来源[{value}]未在正文中引用" for value in missing]
-    return ("warning" if warnings else "valid"), warnings
-
-
-def citation_numbers(content: str) -> list[int]:
-    return [int(value) for value in _CITATION_PATTERN.findall(content)]
 
 
 def source_evidence_status(
