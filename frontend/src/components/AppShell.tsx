@@ -38,6 +38,7 @@ const TaskDetail = lazy(async () => ({ default: (await loadRoute(() => import(".
 const TraceDetail = lazy(async () => ({ default: (await loadRoute(() => import("../pages/TraceDetail"))).TraceDetail }));
 const Topics = lazy(async () => ({ default: (await loadRoute(() => import("../pages/Topics"))).Topics }));
 const TopicDetailPage = lazy(async () => ({ default: (await loadRoute(() => import("../pages/TopicDetail"))).TopicDetailPage }));
+const UiPreview = lazy(async () => ({ default: (await loadRoute(() => import("../pages/UiPreview"))).UiPreview }));
 
 class RouteErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -137,6 +138,7 @@ export function AppShell() {
   const pathname = location.split(/[?#]/, 1)[0];
   const settingsView = pathname === "/settings" ? searchParams.get("view") : null;
   const title = settingsView === "runtime" ? "Hermes与运行" : settingsView === "data" ? "数据迁移" : pageName(pathname);
+  const isPreviewPage = pathname === "/ui-preview";
   const isDetailPage = pathname.startsWith("/items/") || pathname.startsWith("/reports/") || pathname.startsWith("/traces/") || pathname.startsWith("/tasks/") || pathname.startsWith("/topics/");
   const hidesBottomNav = isDetailPage;
   const backHref = isDetailPage ? detailBack(pathname) : null;
@@ -166,7 +168,7 @@ export function AppShell() {
   }, [title]);
 
   return (
-    <div className={`app-layout ${hidesBottomNav ? "detail-layout" : ""}`}
+    <div className={`app-layout ${hidesBottomNav ? "detail-layout" : ""} ${isPreviewPage ? "preview-app-layout" : ""}`}
       onPointerOver={e => { if (e.pointerType === "mouse") prepareLink(e.target, true); }}
       onPointerOut={cancelHover}
       onPointerDown={e => prepareLink(e.target)}
@@ -202,6 +204,7 @@ export function AppShell() {
                 <Route path="/traces/:id" component={TraceDetail} />
                 <Route path="/tasks/:id" component={TaskDetail} />
                 <Route path="/topics/:id" component={TopicDetailPage} />
+                <Route path="/ui-preview" component={UiPreview} />
                 <Route path="/jobs" component={Jobs} />
                 <Route path="/feed" component={Feed} />
                 <Route path="/reports" component={Reports} />
