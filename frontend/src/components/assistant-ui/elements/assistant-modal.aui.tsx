@@ -110,11 +110,11 @@ const AssistantModalHeader: FC<{
         tabIndex={-1}
         className="aui-modal-title min-w-0 flex-1 truncate text-[13px] font-medium outline-none"
       >
-        {view === "list" ? "Threads" : title || "New Chat"}
+        {view === "list" ? "历史对话" : title || "新对话"}
       </h2>
       <div className="flex shrink-0 items-center gap-0.5">
         <TooltipIconButton
-          tooltip="Threads"
+          tooltip="历史对话"
           side="bottom"
           aria-pressed={view === "list"}
           disabled={!hasThreads && view === "thread"}
@@ -125,7 +125,7 @@ const AssistantModalHeader: FC<{
         </TooltipIconButton>
         <ThreadListPrimitive.New asChild>
           <TooltipIconButton
-            tooltip="New Thread"
+            tooltip="新建对话"
             side="bottom"
             className="aui-modal-new text-muted-foreground hover:text-foreground size-7 rounded-md p-0"
             onClick={() => onViewChange("thread")}
@@ -168,7 +168,7 @@ const AssistantModalResizeHandle: FC<ComponentPropsWithoutRef<"button">> = (
   return (
     <button
       type="button"
-      aria-label="Resize Assistant"
+      aria-label="调整助手窗口大小"
       className="aui-modal-resize-handle group-hover/modal:border-foreground/15 hover:border-foreground/40 focus-visible:border-ring absolute start-0 top-0 z-10 size-6 cursor-nwse-resize touch-none rounded-ss-xl border-s-2 border-t-2 border-transparent transition-colors outline-none [clip-path:polygon(0_0,100%_0,100%_6px,6px_6px,6px_100%,0_100%)] motion-reduce:transition-none rtl:cursor-nesw-resize rtl:[clip-path:polygon(0_0,100%_0,100%_100%,calc(100%_-_6px)_100%,calc(100%_-_6px)_6px,0_6px)]"
       {...props}
     />
@@ -181,7 +181,7 @@ const AssistantModalButton = forwardRef<
   HTMLButtonElement,
   AssistantModalButtonProps
 >(({ "data-state": state, ...rest }, ref) => {
-  const tooltip = state === "open" ? "Close Assistant" : "Open Assistant";
+  const tooltip = state === "open" ? "关闭问答助手" : "打开问答助手";
 
   return (
     <TooltipIconButton
@@ -207,3 +207,4 @@ const AssistantModalButton = forwardRef<
 });
 
 AssistantModalButton.displayName = "AssistantModalButton";
+
