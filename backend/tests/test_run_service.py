@@ -55,6 +55,8 @@ async def test_run_service_persists_result_and_completes_task(
     assert task.hermes_run_id == "run_demo"
     assert db_session.scalar(select(func.count()).select_from(IntelligenceItem)) == 1
     assert db_session.scalar(select(func.count()).select_from(Briefing)) == 1
+    briefing = db_session.scalar(select(Briefing))
+    assert briefing.citation_status == "valid"
     publication = db_session.scalar(select(HermesPublication))
     link = db_session.scalar(select(PublicationItem))
     assert publication.origin == "subscription-hermes"

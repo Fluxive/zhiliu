@@ -175,7 +175,10 @@ class RunService:
                 period_start=min(published_dates) if published_dates else None,
                 period_end=max(published_dates) if published_dates else None,
             )
-            citation_status, citation_warnings = validate_citations(result.briefing.content, len(resolved_items))
+            try:
+                citation_status, citation_warnings = validate_citations(result.briefing.content, len(resolved_items))
+            except ValueError as exc:
+                raise HermesInvalidOutput(str(exc)) from exc
             if citation_warnings:
                 raise HermesInvalidOutput("订阅简报缺少来源引用，拒绝入库：" + "、".join(citation_warnings))
             briefing.citation_status = citation_status
