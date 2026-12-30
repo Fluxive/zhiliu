@@ -122,7 +122,7 @@ const AssistantModalHeader: FC<{
   return (
     <div className="aui-modal-header border-foreground/10 flex min-h-16 shrink-0 items-center gap-3 border-b ps-4 pe-2">
       <div className="min-w-0 flex-1">
-        <div className="text-primary truncate text-xs font-semibold tracking-wide">{kicker}</div>
+        <div className="aui-modal-kicker text-primary flex items-center gap-1.5 truncate text-xs font-semibold tracking-wide"><BotIcon className="size-4 shrink-0" aria-hidden="true" />{kicker}</div>
         <h2
           ref={titleRef}
           id={titleId}

@@ -61,6 +61,7 @@ import {
   PencilIcon,
   PhoneIcon,
   RefreshCwIcon,
+  SparklesIcon,
   TriangleAlertIcon,
   Loader2Icon,
   SquareIcon,
@@ -564,10 +565,12 @@ const ThreadScrollToBottom: FC = () => {
 
 const ThreadWelcome: FC = () => {
   return (
-    <div className="aui-thread-welcome-root mb-6 flex flex-col px-2">
+    <div className="aui-thread-welcome-root mb-6 flex flex-col items-center px-2 text-center">
+      <SparklesIcon className="aui-thread-welcome-icon mb-4 size-6" aria-hidden="true" />
       <p className="aui-thread-welcome-message-inner fade-in slide-in-from-bottom-1 animate-in fill-mode-both text-2xl font-medium tracking-tight duration-200 motion-reduce:animate-none">
         开始理解这篇内容
       </p>
+      <p className="aui-thread-welcome-description">可以提问方法、数据、局限，或让助手解释术语。</p>
     </div>
   );
 };
