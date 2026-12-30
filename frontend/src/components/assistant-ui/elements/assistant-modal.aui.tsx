@@ -54,7 +54,7 @@ export const AssistantModal: FC<AssistantModalProps> = ({
         if (nextOpen) setView("thread");
       }}
     >
-      <AssistantModalPrimitive.Anchor className="aui-root aui-modal-anchor fixed end-4 bottom-4 z-40 size-11">
+      <AssistantModalPrimitive.Anchor className={`aui-root aui-modal-anchor fixed end-4 bottom-4 z-40 size-11 ${open ? "is-open" : ""}`}>
         <AssistantModalPrimitive.Trigger asChild>
           <AssistantModalButton />
         </AssistantModalPrimitive.Trigger>

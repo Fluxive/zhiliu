@@ -1260,7 +1260,7 @@ body,.main-column {background:#fff;color:#172328}
   border-radius: 20px !important;
   box-shadow: 0 24px 60px rgba(24, 75, 63, .16), 0 3px 10px rgba(24, 75, 63, .06) !important;
 }
-.aui-modal-anchor:has(.aui-modal-button[data-state="open"]) { opacity: 0; pointer-events: none; transform: translateY(6px); }
+.aui-modal-anchor.is-open { opacity: 0; pointer-events: none; transform: translateY(6px); }
 .aui-modal-header {
   min-height: 76px !important;
   padding: 14px 14px 13px 20px !important;
