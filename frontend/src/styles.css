@@ -1289,6 +1289,7 @@ body,.main-column {background:#fff;color:#172328}
 [data-slot="aui_composer-shell"] { gap: 7px !important; padding: 10px 11px 9px !important; border-color: #d7e5e0 !important; border-radius: 16px !important; background: #fbfdfc !important; box-shadow: 0 1px 2px rgba(24,75,63,.03); }
 [data-slot="aui_composer-shell"]:focus-within { border-color: #80baa9 !important; box-shadow: 0 0 0 3px rgba(22,122,85,.10) !important; }
 .aui-composer-input { min-height: 42px !important; padding: 4px 9px !important; color: var(--assistant-ink); font-size: 16px !important; }
+.aui-composer-input:focus, .aui-composer-input:focus-visible { outline: none !important; box-shadow: none !important; }
 .aui-composer-input::placeholder { color: #9aaba6 !important; }
 .aui-composer-action-wrapper { min-height: 32px; }
 .aui-composer-add-attachment { color: #718681 !important; }

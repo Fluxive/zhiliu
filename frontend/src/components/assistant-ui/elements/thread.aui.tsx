@@ -550,6 +550,8 @@ const ThreadLoadEarlier: FC = () => {
 };
 
 const ThreadScrollToBottom: FC = () => {
+  const hasMessages = useAuiState((s) => s.thread.messages.length > 0);
+  if (!hasMessages) return null;
   return (
     <ThreadPrimitive.ScrollToBottom asChild>
       <TooltipIconButton
