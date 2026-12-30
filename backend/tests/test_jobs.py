@@ -51,6 +51,7 @@ def test_early_career_filter_excludes_experience_years() -> None:
     assert early_career_job(Job(source="x", id="2", url="https://example.com", title="机器学习实习生", company="x", location="北京", experience="实习"))
     assert not early_career_job(Job(source="x", id="3", url="https://example.com", title="算法工程师", company="x", location="北京", experience="3-5年"))
     assert not early_career_job(Job(source="x", id="4", url="https://example.com", title="后端工程师", company="x", location="北京", experience="5年以上"))
+    assert early_career_job(Job(source="x", id="5", url="https://example.com", title="算法工程师", company="x", location="北京", description="项目已运行5年"))
 
 
 def test_parse_nowcoder_filters_closed_and_keeps_original_salary() -> None:

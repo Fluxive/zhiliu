@@ -118,7 +118,7 @@ def employment_kind(job: "Job") -> str:
 
 def early_career_job(job: "Job") -> bool:
     """Exclude listings that explicitly require prior years of experience."""
-    context = " ".join((job.title, job.experience, job.education, job.description[:1200], job.requirements[:1200]))
+    context = " ".join((job.title, job.experience, job.employment, job.education))
     return not bool(EXPERIENCE_REQUIRED.search(context))
 
 

@@ -61,7 +61,8 @@ class AiAssistantService:
         if api_key.strip():
             record.encrypted_api_key = self.cipher.encrypt(api_key.strip())
             record.api_key_hint = self.key_hint(api_key.strip())
-        record.last_status, record.last_message = "connected", "配置已保存"
+        record.last_status = "connected" if record.encrypted_api_key else "unconfigured"
+        record.last_message = "配置已保存" if record.encrypted_api_key else "地址和模型已保存，请补充API Key"
         self.db.commit()
         self.db.refresh(record)
         return record
