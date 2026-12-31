@@ -41,6 +41,7 @@
 .contents button[aria-expanded=false]~div {display:none}
 @media(min-width:1000px){
   .report-layout:has(.contents) {grid-template-columns:minmax(0,1fr) 238px;gap:6%;padding-top:36px}
+  .report-layout:has(.contents) .report-text {grid-column:1;grid-row:1}
   .report-layout .contents {grid-column:2;grid-row:1;position:sticky;top:106px;align-self:start;max-height:calc(100vh - 135px);overflow:auto;border-left:1px solid #e1e9e6;padding-left:18px}
   .contents button {display:none}
   .contents strong,.contents button[aria-expanded=false]~div {display:block}
