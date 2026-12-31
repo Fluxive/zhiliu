@@ -317,7 +317,7 @@ const ThreadRoot: FC<{ isEmpty: boolean; autoFocus: boolean }> = ({
         ref={viewportRef}
         turnAnchor="top"
         data-slot="aui_thread-viewport"
-        className="relative flex flex-1 flex-col overflow-x-auto overflow-y-scroll scroll-smooth has-[.aui-edit-composer-input:focus]:scroll-pb-(--thread-footer-height)"
+        className="relative flex flex-1 flex-col overflow-x-hidden overflow-y-auto scroll-smooth has-[.aui-edit-composer-input:focus]:scroll-pb-(--thread-footer-height)"
       >
         <div
           className={cn(
@@ -567,12 +567,13 @@ const ThreadScrollToBottom: FC = () => {
 
 const ThreadWelcome: FC = () => {
   return (
-    <div className="aui-thread-welcome-root mb-6 flex flex-col items-center px-2 text-center">
-      <SparklesIcon className="aui-thread-welcome-icon mb-4 size-6" aria-hidden="true" />
-      <p className="aui-thread-welcome-message-inner fade-in slide-in-from-bottom-1 animate-in fill-mode-both text-2xl font-medium tracking-tight duration-200 motion-reduce:animate-none">
-        开始理解这篇内容
-      </p>
-      <p className="aui-thread-welcome-description">可以提问方法、数据、局限，或让助手解释术语。</p>
+    <div className="aui-thread-welcome-root mb-5 flex flex-col gap-3 px-1">
+      <p className="text-muted-foreground text-sm">问我这篇内容的关键结论、方法或术语。</p>
+      <div className="text-muted-foreground flex flex-col gap-1 text-sm">
+        <span>例如</span>
+        <span className="text-foreground/80">· 用三句话概括这篇内容</span>
+        <span className="text-foreground/80">· 解释其中最难懂的概念</span>
+      </div>
     </div>
   );
 };

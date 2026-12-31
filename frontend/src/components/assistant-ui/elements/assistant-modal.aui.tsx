@@ -29,13 +29,11 @@ import { TooltipIconButton } from "@/components/assistant-ui/elements/tooltip-ic
 import { type ModalView, useModalSize } from "../utils/modal-size";
 
 type AssistantModalProps = {
-  kicker?: string;
   title?: string;
 };
 
 export const AssistantModal: FC<AssistantModalProps> = ({
-  kicker = "assistant-ui 文章问答",
-  title = "围绕当前内容继续追问",
+  title = "知流助手",
 }) => {
   const [view, setView] = useState<ModalView>("thread");
   const [open, setOpen] = useState(false);
@@ -64,14 +62,13 @@ export const AssistantModal: FC<AssistantModalProps> = ({
         sideOffset={16}
         aria-labelledby={titleId}
         style={size ?? undefined}
-        className="group/modal aui-root aui-modal-content bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:slide-out-to-bottom-2 [&[data-state=open]_.aui-thread-viewport-footer]:animate-in [&[data-state=open]_.aui-thread-viewport-footer]:fade-in-0 [&[data-state=open]_.aui-thread-viewport-footer]:slide-in-from-bottom-2 [&[data-state=open]_.aui-thread-viewport-footer]:fill-mode-backwards [&_.aui-thread-viewport-footer]:bg-popover ring-foreground/10 z-50 flex h-125 max-h-(--radix-popover-content-available-height) w-100 max-w-[calc(100vw-2rem)] origin-(--radix-popover-content-transform-origin) flex-col overflow-clip overscroll-contain rounded-xl p-0 antialiased shadow-[0_16px_48px_-24px_rgb(0_0_0/0.25)] ring-1 transition-none ease-[cubic-bezier(0.32,0.72,0,1)] outline-none data-[state=closed]:duration-200 data-[state=open]:duration-300 motion-reduce:animate-none dark:shadow-[0_16px_48px_-24px_rgb(0_0_0/0.6)] [&_.aui-thread-root]:bg-inherit motion-reduce:[&_.aui-thread-viewport-footer]:animate-none [&_[data-slot=aui\_thread-viewport]]:[scrollbar-gutter:stable_both-edges] [&[data-state=open]_.aui-thread-viewport-footer]:delay-100 [&[data-state=open]_.aui-thread-viewport-footer]:duration-300 [&[data-state=open]_.aui-thread-viewport-footer]:ease-[cubic-bezier(0.32,0.72,0,1)]"
+        className="group/modal aui-root aui-modal-content bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:slide-out-to-bottom-2 [&[data-state=open]_.aui-thread-viewport-footer]:animate-in [&[data-state=open]_.aui-thread-viewport-footer]:fade-in-0 [&[data-state=open]_.aui-thread-viewport-footer]:slide-in-from-bottom-2 [&[data-state=open]_.aui-thread-viewport-footer]:fill-mode-backwards [&_.aui-thread-viewport-footer]:bg-popover ring-foreground/10 z-50 flex h-125 max-h-(--radix-popover-content-available-height) w-100 max-w-[calc(100vw-2rem)] origin-(--radix-popover-content-transform-origin) flex-col overflow-clip overscroll-contain rounded-xl p-0 antialiased shadow-[0_16px_48px_-24px_rgb(0_0_0/0.25)] ring-1 transition-none ease-[cubic-bezier(0.32,0.72,0,1)] outline-none data-[state=closed]:duration-200 data-[state=open]:duration-300 motion-reduce:animate-none dark:shadow-[0_16px_48px_-24px_rgb(0_0_0/0.6)] [&_.aui-thread-root]:bg-inherit motion-reduce:[&_.aui-thread-viewport-footer]:animate-none [&[data-state=open]_.aui-thread-viewport-footer]:delay-100 [&[data-state=open]_.aui-thread-viewport-footer]:duration-300 [&[data-state=open]_.aui-thread-viewport-footer]:ease-[cubic-bezier(0.32,0.72,0,1)]"
       >
         <AssistantModalResizeHandle {...handleProps} onDoubleClick={reset} />
         <AssistantModalHeader
           titleId={titleId}
           view={view}
           onViewChange={setView}
-          kicker={kicker}
           title={title}
           onClose={() => setOpen(false)}
         />
@@ -97,10 +94,9 @@ const AssistantModalHeader: FC<{
   titleId: string;
   view: ModalView;
   onViewChange: (view: ModalView) => void;
-  kicker: string;
   title: string;
   onClose: () => void;
-}> = ({ titleId, view, onViewChange, kicker, title, onClose }) => {
+}> = ({ titleId, view, onViewChange, title, onClose }) => {
   const threadTitle = useAuiState((s) => s.threadListItem.title);
   const hasThreads = useAuiState((s) => s.threads.threadIds.length > 0);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -120,18 +116,15 @@ const AssistantModalHeader: FC<{
   }, [view]);
 
   return (
-    <div className="aui-modal-header border-foreground/10 flex min-h-16 shrink-0 items-center gap-3 border-b ps-4 pe-2">
-      <div className="min-w-0 flex-1">
-        <div className="aui-modal-kicker text-primary flex items-center gap-1.5 truncate text-xs font-semibold tracking-wide"><BotIcon className="size-4 shrink-0" aria-hidden="true" />{kicker}</div>
-        <h2
+    <div className="aui-modal-header border-foreground/10 flex h-11 shrink-0 items-center gap-2 border-b ps-3.5 pe-2">
+      <h2
           ref={titleRef}
           id={titleId}
           tabIndex={-1}
-          className="aui-modal-title mt-1 min-w-0 truncate text-base font-semibold leading-tight outline-none"
+          className="aui-modal-title min-w-0 flex-1 truncate text-[13px] font-medium outline-none"
         >
           {view === "list" ? "历史对话" : threadTitle || title}
         </h2>
-      </div>
       <div className="flex shrink-0 items-center gap-0.5">
         <TooltipIconButton
           tooltip="历史对话"
